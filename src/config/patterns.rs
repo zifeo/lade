@@ -13,7 +13,7 @@ pub(crate) struct CompiledPatterns {
 
 impl CompiledPatterns {
     pub(crate) fn compile(patterns: &[String]) -> Result<Self> {
-        // § jkvdvpp5s.c@184ab
+        // § jkvdvpp5s.c@5c8c3
         match RegexSet::new(patterns) {
             Ok(regex_set) => Ok(Self {
                 regex_set,
@@ -53,7 +53,7 @@ impl CompiledPatterns {
     }
 
     pub(crate) fn matching_indices(&self, command: &str) -> Result<Vec<usize>> {
-        // § jkvdvpp5s.a@wva8f
+        // § jkvdvpp5s.a@t14zj
         if self.fancy.is_empty() {
             return Ok(self.regex_set.matches(command).into_iter().collect());
         }

@@ -25,7 +25,7 @@ pub async fn prepare(
         .command_package_uri(command, saved_user, audience)
         .map_err(match_error)?
     {
-        // § vwj3wvrzs.a@1ctj4
+        // § vwj3wvrzs.a@dgctd
         return Err(Error::box_lines([
             format!("{uri} is a setup package, not command access."),
             String::new(),
@@ -38,7 +38,7 @@ pub async fn prepare(
     }
     let mut out = Outcome::default();
     for (key, spec) in &pins {
-        // § rtcp7pj7e.b@e5xfx
+        // § rtcp7pj7e.b@vba07
         if spec::is_user_shell(key) && key != argv0 {
             // § aq3qybz6p.b@zr3ph
             continue;
@@ -52,7 +52,7 @@ pub async fn prepare(
             .bare_version_for(command, argv0, saved_user, audience)
             .map_err(match_error)?
     {
-        // § aq3qybz6p.d@m4ewg
+        // § aq3qybz6p.d@fx0j5
         return Err(Error::bare_version(argv0, &value));
     }
     let sources = config
@@ -60,7 +60,7 @@ pub async fn prepare(
         .map_err(match_error)?;
     for (key, spec) in implied::pins_for(&sources, &pins) {
         let (key, spec) = yaml_pin_of(config, saved_user, &key, &spec)?.unwrap_or((key, spec));
-        // § rtcp7pj7e.b@2n78g
+        // § rtcp7pj7e.b@pz5fv
         let extra = super::pin::pin_command(cwd, &key, spec, false, false).await?;
         merge_outcome(&mut out, extra);
     }
@@ -74,7 +74,7 @@ fn yaml_pin_of(
     key: &str,
     implied: &spec::Spec,
 ) -> Result<Option<(String, spec::Spec)>, Error> {
-    // § ba4zs2twj.b@9h931
+    // § ba4zs2twj.b@p34cx
     // Setup locks the yaml pin of a CLI even when it sits on a rule this command did not
     // match, so the implied range would ask for a version the lock does not hold.
     for (pin_key, value) in config.pins(saved_user) {

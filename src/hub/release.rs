@@ -44,7 +44,7 @@ impl ReleaseCheck {
             }
             ledger.clone()
         };
-        // § jpm1fzdj4.c@8791p
+        // § jpm1fzdj4.c@vkd9b
         let check = self
             .last_check_slot
             .is_none_or(|at| since(at) >= CHECK_SLOT);

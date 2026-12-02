@@ -33,7 +33,7 @@ async fn bindings_from_rules(
     let mut bindings = HashMap::<String, Binding>::new();
     for (cwd, rule) in rules {
         let output = rule.config.as_ref().and_then(|config| config.file.clone());
-        // § zk7sjvann.a@j6bxs
+        // § zk7sjvann.a@qkjew
         let extra_env = if let Some(uri) = rule
             .config
             .as_ref()
@@ -89,7 +89,7 @@ async fn bindings_from_ticket(
     let mut op_tokens = HashMap::<(PathBuf, String), String>::new();
     let mut bindings = HashMap::<String, Binding>::new();
     for secret in secrets {
-        // § one zk7sjvann.b@awfxj, zk7sjvann.a@d7p4v
+        // § one zk7sjvann.b@3ezgj, zk7sjvann.a@4mydj
         let extra_env = if seed.contains_key(&secret.key) {
             HashMap::new()
         } else if let Some(uri) = secret.op_sa.as_deref() {
@@ -145,7 +145,7 @@ async fn hydrate_bindings(
     seed: &HashMap<String, String>,
     mut on_group: impl FnMut(&HashSet<String>),
 ) -> Result<Hydrated> {
-    // § v3rjmav3z@dq35b
+    // § v3rjmav3z@k53hg
     let templates = bindings
         .iter()
         .map(|(name, binding)| (name.clone(), Template::parse(&binding.source)))
@@ -189,7 +189,7 @@ async fn hydrate_bindings(
         let mut groups =
             BTreeMap::<(PathBuf, Vec<(String, String)>, bool), HashMap<String, String>>::new();
         for name in &batch {
-            // § v3rjmav3z.c@ttz6h
+            // § v3rjmav3z.c@cbh1p
             let binding = bindings.get(name).expect("planned binding");
             let template = dag.template(name).expect("planned template");
             let shell_source = is_shell_uri(&binding.source);
@@ -225,7 +225,7 @@ async fn hydrate_bindings(
             });
         }
         // The first group that fails ends the hydrate with nothing returned.
-        // § d5fjsqxna.a@p1ydh
+        // § d5fjsqxna.a@6mbdv
         let (configured, (resolved, group_maskable, group_warnings)) = running
             .next()
             .await
@@ -291,7 +291,7 @@ pub(crate) async fn hydrate_bodies(
     rules: &[(PathBuf, LadeRule)],
     saved_user: &Option<String>,
 ) -> Result<Hydrated> {
-    // § w8e03rv88.c@8199k
+    // § w8e03rv88.c@wjdz5
     // Plans first, so a binding or reference error fails before a
     // service-account token is fetched.
     super::plan::secrets_from_rules(rules, saved_user)?;

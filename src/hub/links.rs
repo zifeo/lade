@@ -237,7 +237,7 @@ fn supervise(
     lifeline: Arc<Mutex<Option<ChildStdin>>>,
     walks: Walks,
 ) {
-    // § dzex6kwmq@3g2fx
+    // § dzex6kwmq@94k58
     use std::os::unix::ffi::OsStrExt;
     let exe = match std::env::current_exe() {
         Ok(exe) => exe,

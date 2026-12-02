@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use super::spec::Spec;
 
 pub fn data_dir() -> PathBuf {
-    // § kwbgdgf2x.b@vs4qn
+    // § kwbgdgf2x.b@z7k8p
     if let Ok(path) = std::env::var("MISE_DATA_DIR")
         && !path.is_empty()
     {

@@ -18,7 +18,7 @@ pub fn managed_mise_in_play() -> bool {
 }
 
 pub fn managed_bin() -> PathBuf {
-    // § kwbgdgf2x.b@2av4h
+    // § kwbgdgf2x.b@1vnnd
     super::store::data_dir().join("bin/mise")
 }
 
@@ -63,7 +63,7 @@ fn version_of_blocking(bin: &Path) -> Option<MiseStatus> {
 }
 
 pub fn mise_program() -> Result<PathBuf, Error> {
-    // § kwbgdgf2x.a@8m8st
+    // § kwbgdgf2x.a@qytdr
     let mut first = None;
     for bin in candidate_bins() {
         let Some(status) = version_of_blocking(&bin) else {
@@ -167,7 +167,7 @@ pub async fn ensure_managed() -> Result<(), Error> {
 }
 
 async fn ensure_in_range() -> Result<(), Error> {
-    // § kwbgdgf2x.a@3mee4
+    // § kwbgdgf2x.a@ste01
     let status = path_status().await;
     if status.in_range {
         crate::live_progress::done(
@@ -203,7 +203,7 @@ async fn ensure_in_range() -> Result<(), Error> {
 }
 
 pub async fn require_for_inject() -> Result<(), Error> {
-    // § kwbgdgf2x.c@hz66p
+    // § kwbgdgf2x.c@p1gjs
     let status = path_status().await;
     if status.in_range {
         return Ok(());

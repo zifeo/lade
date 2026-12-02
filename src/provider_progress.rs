@@ -51,7 +51,7 @@ pub fn start_provider_progress(rich_tty: bool) -> ProviderProgressRenderer {
                         order.push(event.id.clone());
                     }
                     // An agent needs no news that a secret loaded.
-                    // § kgqztjzym.d@2wq5p
+                    // § kgqztjzym.d@7kwk3
                     if !rich_tty && !crate::message_box::terse() {
                         let message = match &event.kind {
                             ProviderProgressKind::Connecting => {

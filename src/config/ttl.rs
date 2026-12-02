@@ -35,20 +35,20 @@ fn put_ttl_ms(ttl: Option<&RuleTtl>, session: Option<&RuleTtl>) -> Option<u32> {
     if matches!(ttl, Some(RuleTtl::Off)) {
         return None;
     }
-    // § zdyc7ggsy.a@336md
+    // § zdyc7ggsy.a@2r6y2
     match session {
         Some(RuleTtl::Off) => None,
         Some(window) => window.ttl_ms(),
         None => match ttl {
             Some(body) => body.ttl_ms(),
-            // § one fkaa6vap4.a@6j89r
+            // § one fkaa6vap4.a@3s59p
             None => Some(DEFAULT_VAULT_TTL_MS),
         },
     }
 }
 
 fn cacheable_uri(uri: &str, ttl: Option<&RuleTtl>, session: Option<&RuleTtl>) -> bool {
-    // § one b0wwfx9g0@grjm7
+    // § one b0wwfx9g0@081dp
     if is_raw_secret(uri) || Family::of_uri(uri) != Family::Secret {
         return false;
     }
@@ -56,7 +56,7 @@ fn cacheable_uri(uri: &str, ttl: Option<&RuleTtl>, session: Option<&RuleTtl>) ->
     if matches!(ttl, Some(RuleTtl::Off)) || matches!(session, Some(RuleTtl::Off)) {
         return false;
     }
-    // § b0wwfx9g0.a@atq7x
+    // § b0wwfx9g0.a@pcb2p
     if matches!(session, Some(RuleTtl::Window(_))) {
         return true;
     }

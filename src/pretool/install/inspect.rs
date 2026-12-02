@@ -68,7 +68,7 @@ pub(super) fn inspect_at(home: &Path, cwd: &Path) -> Result<PretoolStatus> {
 }
 
 fn inspect_agent(agent: Agent, home: &Path, cwd: &Path) -> Result<PretoolAgentStatus> {
-    // § khcwz2ec3.d@wcwwm
+    // § khcwz2ec3.d@52w6w
     let expected = hook_command(agent);
     let global_path = agent.config_path(home);
     let (global_installed, global_current) = hook_state(

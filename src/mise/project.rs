@@ -132,7 +132,7 @@ fn passwd_home() -> Option<PathBuf> {
 }
 
 pub fn isolate_config_paths(cwd: &Path) -> Vec<PathBuf> {
-    // § fvghrwpwb.a@vkedk
+    // § fvghrwpwb.a@8jbr6
     let mut out = ignored_config_paths(cwd);
     let mut homes = Vec::new();
     if let Some(home) = crate::home_dir() {

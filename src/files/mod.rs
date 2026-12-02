@@ -252,7 +252,7 @@ pub fn write_files(hydration: &HashMap<PathBuf, HashMap<String, String>>) -> Res
 
     let mut written = Vec::new();
     for (path, content) in files {
-        // § fz8r6d2ka.c@naa9n
+        // § fz8r6d2ka.c@0cja4
         if let Some(parent) = path
             .parent()
             .filter(|parent| !parent.as_os_str().is_empty())
@@ -264,7 +264,7 @@ pub fn write_files(hydration: &HashMap<PathBuf, HashMap<String, String>>) -> Res
                 path.display()
             ));
         }
-        // § fz8r6d2ka.b@fzm46
+        // § fz8r6d2ka.b@b729n
         let mut file = match fs::OpenOptions::new()
             .write(true)
             .create_new(true)

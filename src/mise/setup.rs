@@ -61,7 +61,7 @@ pub async fn setup_pins(mode: PinMode) -> anyhow::Result<PinReport> {
             yaml_keys.insert(key.clone());
             key_dir.insert(key, dir.clone());
         }
-        // § one ba4zs2twj.c@1ga8p
+        // § one ba4zs2twj.c@txrzp
         for (key, spec) in implied::pins_for(&config.sources_in_dir(&dir, &saved), &pending) {
             lookup::upsert_pin(&mut pending, key.clone(), spec);
             key_dir.entry(key).or_insert_with(|| dir.clone());
@@ -105,17 +105,17 @@ pub async fn setup_pins(mode: PinMode) -> anyhow::Result<PinReport> {
         };
         let yaml_spec = &spec;
         let spec = choice.spec();
-        // § byd2nhybz.c@9netf
+        // § byd2nhybz.c@ndnzw
         let lock_ok = mode != PinMode::Unlock
             && existing
                 .as_ref()
                 .is_some_and(|(_, slot)| lock::agrees(slot, &spec.version, &spec.backend_id()));
         // § end byd2nhybz.c
         let mut spec = if lock_ok && let Some((_, slot)) = existing.as_ref() {
-            // § byd2nhybz.a@y3tt5
+            // § byd2nhybz.a@5ja7n
             spec::at_version(spec, &slot.version)
         } else if spec.is_range() {
-            // § byd2nhybz.b@bt5x1
+            // § byd2nhybz.b@6qzqs
             let label = named_version(&key, &spec.version);
             crate::live_progress::running(&key, &label);
             let version = match super::resolve::concrete_version(spec) {
@@ -132,7 +132,7 @@ pub async fn setup_pins(mode: PinMode) -> anyhow::Result<PinReport> {
         };
         // A locked or updated `@latest` is written back too, not only one
         // resolved here.
-        // § one h01jcjwrv.c@txh25
+        // § one h01jcjwrv.c@s3vfq
         // silcrow:follow
         rewrite_floating_pin(&key_dir, &key, yaml_spec, &spec.version)?;
         let choice = if snap.is_mise() && matches!(&choice, Choice::Builtin(_)) {
@@ -159,7 +159,7 @@ pub async fn setup_pins(mode: PinMode) -> anyhow::Result<PinReport> {
             Plane::Lade { .. } | Plane::None => Vec::new(),
         };
         let upgrade = mode == PinMode::Update;
-        // § cp6eyqnnj.b@67mwc
+        // § cp6eyqnnj.b@g3pm2
         if let Plane::Mise { toml_write, .. } = &snap.plane {
             for (_, choice) in &works {
                 if let Choice::Builtin(spec) = choice {
@@ -267,7 +267,7 @@ fn rewrite_floating_pin(
     spec: &Spec,
     resolved: &str,
 ) -> Result<(), Error> {
-    // § h01jcjwrv.c@pz2p6
+    // § h01jcjwrv.c@3prb7
     if !spec::version_is_floating(&spec.version) || resolved == spec.version {
         return Ok(());
     }
@@ -293,7 +293,7 @@ fn lock_matches_pins(lock_path: &Path, pins: &[(String, Spec)]) -> bool {
 }
 
 fn resolve_for_update(key: &str, spec: &Spec, current: &str) -> Result<Spec, Error> {
-    // § byd2nhybz.d@wptxd
+    // § byd2nhybz.d@67cha
     let implied = implied::by_key(key).is_some();
     if !implied && !spec.is_range() {
         return Ok(spec.clone());

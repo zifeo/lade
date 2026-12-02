@@ -82,7 +82,7 @@ pub fn cli_main() -> Result<()> {
             .print_stderr();
         std::process::exit(code);
     }
-    // § one kgqztjzym.d@g6wdc
+    // § one kgqztjzym.d@w4n6w
     if let Err(e) = &result
         && message_box::terse()
     {
@@ -100,7 +100,7 @@ async fn run() -> Result<()> {
     let args = match Args::try_parse_from(&argv) {
         Ok(args) => args,
         Err(error) => {
-            // § kgqztjzym.d@41srh
+            // § kgqztjzym.d@eg6rz
             message_box::set_terse(audience::of_unparsed(&argv) == config::Audience::Agent);
             if message_box::terse() {
                 let summary = error.to_string();
@@ -175,7 +175,7 @@ async fn run() -> Result<()> {
     message_box::set_terse(ctx.audience == config::Audience::Agent);
     // After the audience: a harness reads this failure as one `lade:` line too.
     if let Err(e) = cache::checked_root() {
-        // § qnn5xnx4z@pyfm6
+        // § qnn5xnx4z@58fwv
         message_box::MessageBox::new()
             .error()
             .paragraph(e.to_string())
@@ -198,7 +198,7 @@ async fn run() -> Result<()> {
 
     // The cancel is written in the shell's syntax: without a shell, `lade set`
     // fails before the yaml, with the failures that precede any cancel.
-    // § one gvtm9gyed.a@hvj7k
+    // § one gvtm9gyed.a@7h2y4
     let preexec_shell = match command {
         Command::Set(_) => Some(preexec::Shell::detect()?),
         _ => None,

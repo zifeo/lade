@@ -21,7 +21,7 @@ pub fn secrets_for_redaction(
     sources: &HashMap<String, String>,
     maskable: &FxHashSet<String>,
 ) -> HashMap<String, String> {
-    // § qq076qjq2.b@my9wm
+    // § qq076qjq2.b@8j6ka
     let mut redact = HashMap::new();
     for (key, value) in env
         .iter()

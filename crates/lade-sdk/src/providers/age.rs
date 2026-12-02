@@ -110,7 +110,7 @@ impl Provider for Age {
     }
 
     fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.b@1thrz
+        // § j5kahfy4q.b@my92q
         super::HUMAN_PROVIDER_TIMEOUT
     }
 

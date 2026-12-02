@@ -222,6 +222,31 @@ fn an_early_exit_reports_the_provider_output() {
     assert!(!err.contains("timeout"), "{err}");
 }
 
+/// The last retry can start so close to the deadline that it is cut before
+/// it prints anything. The start still fails with the provider's own error.
+#[test]
+#[cfg(unix)]
+fn a_retry_cut_silent_by_the_deadline_keeps_the_provider_error() {
+    let attempts = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let command_attempts = Arc::clone(&attempts);
+    let err = RunningForward::supervise_within(
+        "test forward".to_string(),
+        Inner::Printed,
+        Stop::default(),
+        Duration::from_secs(1),
+        move || {
+            if command_attempts.fetch_add(1, Ordering::SeqCst) == 0 {
+                return Ok(sh_command("echo 'Connection refused' >&2; exit 255"));
+            }
+            Ok(sh_command("sleep 60"))
+        },
+    )
+    .unwrap_err()
+    .to_string();
+    assert_eq!(attempts.load(Ordering::SeqCst), 2);
+    assert!(err.contains("Connection refused"), "{err}");
+}
+
 /// kubefwd exits at once when another process holds its port. That is a
 /// lost port, not a run to retry while the tunnel still reads as ready.
 #[test]

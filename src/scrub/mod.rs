@@ -20,7 +20,7 @@ pub struct Redacted {
 pub fn redact_command(raw: &str, hydrated: Option<&HashMap<String, String>>) -> Redacted {
     let mut command = strip_env_prefix(raw).to_string();
     if let Some(values) = hydrated {
-        // § ec0ncyt0n.a@0w0e9
+        // § ec0ncyt0n.a@wf5xe
         command = replace_known_values(&command, values);
         if values
             .values()
@@ -134,7 +134,7 @@ pub fn redact_argv(
         return None;
     }
     if let Some(values) = hydrated {
-        // § ec0ncyt0n.a@z34cq
+        // § ec0ncyt0n.a@fmx1k
         replace_known_in_json(&mut value, values);
         if json_contains_hydrate(&value, values) {
             return None;

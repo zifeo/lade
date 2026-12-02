@@ -119,7 +119,7 @@ fn cursor_has_matcher(
     command: &str,
     fail_closed: Option<&Value>,
 ) -> bool {
-    // § ck03z9rny.a@840h2
+    // § ck03z9rny.a@45abh
     root.pointer("/hooks/preToolUse")
         .and_then(Value::as_array)
         .map(|entries| {
@@ -170,7 +170,7 @@ fn upsert_cursor_matcher(
         }
     };
     entry["command"] = json!(command);
-    // § one ck03z9rny.a@c2y2h
+    // § one ck03z9rny.a@n7wed
     if let Some(fail_closed) = fail_closed {
         entry[FAIL_CLOSED] = fail_closed.clone();
     }

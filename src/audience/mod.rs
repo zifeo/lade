@@ -67,7 +67,7 @@ pub fn detect(
         other => other,
     };
     let audience = audience_of(via);
-    // § kgqztjzym.c@v6g66
+    // § kgqztjzym.c@jwz05
     let can_prompt = matches!(command, Command::Inject(_) | Command::Approve { .. })
         && stdin_is_terminal
         && stderr_is_terminal
@@ -87,7 +87,7 @@ fn audience_of(via: Via) -> Audience {
         Via::Pretool | Via::Mcp => Audience::Agent,
         Via::Preexec | Via::Organic => Audience::Human,
         Via::Unknown => {
-            // § kgqztjzym.b@48wvw
+            // § kgqztjzym.b@e6ckv
             if agent_signal().is_some() {
                 Audience::Agent
             } else {

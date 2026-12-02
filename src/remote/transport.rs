@@ -66,7 +66,7 @@ const TSH_REFUSED: &[&str] = &[
 ];
 
 impl Transport {
-    // § bhj0hmdfv@hreax
+    // § bhj0hmdfv@rj8kn
     pub(crate) fn parse(argv: &[String]) -> Result<Self> {
         match argv {
             [ssh, rest @ ..] if ssh == "ssh" => parse_ssh(rest).map(|destination| Self {

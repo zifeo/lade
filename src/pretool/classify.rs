@@ -73,7 +73,7 @@ fn classify_once(command: &str) -> Class {
         let Some((tok, after)) = split_token(rest) else {
             return Class::Empty;
         };
-        // § ac9463jhq.a@vxkp9
+        // § ac9463jhq.a@pdw8e
         if tok == "--pretool" {
             pretool = true;
             rest = after.trim_start();
@@ -152,7 +152,7 @@ fn is_verb(tok: &str) -> bool {
 }
 
 pub(super) fn sanitize_env_prefix(prefix: &str) -> String {
-    // § hk9h1sqyt.c@09yd8
+    // § hk9h1sqyt.c@5ac80
     prefix
         .split_whitespace()
         .filter(|assign| {

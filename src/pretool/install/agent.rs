@@ -57,7 +57,7 @@ impl Agent {
 
     /// The harness a shell command line starts, by its program name.
     pub(super) fn launched_by(command: &str) -> Option<Self> {
-        // § mqnfssecp.c@ew2n7
+        // § mqnfssecp.c@3n8c0
         let program = command.split_whitespace().next()?;
         match Path::new(program).file_name()?.to_str()? {
             // Cursor's installer links `agent` to `cursor-agent`.
@@ -107,7 +107,7 @@ impl Agent {
         match (self, scope) {
             (Agent::OpenCode, _) => instantiate_plugin(self.snapshot(), command),
             (Agent::Cursor, Scope::User) => {
-                // § ck03z9rny.a@q1dsm
+                // § ck03z9rny.a@qfmgb
                 instantiate_json(self.snapshot(), self.slug(), command).replace(CURSOR_REQUIRED, "")
             }
             _ => instantiate_json(self.snapshot(), self.slug(), command),

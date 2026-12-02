@@ -140,7 +140,7 @@ pub(crate) fn tunnel_state(tunnel: &TunnelRow) -> String {
 }
 
 fn forget_all() -> Result<()> {
-    // § wszszmyqk.a@ynx55
+    // § wszszmyqk.a@vdkn3
     Report::new()
         .line(match hub::stop() {
             hub::HubStop::Stopped => "forgot all keys and tunnels".to_string(),
@@ -169,7 +169,7 @@ pub(crate) fn rows_for_scope<'a>(
     scope: Option<&str>,
     global: bool,
 ) -> Vec<&'a CacheRow> {
-    // § f1t0s88fs.b@ptz61
+    // § f1t0s88fs.b@peptm
     rows.iter()
         .filter(|row| global || scope.is_some_and(|cwd| hub::path_related(&row.cwd, cwd)))
         .collect()

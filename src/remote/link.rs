@@ -170,7 +170,7 @@ pub(crate) async fn run() -> Result<i32> {
     };
     match hello {
         Some(Frame::Hello { protocol, .. }) if protocol == upstream::PROTOCOL => {}
-        // § adpzyyt56@r44hx
+        // § adpzyyt56@7f7zr
         Some(Frame::Hello { protocol, lade, .. }) => {
             return Ok(give_up(format!(
                 "{} runs Lade {lade} (link protocol {protocol}) and this laptop Lade {} (link protocol {}). Upgrade one of them.",
@@ -339,7 +339,7 @@ async fn serve(
     recipient: &str,
     report: &Value,
 ) -> Frame {
-    // § d0jxpxadk@beg7x
+    // § d0jxpxadk@yq8ns
     let started = Instant::now();
     let refuse = |code: u8, message: String| {
         record(
@@ -353,7 +353,7 @@ async fn serve(
     let (Some(resolved), Some(walk_hash)) = (resolved, super::unhex(walk)) else {
         return refuse(upstream::WALK_UNKNOWN, unknown_walk(spec));
     };
-    // § d0jxpxadk.b@pc1sj
+    // § d0jxpxadk.b@5mwyp
     let mut templated = Vec::new();
     let mut outside = Vec::new();
     for r in &refs {
@@ -397,7 +397,7 @@ async fn serve(
     };
     let mut values = HashMap::new();
     for (at, names) in &by_body {
-        // § d0jxpxadk.c@5b9b8
+        // § d0jxpxadk.c@gentb
         match super::resolve::values(&resolved, *at, walk_hash, names).await {
             Ok(found) => {
                 for r in &refs {
@@ -420,7 +420,7 @@ async fn serve(
             Err(e) => return failed(e),
         }
     }
-    // § rp9r1x8pj@yv8nc
+    // § rp9r1x8pj@jyhz3
     let sealed = match serde_json::to_vec(&values)
         .map_err(anyhow::Error::from)
         .and_then(|plain| upstream::seal(recipient, &plain))
@@ -501,7 +501,7 @@ async fn open_tunnel(
     let Some(resolved) = resolved else {
         return refuse(upstream::WALK_UNKNOWN, unknown_walk(spec));
     };
-    // § aswq5qe7f.d@30fbe
+    // § aswq5qe7f.d@v7d7v
     let Some(own) = resolved.tunnels.get(uri).cloned() else {
         return refuse(
             upstream::REFUSED,
@@ -525,7 +525,7 @@ async fn open_tunnel(
     let opened = {
         let lease_id = lease_id.clone();
         tokio::task::spawn_blocking(move || {
-            // § aswq5qe7f.a@ywekb
+            // § aswq5qe7f.a@hd0vs
             let lease = crate::network::lease_for(lease_id, std::process::id())?;
             crate::network::open_for_remote(&host, &own, lease)
         })
@@ -602,10 +602,10 @@ fn record_with(
     report: &Value,
     served: Option<HashMap<String, String>>,
 ) {
-    // § b4tp4hvxk@cz915
+    // § b4tp4hvxk@1mbrn
     // The host as the laptop dialed it. The name the remote gave itself is
     // its own report.
-    // § b4tp4hvxk.a@h9bv1
+    // § b4tp4hvxk.a@pbfvz
     let dialed = Transport::parse(&spec.transport)
         .map_or_else(|_| spec.transport.join(" "), |t| t.host().to_string());
     let mut agent = json!({
@@ -655,7 +655,7 @@ fn record_with(
         .iter()
         .map(|uri| json!({ "uri": uri }))
         .collect::<Vec<_>>();
-    // § kk9qxrvgt.c@qx86q
+    // § kk9qxrvgt.c@4k6h4
     // silcrow:follow
     event::emit_unstamped(Emit {
         kind: EventKind::Remote,
@@ -665,7 +665,7 @@ fn record_with(
         cwd,
         command,
         argv,
-        // § b4tp4hvxk.c@amsdv
+        // § b4tp4hvxk.c@r63tv
         hydrated: served,
         // § end b4tp4hvxk.c
         matches: json!([{ "bindings": bindings }]),

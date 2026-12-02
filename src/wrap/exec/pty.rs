@@ -45,7 +45,7 @@ pub fn run(
             .stderr(Stdio::from(slave_err));
         Ok(())
     });
-    // § mzce8bpjn.a@vyj2s
+    // § mzce8bpjn.a@t8h8q
     let mut child = match spawned {
         Ok(child) => child,
         Err(error) => {
@@ -81,7 +81,7 @@ pub fn run(
     watch.clear_pid();
     drop(_resize);
     drop(master);
-    // § one tk1e8j9nf.b@j6xyq
+    // § one tk1e8j9nf.b@f51hc
     Ok(super::exit_code(status))
 }
 
@@ -105,7 +105,7 @@ const CHILD_CHECK_MS: u16 = 200;
 
 impl std::io::Read for MasterReader {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-        // § bjcpdnsd2.d@3x33r
+        // § bjcpdnsd2.d@srs81
         loop {
             let done = self.child_done.load(Ordering::Acquire);
             let timeout = nix::poll::PollTimeout::from(if done {
@@ -217,7 +217,7 @@ impl RawStdinGuard {
         let mut raw = original.clone();
         cfmakeraw(&mut raw);
         // cfmakeraw clears ISIG. Keep Ctrl-C as SIGINT so ChildWatch stops the child.
-        // § one fe8gp3s51.c@zks5g
+        // § one fe8gp3s51.c@h20ym
         raw.local_flags |= LocalFlags::ISIG;
         if tcsetattr(stdin, SetArg::TCSANOW, &raw).is_err() {
             return Self { original: None };

@@ -168,7 +168,7 @@ pub fn build_command(
         } => {
             // Without a local port, tsh binds localhost:0 and prints
             // `Proxying connections to APP on HOST:PORT`.
-            // § jfg5ews57.a@npefe
+            // § jfg5ews57.a@ykc4q
             let Listen::Printed = listen else {
                 bail!("tsh app proxy picks its own port");
             };
@@ -188,7 +188,7 @@ pub fn build_command(
             remote_host,
             remote_port,
         } => {
-            // § jfg5ews57.b@t7e5y
+            // § jfg5ews57.b@g0dsr
             let Listen::Unix(socket) = listen else {
                 bail!("ssh forwards listen on a Unix socket");
             };
@@ -201,11 +201,11 @@ pub fn build_command(
             // previous ssh left behind.
             cmd.arg("-N")
                 .args(["-o", "ExitOnForwardFailure=yes"])
-                // § vdbmtzqtb.c@w2cmn
+                // § vdbmtzqtb.c@ya9y7
                 .args(["-o", "ControlPath=none"])
                 // § end vdbmtzqtb.c
                 .args(["-o", "StreamLocalBindUnlink=yes"])
-                // § bkmpmswkm.d@bsf63
+                // § bkmpmswkm.d@gweek
                 .args(["-o", "ServerAliveInterval=15"])
                 .args(["-o", "ServerAliveCountMax=3"])
                 // § end bkmpmswkm.d
@@ -247,7 +247,7 @@ pub fn tsh_kube_login(proxy: &str, cluster: &str, stopped: impl Fn() -> bool) ->
 }
 
 fn run_login(mut login: Command, cluster: &str, stopped: impl Fn() -> bool) -> Result<()> {
-    // § n6qm5smv5.a@5c47t
+    // § n6qm5smv5.a@1yqxq
     let mut child = login.spawn()?;
     loop {
         match child.try_wait()? {

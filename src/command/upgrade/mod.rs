@@ -40,7 +40,7 @@ impl VersionStatus {
 
 /// Asks this binary's hub. Never starts one and never hits the network.
 pub fn version_status() -> VersionStatus {
-    // § d1d316x4b.d@rbm64
+    // § d1d316x4b.d@yt7ra
     VersionStatus::from_ledger(cargo_crate_version!(), crate::hub::version_ledger())
 }
 
@@ -64,7 +64,7 @@ pub(crate) fn fetch_latest_tag(timeout: Duration) -> Result<String> {
     // Not `self_update::Update::get_latest_release()`: that client is built with
     // `ClientBuilder::new()` and no timeout, and a hub stuck on GitHub would
     // never exit. `lade upgrade` keeps using self_update for the download.
-    // § d1d316x4b.b@de9ht
+    // § d1d316x4b.b@kapmr
     let client = reqwest::blocking::Client::builder()
         .timeout(timeout)
         .user_agent(format!("lade/{}", cargo_crate_version!()))
@@ -94,7 +94,7 @@ fn configure_github(
     version: Option<&str>,
     install_path: Option<&std::path::Path>,
 ) -> Result<Update> {
-    // § tp05szjjy.a@3a2s7
+    // § tp05szjjy.a@cwssb
     let mut update = Update::configure();
     update
         .repo_owner("zifeo")
@@ -117,7 +117,7 @@ const RELEASE_DOWNLOAD: &str = "https://github.com/zifeo/lade/releases/download"
 
 /// The URL of the `.sha256` the release build publishes beside `asset`.
 fn checksum_url(asset: &str, target: &str) -> Result<String> {
-    // § tp05szjjy.a@gk6f4
+    // § tp05szjjy.a@1ztd0
     let version = asset
         .strip_prefix("lade-v")
         .and_then(|rest| rest.strip_suffix(&format!("-{target}.tar.gz")))
@@ -141,7 +141,7 @@ fn expected_checksum(sums: &str, asset: &str) -> Result<String> {
 }
 
 fn verify_sha256(archive: &std::path::Path, expected: &str) -> Result<()> {
-    // § tp05szjjy.b@pf8mc
+    // § tp05szjjy.b@xvj19
     use sha2::{Digest, Sha256};
     let mut file = std::fs::File::open(archive)?;
     let mut hasher = Sha256::new();
@@ -155,13 +155,13 @@ fn verify_sha256(archive: &std::path::Path, expected: &str) -> Result<()> {
 
 /// Blocking. `Ok(None)` when the release published no checksum.
 fn fetch_checksum(url: &str) -> Result<Option<String>> {
-    // § tp05szjjy.b@nsjzb
+    // § tp05szjjy.b@pcc2n
     let client = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(30))
         .user_agent(format!("lade/{}", cargo_crate_version!()))
         .build()?;
     let response = client.get(url).send()?;
-    // § one tp05szjjy.e@gwwg5
+    // § one tp05szjjy.e@2fzcx
     if response.status() == reqwest::StatusCode::NOT_FOUND {
         return Ok(None);
     }
@@ -203,7 +203,7 @@ fn check_release_archive(
             Ok(None)
         }
         None => {
-            // § tp05szjjy.e@xv2ht
+            // § tp05szjjy.e@avtkr
             Ok(Some(format!(
                 "No checksum published ({asset}.sha256 is missing). Installing {asset} unverified."
             )))
@@ -228,7 +228,7 @@ fn should_install_plugin(lade_updated: bool, lade_exe: &std::path::Path) -> bool
 
 /// The plugin update writes beside `lade_exe`, from the release `lade_version` names.
 fn configure_plugin(lade_exe: &std::path::Path, yes: bool, lade_version: &str) -> Result<Update> {
-    // § tzctg3bsv.a@wb7as
+    // § tzctg3bsv.a@xedj9
     // self_update installs over the running executable when no path is set, and with no
     // tag it compares the plugin against Lade's own version, so a current Lade finds
     // nothing newer and a missing plugin would stay missing.
@@ -251,7 +251,7 @@ fn install_plugin_binary(lade_exe: &std::path::Path, yes: bool, lade_version: &s
 }
 
 pub async fn perform(opts: UpgradeCommand) -> Result<()> {
-    // § tzctg3bsv@bhmjp
+    // § tzctg3bsv@wc7hv
     let yes = opts.yes;
     let version = opts.version.clone();
     if version.is_none()
@@ -311,7 +311,7 @@ async fn after_update(
 }
 
 fn print_reload_after_upgrade() {
-    // § tzctg3bsv.c@9ywgm
+    // § tzctg3bsv.c@zz8ra
     let shell = crate::preexec::Shell::detect().ok();
     let wrapped = shell
         .as_ref()

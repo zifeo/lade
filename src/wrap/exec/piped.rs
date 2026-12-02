@@ -22,7 +22,7 @@ pub fn run(
             .stderr(Stdio::piped());
         Ok(())
     });
-    // § mzce8bpjn.a@yycek
+    // § mzce8bpjn.a@ap59z
     let mut child = match spawned {
         Ok(child) => child,
         Err(error) => {

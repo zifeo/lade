@@ -48,15 +48,15 @@ mod vault;
 
 pub(crate) use support::*;
 
-// § one j5kahfy4q.a@p3afg
+// § one j5kahfy4q.a@qh38a
 /// A provider is logged in or not: it answers within this or fails.
 pub const PROVIDER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
-// § one j5kahfy4q.b@hjnf6
+// § one j5kahfy4q.b@qmg3h
 /// For a provider that can wait on a human: Touch ID, a hardware key touch.
 pub const HUMAN_PROVIDER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
 pub(crate) fn provider_timeout_error(name: &str, limit: std::time::Duration) -> anyhow::Error {
-    // § j5kahfy4q.c@fhxnp
+    // § j5kahfy4q.c@v4zra
     anyhow::anyhow!(
         "{name} did not answer within {}s. Check that it is unlocked and logged in.",
         limit.as_secs()
@@ -208,11 +208,9 @@ impl Providers {
             return upstream.add(value);
         }
         match self.by_scheme.get_mut(scheme) {
-            Some(p) => {
-                // § q3jn8hjmk.a@ct0vd
-                p.add(value)
-            }
-            // § one q3jn8hjmk.b@rdx1f
+            // § one q3jn8hjmk.a@7x68v
+            Some(p) => p.add(value),
+            // § one q3jn8hjmk.b@amr7n
             None => self.fallback.add(value),
         }
     }
@@ -232,9 +230,9 @@ impl Providers {
             .filter(|p| p.has_work())
             .collect();
 
-        // § d5fjsqxna.a@vzapz
+        // § d5fjsqxna.a@bn40c
         let results = try_join_all(active.iter().map(|p| async move {
-            // § j5kahfy4q.c@tbcnm
+            // § j5kahfy4q.c@gh99m
             let started = std::time::Instant::now();
             let hydration =
                 tokio::time::timeout(p.timeout(), p.resolve(cwd, extra_env, warnings)).await;

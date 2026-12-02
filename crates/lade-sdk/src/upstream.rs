@@ -33,7 +33,7 @@ const MAX_FRAME: u32 = 16 * 1024 * 1024;
 
 /// Above the laptop's own provider bound, so a Touch ID prompt there does
 /// not fail the first request.
-// § a36hqp4ep.c@w7g37
+// § a36hqp4ep.c@gg7gc
 pub const UPSTREAM_TIMEOUT: Duration = Duration::from_secs(HUMAN_PROVIDER_TIMEOUT.as_secs() + 5);
 // § end a36hqp4ep.c
 

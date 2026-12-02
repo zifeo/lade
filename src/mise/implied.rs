@@ -32,7 +32,7 @@ fn range_uri(mise: &str, min: &str, max: Option<&str>) -> String {
 }
 
 fn table() -> &'static [Implied] {
-    // § ba4zs2twj.a@dktpg
+    // § ba4zs2twj.a@rav4y
     static TABLE: OnceLock<Vec<Implied>> = OnceLock::new();
     TABLE.get_or_init(|| {
         let mut out = Vec::new();
@@ -64,7 +64,7 @@ pub fn pins_for(sources: &[String], existing: &[(String, Spec)]) -> Vec<(String,
         let Some(scheme) = source.split_once("://").map(|(scheme, _)| scheme) else {
             continue;
         };
-        // § one ba4zs2twj.e@9b2a1
+        // § one ba4zs2twj.e@qhwh9
         if lade_sdk::upstream::routes(scheme) {
             continue;
         }

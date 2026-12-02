@@ -23,7 +23,7 @@ fn chain_reports(sources: &[String]) -> Result<Vec<(PathBuf, event::ChainStatus)
 }
 
 fn ensure_chain(sources: &[String]) -> Result<()> {
-    // § bqy4mdd5m.a@8cer2
+    // § bqy4mdd5m.a@8wwjc
     let reports = match chain_reports(sources) {
         Ok(reports) => reports,
         Err(e) => {
@@ -88,7 +88,7 @@ fn call_id(row: &event::Event) -> Option<&str> {
 /// The diary is append-only, so a second hook that could not fill the row of
 /// its MCP call appended a full copy: the newest row stands for that call.
 fn one_row_per_call(rows: Vec<event::Event>) -> Vec<event::Event> {
-    // § bvttr6qk1.e@3vh3n
+    // § bvttr6qk1.e@0d5rx
     let mut newest: std::collections::HashMap<&str, (&str, &str)> =
         std::collections::HashMap::new();
     for row in &rows {
@@ -109,7 +109,7 @@ fn one_row_per_call(rows: Vec<event::Event>) -> Vec<event::Event> {
 }
 
 fn repo_filter(all: bool, path: Option<&Path>, cwd: &Path) -> Option<String> {
-    // § ck86fwnt7.b@tthy5
+    // § ck86fwnt7.b@tdr8s
     if all {
         return None;
     }
@@ -128,7 +128,7 @@ fn repo_filter(all: bool, path: Option<&Path>, cwd: &Path) -> Option<String> {
         None => cwd.to_path_buf(),
     };
     let repo = crate::catalog::git_root(&start).map(|p| p.to_string_lossy().into_owned());
-    // § ck86fwnt7.c@anfyn
+    // § ck86fwnt7.c@xqh0z
     if repo.is_none() {
         message_box::MessageBox::new()
             .error()

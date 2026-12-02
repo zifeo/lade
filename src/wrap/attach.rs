@@ -68,7 +68,7 @@ impl Attached {
 
 impl Drop for Attached {
     fn drop(&mut self) {
-        // § fz8r6d2ka.d@14n8c
+        // § fz8r6d2ka.d@3jsnf
         let _ = remove_files(&mut self.files.keys());
     }
 }
@@ -81,7 +81,7 @@ pub(crate) async fn plan(
     cwd: &Path,
     saved_user: &Option<String>,
 ) -> Result<Plan> {
-    // § g6sqmp8tb.c@1t38p
+    // § g6sqmp8tb.c@tx954
     let pins = apply_pins(config, command, cwd, saved_user, ctx.audience, None).await?;
     let pin_cleanup = PinCleanup(pins.cleanup.clone());
     let work =
@@ -122,7 +122,7 @@ pub(crate) async fn acquire(
     };
     let patterned = config.collect_for_with_pattern(command, ctx.audience)?;
     let tunnel_cwd = cwd.to_path_buf();
-    // § g6sqmp8tb.c@ghs0s
+    // § g6sqmp8tb.c@wcqyb
     let acquired = acquire_secrets_and_network(
         ctx,
         SecretHydrate {
@@ -166,7 +166,7 @@ pub(crate) async fn acquire(
     // Each MCP door watches the stop signals from here on, so one that
     // arrives before the bridge or the server starts still drops the access.
     crate::child_signals::ChildWatch::new();
-    // § t7kcndtra.a@6ny5m
+    // § t7kcndtra.a@ck6a8
     if let Err(error) = merge_env_with_conflicts(&mut env, network.env.clone()) {
         drop(attached(HashMap::new(), network));
         return Err(error);

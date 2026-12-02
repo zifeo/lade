@@ -62,7 +62,7 @@ impl Cache {
         let user = saved_user.clone().unwrap_or_default();
         let scope = cwd.to_string_lossy().into_owned();
         // A window only adds bodies: none under any window, no hub call.
-        // § b0wwfx9g0.d@t4vnh
+        // § b0wwfx9g0.d@kdzhg
         let any_window = RuleTtl::Window(chrono::Duration::hours(24));
         if plan(
             &scope,
@@ -176,7 +176,7 @@ impl EvalCache {
         let Some(ttl_ms) = ttl.ttl_ms() else {
             return Ok(None);
         };
-        // § one y8w7xhrr1.b@te74c
+        // § one y8w7xhrr1.b@btsdp
         if !uri_is_cacheable(uri, Some(ttl), None) {
             // § xrjs58t2q.c@vk4ht
             anyhow::bail!("--ttl: this URI is never cached");
@@ -185,7 +185,7 @@ impl EvalCache {
             // § kgejwr97c.c@xb39x
             return Ok(None);
         }
-        // § y8w7xhrr1.d@89ym0
+        // § y8w7xhrr1.d@tjfrb
         Ok(Some(Self {
             cwd: crate::hub::scope(cwd),
             uri: uri.to_string(),
@@ -217,7 +217,7 @@ impl EvalCache {
 
     /// Waits for a cold hub: the user asked for this value to stay.
     pub fn store(&self, value: &str) {
-        // § one y8w7xhrr1.c@frdth, y8w7xhrr1.e@hn1tp
+        // § one y8w7xhrr1.c@fsj84, y8w7xhrr1.e@adz7y
         let _ = rpc_within(
             Req::Put {
                 cwd: self.cwd.clone(),
@@ -252,7 +252,7 @@ fn plan(
     let mut owner: HashMap<String, usize> = HashMap::new();
     let mut bodies = Vec::new();
     for (dir, rule_pattern, rule) in patterned {
-        // § b0wwfx9g0.c@8q913
+        // § b0wwfx9g0.c@8dj1n
         let Some(ttl_ms) = body_put_ttl_ms(rule, session) else {
             for name in rule_secret_names(rule, saved_user) {
                 owner.remove(&name);
@@ -301,7 +301,7 @@ fn plan(
             names,
         });
     }
-    // § je3g2tk0d.c@ctb99
+    // § je3g2tk0d.c@mhddk
     for (idx, body) in bodies.iter_mut().enumerate() {
         body.names.retain(|name| owner.get(name) == Some(&idx));
     }

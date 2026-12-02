@@ -45,7 +45,7 @@ pub(super) fn format_modify(platform: &Platform, tool_input: &Value, new_command
 }
 
 pub(super) fn allow(platform: Option<Platform>) -> String {
-    // § f7eb9ymg0.b@x86xq
+    // § f7eb9ymg0.b@tygcd
     match platform {
         Some(platform) => format_allow(&platform),
         None => String::new(),
@@ -53,7 +53,7 @@ pub(super) fn allow(platform: Option<Platform>) -> String {
 }
 
 pub(super) fn allow_verb(platform: Option<Platform>) -> String {
-    // § f7eb9ymg0.b@x3pxr
+    // § f7eb9ymg0.b@2gpqt
     match platform {
         Some(platform) => format_allow_verb(&platform),
         None => "{}".to_string(),
@@ -61,7 +61,7 @@ pub(super) fn allow_verb(platform: Option<Platform>) -> String {
 }
 
 pub(super) fn modify(platform: Option<Platform>, tool_input: &Value, new_command: &str) -> String {
-    // § f7eb9ymg0.b@2q20v
+    // § f7eb9ymg0.b@tj9q3
     match platform {
         Some(platform) => format_modify(&platform, tool_input, new_command),
         None => format_modify(&Platform::ClaudeCode, tool_input, new_command),

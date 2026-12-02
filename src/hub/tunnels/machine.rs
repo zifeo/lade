@@ -48,7 +48,7 @@ impl Entry {
     }
 
     fn expired(&self, now: Duration) -> bool {
-        // § jfxr4rmae.c@yj44e
+        // § jfxr4rmae.c@ry1w3
         if !self.leases.is_empty() {
             return false;
         }
@@ -150,7 +150,7 @@ impl Machine {
                     entry.leases.push(ask.lease.clone());
                 }
                 entry.idle_since = None;
-                // § one cfan04ksd.a@qv5bh
+                // § one cfan04ksd.a@r41rp
                 entry.ttl_ms = capped(entry.ttl_ms.max(ask.ttl_ms), self.cap_ms);
                 return Open::Reply(entry.rep(id, true));
             }
@@ -181,7 +181,7 @@ impl Machine {
     pub(super) fn admit(&mut self, ask: &TunnelAsk, port: u16) -> u64 {
         let id = self.next_id;
         self.next_id += 1;
-        // § cfan04ksd.a@dfj9y
+        // § cfan04ksd.a@x3dtd
         self.entries.insert(
             id,
             Entry {
@@ -301,7 +301,7 @@ impl Machine {
     /// `max_cache` changed: every tunnel no command holds stops now, and the
     /// rest keep at most `cap_ms` once idle. Returns the tunnels to stop.
     pub(super) fn set_cap(&mut self, cap_ms: Option<u32>) -> Vec<u64> {
-        // § cfan04ksd.b@5z15g
+        // § cfan04ksd.b@5vw11
         self.cap_ms = cap_ms;
         for entry in self.entries.values_mut() {
             entry.ttl_ms = capped(entry.ttl_ms, cap_ms);

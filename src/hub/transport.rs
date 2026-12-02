@@ -36,7 +36,7 @@ pub(super) fn rpc_within(req: Req, spawn: bool, budget: Duration) -> Option<Rep>
     let mut stream = connect(deadline, false, spawn)?;
     let (rep, after_write) = write_read(&mut stream, &req, deadline);
     if spawn && is_stale(&rep, after_write) {
-        // § cex82a6ad.b@0hx4z
+        // § cex82a6ad.b@5msmm
         if let Some(sock) = socket_path() {
             let _ = std::fs::remove_file(sock);
         }
@@ -49,7 +49,7 @@ pub(super) fn rpc_within(req: Req, spawn: bool, budget: Duration) -> Option<Rep>
 }
 
 pub(super) fn is_stale(rep: &Option<Rep>, after_write: bool) -> bool {
-    // § cex82a6ad.a@z5mqb
+    // § cex82a6ad.a@vbz0n
     match rep {
         Some(Rep::Err(code)) => *code == ERR_DENIED,
         Some(_) => false,
@@ -59,7 +59,7 @@ pub(super) fn is_stale(rep: &Option<Rep>, after_write: bool) -> bool {
 }
 
 fn answers_ping() -> bool {
-    // § cex82a6ad.a@jg837
+    // § cex82a6ad.a@wt6nm
     let deadline = Instant::now() + STALE_CONFIRM;
     connect(deadline, false, false).is_some_and(|mut stream| {
         matches!(
@@ -71,7 +71,7 @@ fn answers_ping() -> bool {
 
 fn connect(deadline: Instant, force_spawn: bool, allow_spawn: bool) -> Option<UnixStream> {
     remaining(deadline)?;
-    // § hxw00jp6v.a@gw9p6
+    // § hxw00jp6v.a@t5dvh
     let sock = socket_path()?;
     if !force_spawn && let Ok(stream) = UnixStream::connect(&sock) {
         apply_timeouts(&stream, deadline);
@@ -84,7 +84,7 @@ fn connect(deadline: Instant, force_spawn: bool, allow_spawn: bool) -> Option<Un
             .map(|e| e.kind()),
         Some(std::io::ErrorKind::ConnectionRefused)
     ) {
-        // § cex82a6ad@dhv0v
+        // § cex82a6ad@68bm9
         let _ = std::fs::remove_file(&sock);
     }
     if !force_spawn
@@ -111,14 +111,14 @@ fn connect(deadline: Instant, force_spawn: bool, allow_spawn: bool) -> Option<Un
 
 fn spawn_hub(deadline: Instant) -> Option<()> {
     let exe = hub_exe()?;
-    // § hxw00jp6v.c@0vhgc
+    // § hxw00jp6v.c@r3cqg
     let file = lock_file()?;
     let flock = lock_within(file, deadline)?;
     if UnixStream::connect(socket_path()?).is_ok() {
         return Some(());
     }
     // § end hxw00jp6v.c
-    // § hxw00jp6v.b@yjk40
+    // § hxw00jp6v.b@0h7r9
     let mut cmd = std::process::Command::new(exe);
     cmd.arg("__hub")
         .stdin(Stdio::null())
@@ -147,7 +147,7 @@ fn lock_within(
     deadline: Instant,
 ) -> Option<nix::fcntl::Flock<std::fs::File>> {
     use nix::fcntl::{Flock, FlockArg};
-    // § e9ee1e4md.a@mgfxh
+    // § e9ee1e4md.a@16cag
     loop {
         match Flock::lock(file, FlockArg::LockExclusiveNonblock) {
             Ok(flock) => return Some(flock),
@@ -175,7 +175,7 @@ pub(super) fn hub_exe_from(
     test_exe: Option<OsString>,
     debug: bool,
 ) -> Option<PathBuf> {
-    // § hxw00jp6v.b@6ktf5
+    // § hxw00jp6v.b@15aq0
     if debug && let Some(path) = test_exe {
         return Some(PathBuf::from(path));
     }
@@ -199,7 +199,7 @@ fn lock_file() -> Option<std::fs::File> {
 }
 
 fn write_read(stream: &mut UnixStream, req: &Req, deadline: Instant) -> (Option<Rep>, bool) {
-    // § e9ee1e4md.a@vyxj1
+    // § e9ee1e4md.a@q3rg0
     if remaining(deadline).is_none() {
         return (None, false);
     }

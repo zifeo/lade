@@ -75,7 +75,7 @@ impl Kind {
             Kind::Seen => "seen",
             Kind::Access => "access",
             Kind::Denied => "denied",
-            // § one bvttr6qk1.f@rwckd
+            // § one bvttr6qk1.f@fvrgs
             Kind::Remote => "remote",
         }
     }
@@ -133,7 +133,7 @@ pub fn match_tree_from(
     rules: &[(std::path::PathBuf, String, LadeRule)],
     saved_user: &Option<String>,
 ) -> Value {
-    // § j1mbwadzc.c@223q9
+    // § j1mbwadzc.c@hvkdn
     let mut winners = indexmap::IndexMap::<String, (PathBuf, String, String)>::new();
     for (file, pattern, rule) in rules {
         for (key, uri) in Config::public_bindings(rule, saved_user) {
@@ -143,13 +143,13 @@ pub fn match_tree_from(
     let mut grouped: indexmap::IndexMap<(PathBuf, String), Vec<Value>> = indexmap::IndexMap::new();
     for (key, (file, pattern, uri)) in winners {
         let family = crate::family::Family::of_uri(&uri);
-        // § one ezvgtge5j.a@r4m05
+        // § one ezvgtge5j.a@dwtg1
         let mut binding = json!({
             "key": key,
             "uri": uri,
             "family": family.token()
         });
-        // § j1mbwadzc.d@w90mj
+        // § j1mbwadzc.d@0sqsd
         let implied = crate::mise::implied_package(&uri);
         let package = implied.or_else(|| {
             if family == crate::family::Family::Package && crate::mise::looks_like_spec(&uri) {
@@ -183,7 +183,7 @@ pub fn match_tree_from(
 
 /// Set `cached: true` on public bindings that came from the hub.
 pub fn mark_cached(matches: &mut Value, keys: &std::collections::HashSet<String>) {
-    // § cj4kjwcp7.b@88wtk
+    // § cj4kjwcp7.b@myffz
     if keys.is_empty() {
         return;
     }

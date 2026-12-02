@@ -101,7 +101,7 @@ impl Template {
     }
 
     pub fn shell_source(&self) -> String {
-        // § v3rjmav3z.c@bvabr
+        // § v3rjmav3z.c@egzv0
         let mut output = String::new();
         for part in &self.parts {
             match part {
@@ -137,7 +137,7 @@ pub struct Dag {
 
 impl Dag {
     pub fn new(templates: HashMap<String, Template>) -> Result<Self> {
-        // § v3rjmav3z.b@g2yjc
+        // § v3rjmav3z.b@v462j
         let mut dependents = HashMap::<String, Vec<String>>::new();
         let mut indegrees = HashMap::<String, usize>::new();
         for (name, template) in &templates {

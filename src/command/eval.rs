@@ -21,22 +21,22 @@ pub async fn resolve_uri(
     audience: Audience,
     ttl: Option<&RuleTtl>,
 ) -> Result<String> {
-    // § xrjs58t2q.b@5m0cc
+    // § xrjs58t2q.b@fzz60
     let started = Instant::now();
     let user = crate::config::saved_user().await?;
     let cache = match ttl {
         Some(ttl) => EvalCache::open(cwd, &uri, ttl, &user)?,
         None => None,
     };
-    // § one xrjs58t2q.c@zhwh5
+    // § one xrjs58t2q.c@x9n0g
     if crate::family::Family::of_uri(&uri) != crate::family::Family::Secret {
         anyhow::bail!(
             "lade eval resolves a secret URI, and {uri} names a tunnel or a package. Bind it in a lade.yaml rule and run the command with lade --."
         );
     }
-    // § gb0y44ydb.b@7tmrt
+    // § gb0y44ydb.b@kd4jh
     if let Some(value) = cache.as_ref().and_then(EvalCache::lookup) {
-        // § hadg0brg4.a@gtdmx
+        // § hadg0brg4.a@0dqen
         emit_fetch(command, &uri, cwd, via, audience, started, true, &user);
         return Ok(value);
     }

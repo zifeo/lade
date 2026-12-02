@@ -19,7 +19,7 @@ impl Config {
         let mut by_key = indexmap::IndexMap::<String, String>::new();
         for (_, rule) in self.collect_for(command, audience)? {
             for entry in body_entries(&rule, saved_user) {
-                // § sn2x1h4v9.b@sg3ng
+                // § sn2x1h4v9.b@ezyga
                 match entry {
                     ResolvedEntry::Secret { key, value } => {
                         by_key.insert(key, value);
@@ -62,10 +62,10 @@ impl Config {
     ) -> Option<String> {
         let mut by_key = indexmap::IndexMap::<String, String>::new();
         for (_, pattern, rule) in patterned {
-            // § vwj3wvrzs.a@b99js
+            // § vwj3wvrzs.a@7t9a6
             let dot = pattern == ".";
             for entry in body_entries(rule, saved_user) {
-                // § sn2x1h4v9.b@7zk7t
+                // § sn2x1h4v9.b@m48wc
                 match entry {
                     ResolvedEntry::Package { key, uri } if !dot => {
                         by_key.insert(key, uri);
@@ -114,7 +114,7 @@ impl Config {
         let mut by_key = indexmap::IndexMap::<String, String>::new();
         for (_, rule) in &self.rules {
             for entry in body_entries(rule, saved_user) {
-                // § sn2x1h4v9.b@dfdzf
+                // § sn2x1h4v9.b@0jqhq
                 match entry {
                     ResolvedEntry::Package { key, uri } => {
                         by_key.insert(key, uri);
@@ -155,7 +155,7 @@ impl Config {
         let mut by_key = std::collections::HashMap::<String, (String, Option<RuleTtl>)>::new();
         for (_, rule) in rules {
             for entry in body_entries(rule, saved_user) {
-                // § sn2x1h4v9.b@nstx3
+                // § sn2x1h4v9.b@3f7ye
                 match entry {
                     ResolvedEntry::Unset { key } => {
                         by_key.remove(cancelled_name(&key));
@@ -186,7 +186,7 @@ impl Config {
         rules: impl IntoIterator<Item = &'a LadeRule>,
         saved_user: &Option<String>,
     ) -> bool {
-        // § hk9h1sqyt.a@ty84h
+        // § hk9h1sqyt.a@2d439
         work.needs_inject() || Self::pin_wraps(rules, command, saved_user)
     }
 
@@ -230,7 +230,7 @@ impl Config {
         let mut by_key = indexmap::IndexMap::<String, String>::new();
         for rule in rules {
             for entry in body_entries(rule, saved_user) {
-                // § sn2x1h4v9.b@wa5cx
+                // § sn2x1h4v9.b@asv02
                 match entry {
                     ResolvedEntry::Pin { key, value } => {
                         by_key.insert(key, value);
@@ -259,7 +259,7 @@ impl Config {
         let mut by_key = indexmap::IndexMap::<String, bool>::new();
         for rule in rules {
             for entry in body_entries(rule, saved_user) {
-                // § one aq3qybz6p.b@rxkah, aq3qybz6p.d@9ktvp
+                // § one aq3qybz6p.b@28jy6, aq3qybz6p.d@83xdn
                 // A malformed shell pin still goes to the wrap, which parses
                 // every pin first and fails the line.
                 match entry {
@@ -302,7 +302,7 @@ impl Config {
             let Some(secret) = rule.secrets.get(argv0) else {
                 continue;
             };
-            // § sn2x1h4v9.b@136tm
+            // § sn2x1h4v9.b@ea2cm
             match resolve_entry(argv0, secret, saved_user) {
                 Some(ResolvedEntry::Secret { value, .. })
                     if crate::mise::looks_like_bare_version(&value) =>

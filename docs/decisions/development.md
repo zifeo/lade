@@ -12,7 +12,7 @@ Two rules bind the people building Lade, each paid for by an incident or a cost 
 
 - (a) CI fails a test job that wrote to the real `HOME`'s Lade or mise state, the home mise config and lock `lade setup` can write included.
 
-The carrier is `scripts/home-canary.sh`, which every CI test job runs around its tests, the installer unit test included. A CI workflow is YAML, which Silcrow does not parse, so the jobs that call the canary carry no marker.
+The carrier is `scripts/home-canary.sh`, which every CI test job runs around its tests, the installer unit test included. The `run` entry of each job that calls the canary carries the marker in `.github/workflows/tests.yml`.
 
 How tests comply is test code, not product: every Lade process an integration test starts gets a temporary `HOME` and Lade's state paths under it (`tests/common/mod.rs`), and a unit test that runs with the real `HOME` keeps Lade's state in a temporary directory (`src/test_state.rs`).
 

@@ -72,7 +72,7 @@ impl Doc {
         key: &str,
         uri: &str,
     ) -> Result<()> {
-        // § qp8tmdhae.e@yyqxg
+        // § qp8tmdhae.e@6qppc
         let pair = format!("{}: {}", token(key)?, token(uri)?);
         let Some(existing) = existing else {
             let top = self.level(0, self.lines.len())?;

@@ -50,6 +50,7 @@ runs:
         path: ${{ inputs.out-dir }}
         key: lade-bins-${{ steps.version.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
 
+    # § one tp05szjjy.c@a1amh
     - name: Install lade
       shell: bash
       env:

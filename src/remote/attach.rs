@@ -67,7 +67,7 @@ fn try_lock(
 pub(crate) async fn run(laptop: String, transport: String, resume: bool) -> Result<i32> {
     super::ensure_dir()?;
     if resume {
-        // § q4qz9zrdn.a@3tqds
+        // § q4qz9zrdn.a@hsjc2
         if super::detached_path().exists() {
             return refuse(format!(
                 "{} was detached with lade detach there. Run lade connect again from the laptop.",
@@ -81,7 +81,7 @@ pub(crate) async fn run(laptop: String, transport: String, resume: bool) -> Resu
             _ => {}
         }
     }
-    // § jzxqp2f1m@yvxgv
+    // § jzxqp2f1m@97vmt
     if let MarkerState::Attached(marker) = super::read_marker()
         && marker.laptop != laptop
     {
@@ -110,7 +110,7 @@ pub(crate) async fn run(laptop: String, transport: String, resume: bool) -> Resu
         // The same laptop connects again: its old link gives way. A resumed
         // link never displaces one, or two transports to this machine would
         // end each other in turn.
-        // § dzex6kwmq.b@brhtf
+        // § dzex6kwmq.b@4kj35
         if !resume
             && !replaced
             && let MarkerState::Attached(marker) = super::read_marker()
@@ -169,7 +169,7 @@ pub(crate) async fn run(laptop: String, transport: String, resume: bool) -> Resu
         let streams = streams.clone();
         tokio::spawn(async move {
             while let Ok((stream, _)) = listener.accept().await {
-                // § g1qjsg8hr@hpnre
+                // § g1qjsg8hr@kmaby
                 if crate::hub::peer_uid(&stream) != Some(crate::hub::current_uid()) {
                     continue;
                 }
@@ -399,7 +399,7 @@ fn end_attach(marker: &Marker) {
 
 /// `lade detach` on the remote.
 pub(crate) fn detach_here() -> Result<()> {
-    // § q4qz9zrdn@0hbgn
+    // § q4qz9zrdn@e9yr7
     super::ensure_dir()?;
     std::fs::write(super::detached_path(), b"")?;
     match super::read_marker() {

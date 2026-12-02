@@ -119,7 +119,7 @@ async fn run_mise_cmd(
     ignored: &[PathBuf],
     live: bool,
 ) -> Result<Output, Error> {
-    // § fvghrwpwb.b@tp4pt
+    // § fvghrwpwb.b@psp7h
     // § one cp6eyqnnj.a@vdp0s
     let shims = crate::cache::mise_shims();
     std::fs::create_dir_all(&shims).map_err(|e| Error::install(e.to_string()))?;
@@ -174,7 +174,7 @@ async fn run_mise_cmd(
 /// The environment every mise run Lade starts shares: the user's own mise
 /// configs and their environment overrides are out, and mise never prompts.
 pub(super) fn isolate(cmd: &mut std::process::Command, ignored: &[PathBuf]) {
-    // § fvghrwpwb.a@x417y
+    // § fvghrwpwb.a@87ezj
     cmd.env("MISE_YES", "1")
         .env_remove("MISE_ENV")
         .env_remove("MISE_GLOBAL_CONFIG_FILE")
@@ -231,7 +231,7 @@ pub(super) fn failure_detail(output: &Output, args: &[String]) -> String {
 }
 
 fn require_concrete(spec: &Spec) -> Result<(), Error> {
-    // § h01jcjwrv.a@56q1g
+    // § h01jcjwrv.a@5nxm0
     if super::spec::version_is_concrete(&spec.version) {
         Ok(())
     } else {

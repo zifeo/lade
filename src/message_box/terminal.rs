@@ -56,7 +56,7 @@ pub fn colors_enabled() -> bool {
 }
 
 pub(super) fn colors_allowed(harness: bool, stderr_is_terminal: bool) -> bool {
-    // § kgqztjzym.d@hw59x
+    // § kgqztjzym.d@r8dht
     if harness {
         return false;
     }

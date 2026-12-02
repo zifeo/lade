@@ -21,7 +21,7 @@ pub(super) fn install_bin() -> String {
 }
 
 pub(super) fn install_bin_from(bin: &str) -> String {
-    // § rkpfgpx72.d@zyp9p
+    // § rkpfgpx72.d@4gv79
     let path = Path::new(bin);
     match path.file_name().and_then(|name| name.to_str()) {
         Some("lade" | "lade.exe") if !is_cargo_build_bin(path) => bin.to_string(),

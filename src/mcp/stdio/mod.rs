@@ -85,7 +85,7 @@ where
     R: AsyncRead + Unpin,
     W: AsyncWrite + Unpin,
 {
-    // § hkqw5dexk.a@h2dd6
+    // § hkqw5dexk.a@80nc1
     let mut session = Session::new(input, startup);
     loop {
         if session.watch.stop_requested() {
@@ -133,7 +133,7 @@ where
         Ok(child) => Ok(SpawnAttempt::Child(child)),
         Err(error) => {
             if Instant::now() >= session.startup_deadline {
-                // § hkqw5dexk.a@qex3t
+                // § hkqw5dexk.a@4rw7x
                 MessageBox::new()
                     .error()
                     .line("MCP server failed to start before initialize.")
@@ -160,7 +160,7 @@ fn spawn_stdio(
     env: &HashMap<String, String>,
     current_dir: &Path,
 ) -> Result<Child> {
-    // § jfxr4rmae.a@1eqaz
+    // § jfxr4rmae.a@ngahq
     let program = argv
         .first()
         .ok_or_else(|| anyhow::anyhow!("missing MCP stdio command"))?;
@@ -169,7 +169,7 @@ fn spawn_stdio(
         .args(&argv[1..])
         .current_dir(current_dir)
         .envs(std::env::vars());
-    // § one nv6nfbbs2.c@3npm6
+    // § one nv6nfbbs2.c@akx9m
     // silcrow:follow
     crate::preexec::strip_child_protocol_tokio(&mut command);
     command
@@ -203,7 +203,7 @@ where
         return Ok(Some(exit_code(status)));
     }
     if session.forwarded_initialize {
-        // § hkqw5dexk.b@46vke
+        // § hkqw5dexk.b@vy7x9
         write_in_flight_exits(output, in_flight).await?;
         MessageBox::new()
             .error()
@@ -215,9 +215,9 @@ where
     if client_eof {
         return Ok(Some(exit_code(status)));
     }
-    // § tk1e8j9nf.b@dayd8
+    // § tk1e8j9nf.b@58pc8
     if Instant::now() >= session.startup_deadline {
-        // § hkqw5dexk.a@7kpr8
+        // § hkqw5dexk.a@9pb52
         MessageBox::new()
             .error()
             .line("MCP server exited before initialize.")
@@ -291,7 +291,7 @@ async fn finish_child(child: &mut Child) -> Result<ExitStatus> {
 }
 
 fn exit_code(status: ExitStatus) -> Option<i32> {
-    // § tk1e8j9nf.b@vept1
+    // § tk1e8j9nf.b@4exme
     (!status.success()).then(|| crate::wrap::exec::exit_code(status))
 }
 

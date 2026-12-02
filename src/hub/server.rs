@@ -37,22 +37,22 @@ pub(super) async fn serve_until_idle(
 ) -> anyhow::Result<()> {
     let snap = peer::snapshot_self().ok_or_else(|| anyhow::anyhow!("hub image inode"))?;
     let want = peer::Identity::of_self(snap.inode());
-    // § hxw00jp6v.a@7ss1m
+    // § hxw00jp6v.a@afr8j
     let path = socket_path().ok_or_else(|| anyhow::anyhow!(peer::NO_IMAGE))?;
     let lock = lock_path().ok_or_else(|| anyhow::anyhow!(peer::NO_IMAGE))?;
     // § end hxw00jp6v.a
-    // § one kgejwr97c.a@6azsp
+    // § one kgejwr97c.a@se8hk
     let unguarded = super::guard::lock_memory().err().map(|why| why.to_string());
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
     }
-    // § hxw00jp6v.c@c45fz
+    // § hxw00jp6v.c@30aen
     let listener = match bind_owner_only(&path) {
         Ok(listener) => listener,
         Err(_) => return Ok(()),
     };
     // § end hxw00jp6v.c
-    // § hxw00jp6v.d@nkgej
+    // § hxw00jp6v.d@8tvdr
     if let Err(e) = make_owner_only(&path) {
         drop(listener);
         let _ = std::fs::remove_file(&path);
@@ -60,10 +60,10 @@ pub(super) async fn serve_until_idle(
     }
     // § end hxw00jp6v.d
     let bound = peer::inode_of(&path).ok_or_else(|| anyhow::anyhow!("hub socket inode"))?;
-    // § one cbz2he75h.d@fy2dj
+    // § one cbz2he75h.d@bx0xk
     let mut tables = Tables::new(crate::global_config::GlobalConfig::path(), unguarded);
     let mut last_request = now();
-    // § one cbz2he75h.b@m7q9j
+    // § one cbz2he75h.b@0mq0m
     // Requests do not move this clock: a stream of them from old clients
     // must not keep an orphan up.
     let mut next_check = tokio::time::Instant::now() + nap(&tables, idle, reach);
@@ -73,7 +73,7 @@ pub(super) async fn serve_until_idle(
             biased;
             () = &mut stop => break,
             () = tokio::time::sleep_until(next_check) => {
-                // § cbz2he75h.b@v5jgq
+                // § cbz2he75h.b@gdb93
                 let reachable =
                     peer::inode_of(&path) == Some(bound) && peer::image_is_current(want.inode);
                 if should_exit(&mut tables, reachable, since(last_request) >= idle) {
@@ -86,13 +86,13 @@ pub(super) async fn serve_until_idle(
                 let (stream, _) = accepted?;
                 last_request = now();
                 let conn = handle_conn(&mut tables, stream, &want);
-                // § dd89rj943.c@crp06
+                // § dd89rj943.c@8g013
                 let after = tokio::time::timeout(CONN_TIMEOUT, conn)
                     .await
                     .unwrap_or(AfterConn::Continue);
                 // § end dd89rj943.c
                 if let Some(ledger) = tables.release.take_version_fetch() {
-                    // § d1d316x4b.b@ax29b
+                    // § d1d316x4b.b@ynt5e
                     spawn_version_fetch(ledger);
                     // § end d1d316x4b.b
                 }
@@ -111,7 +111,7 @@ pub(super) async fn serve_until_idle(
     // The next spawn recreates the lock. Two spawners on two lock files
     // only race the exclusive bind.
     if peer::inode_of(&path) == Some(bound) {
-        // § cbz2he75h.c@whszs
+        // § cbz2he75h.c@3zagq
         let _ = std::fs::remove_file(&path);
         let _ = std::fs::remove_file(&lock);
     }
@@ -122,7 +122,7 @@ pub(super) async fn serve_until_idle(
 /// user connect before a `chmod`. The umask is restored at once: in tests
 /// the hub shares its process.
 fn bind_owner_only(path: &std::path::Path) -> std::io::Result<UnixListener> {
-    // § hxw00jp6v.d@tcrn1
+    // § hxw00jp6v.d@xje6a
     let old = unsafe { libc::umask(0o077) };
     let bound = UnixListener::bind(path);
     unsafe { libc::umask(old) };
@@ -130,7 +130,7 @@ fn bind_owner_only(path: &std::path::Path) -> std::io::Result<UnixListener> {
 }
 
 fn make_owner_only(path: &std::path::Path) -> anyhow::Result<()> {
-    // § hxw00jp6v.d@gvfc7
+    // § hxw00jp6v.d@p395b
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
         .map_err(|e| anyhow::anyhow!("hub socket {}: {e}", path.display()))?;
     let mode = std::fs::metadata(path)?.permissions().mode() & 0o777;
@@ -160,7 +160,7 @@ fn nap(tables: &Tables, idle: Duration, reach: Duration) -> Duration {
 /// Prunes on every nap: a busy hub still drops dead leases and expires
 /// tunnels without waiting for a request.
 fn should_exit(tables: &mut Tables, reachable: bool, idle: bool) -> bool {
-    // § cbz2he75h.a@k92gm
+    // § cbz2he75h.a@pcd5j
     let empty = tables.is_empty();
     !reachable || (idle && empty)
 }
@@ -189,7 +189,7 @@ async fn handle_conn(
             }
         }
         Some(wire::InReq::WrongVer) => {
-            // § dd89rj943.b@sjx3g
+            // § dd89rj943.b@gbp0s
             send_denied(&mut stream).await;
             AfterConn::Continue
         }
@@ -217,12 +217,12 @@ async fn read_req(stream: &mut UnixStream) -> Option<wire::InReq> {
 
 /// `None`: this image cannot read its own file, so it has no hub.
 pub fn socket_path() -> Option<PathBuf> {
-    // § hxw00jp6v.a@90yce
+    // § hxw00jp6v.a@txevf
     Some(crate::cache::root().join(format!("hub-{}.sock", peer::instance_token()?)))
 }
 
 pub fn lock_path() -> Option<PathBuf> {
-    // § hxw00jp6v.c@fw3fd
+    // § hxw00jp6v.c@nb6gy
     Some(crate::cache::root().join(format!("hub-{}.lock", peer::instance_token()?)))
 }
 

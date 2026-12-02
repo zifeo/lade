@@ -67,7 +67,7 @@ pub(super) fn canonical_project_path(agent: Agent, dest: &Path) -> PathBuf {
         Agent::Cursor => dest.join(".cursor").join("hooks.json"),
         // Claude reads it at the git root even from a subdirectory, and at
         // the main checkout's root from a linked worktree.
-        // § one dpgrarwms.a@ejn6w
+        // § one dpgrarwms.a@tcxjx
         Agent::Claude => main_checkout(dest)
             .join(".claude")
             .join("settings.local.json"),

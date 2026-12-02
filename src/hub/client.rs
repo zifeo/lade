@@ -58,7 +58,7 @@ impl HubInfo {
 }
 
 pub fn probe() -> HubInfo {
-    // § f18xcggkd.c@j5w9a
+    // § f18xcggkd.c@2g0aj
     match rpc_existing(Req::Ping) {
         Some(Rep::Stat {
             pid,
@@ -130,7 +130,7 @@ impl CacheListing {
 }
 
 pub fn listing() -> CacheListing {
-    // § f18xcggkd.c@qx9fd
+    // § f18xcggkd.c@598y7
     match rpc_existing(Req::List) {
         Some(Rep::Listing {
             pid,
@@ -177,7 +177,7 @@ pub fn unset_window(scope: &str) -> Option<()> {
 }
 
 pub fn window(scope: &str) -> Option<String> {
-    // § f18xcggkd.c@k3g7z
+    // § f18xcggkd.c@1vw4z
     match rpc_existing(Req::GetWindow {
         scope: scope.to_string(),
     }) {
@@ -190,7 +190,7 @@ pub fn forget_names(names: &[String]) -> Option<()> {
     if names.is_empty() {
         return None;
     }
-    // § f18xcggkd.c@st89g
+    // § f18xcggkd.c@93z79
     match rpc_within(
         Req::Forget {
             names: names.to_vec(),
@@ -204,7 +204,7 @@ pub fn forget_names(names: &[String]) -> Option<()> {
 }
 
 pub fn stop() -> HubStop {
-    // § f18xcggkd.c@x8tpg
+    // § f18xcggkd.c@1pee6
     let result = match rpc_existing(Req::Quit) {
         Some(Rep::Ok) => HubStop::Stopped,
         Some(Rep::Err(code)) if code == ERR_DENIED => HubStop::Stale,
@@ -221,7 +221,7 @@ pub fn stop() -> HubStop {
 
 /// Never starts a hub. `None`: off, down, or stale.
 pub fn version_ledger() -> Option<VersionLedger> {
-    // § f18xcggkd.c@kxqzf
+    // § f18xcggkd.c@9bc10
     match rpc_existing(Req::Version) {
         Some(Rep::Version(version)) => Some(version),
         _ => None,
@@ -229,7 +229,7 @@ pub fn version_ledger() -> Option<VersionLedger> {
 }
 
 pub fn put_t(id: &str) {
-    // § spzvjnk1e.a@mkz1y
+    // § spzvjnk1e.a@tkg3c
     if let Some(req) = put_t_req(id, false) {
         let _ = rpc_existing(req);
     }
@@ -274,7 +274,7 @@ pub fn unlink_t(id: &str) {
     }
     let mut t = [0u8; 4];
     t.copy_from_slice(id.as_bytes());
-    // § one f18xcggkd.b@h0p7q, spzvjnk1e.a@e8s8p
+    // § one f18xcggkd.b@50bas, spzvjnk1e.a@3th3p
     let _ = rpc_existing(Req::UnlinkT { t });
 }
 
@@ -295,7 +295,7 @@ pub fn tunnel_poll(id: u64) -> Option<TunnelRep> {
 
 /// Never starts a hub: a hub that is down holds no tunnel.
 pub fn tunnel_release(lease: &str) {
-    // § f18xcggkd.b@m803q
+    // § f18xcggkd.b@nbrvg
     let _ = rpc_within(
         Req::TunnelRelease {
             lease: lease.to_string(),

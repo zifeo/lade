@@ -6,6 +6,7 @@ pub struct Error {
 }
 
 impl Error {
+    // silcrow:technical
     pub fn box_lines(lines: impl IntoIterator<Item = impl Into<String>>) -> Self {
         Self {
             lines: lines.into_iter().map(Into::into).collect(),
