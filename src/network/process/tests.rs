@@ -247,6 +247,36 @@ fn a_retry_cut_silent_by_the_deadline_keeps_the_provider_error() {
     assert!(err.contains("Connection refused"), "{err}");
 }
 
+/// The state a fork between `socket` and its close-on-exec leaves: a
+/// provider started then must not keep the listener once Lade closes it.
+#[test]
+#[cfg(target_os = "macos")]
+fn a_provider_keeps_no_listener_that_missed_its_close_on_exec() {
+    use std::os::fd::AsRawFd;
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    unsafe { libc::fcntl(listener.as_raw_fd(), libc::F_SETFD, 0) };
+    let mut command = sh_command("exec sleep 30");
+    configure_child_process(&mut command);
+    let mut child = command.spawn().unwrap();
+    drop(listener);
+    // Another test's fork holds a copy until it runs `exec`, briefly. The
+    // provider would hold it for its whole `sleep`.
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    let freed = loop {
+        if std::net::TcpListener::bind(("127.0.0.1", port)).is_ok() {
+            break true;
+        }
+        if std::time::Instant::now() >= deadline {
+            break false;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    };
+    child.kill().unwrap();
+    child.wait().unwrap();
+    assert!(freed, "the provider kept port {port}");
+}
+
 /// kubefwd exits at once when another process holds its port. That is a
 /// lost port, not a run to retry while the tunnel still reads as ready.
 #[test]
