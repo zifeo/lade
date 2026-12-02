@@ -110,7 +110,7 @@ impl LadeFile {
     }
 
     pub fn build(path: PathBuf) -> Result<Config> {
-        // § je3g2tk0d.b@nr92j
+        // § je3g2tk0d.b@tdqqp
         let files = yaml_files_on_walk(&path)?;
         let walk_hash = super::hash_yaml_files(&files);
         // § end je3g2tk0d.b
@@ -297,7 +297,7 @@ fn version_from_value(value: serde_yaml::Value) -> Result<Option<String>> {
             bail!("lade.yaml `:` version is empty. Example: `: >=0.18.0`");
         }
         serde_yaml::Value::Mapping(_) | serde_yaml::Value::Sequence(_) => {
-            // § jj7875tr3.a@3ja00
+            // § jj7875tr3.a@0w18g
             bail!("`: ` is the Lade version, not a command. Use `.` to match every command.");
         }
         other => {
@@ -315,7 +315,7 @@ fn current_lade_version() -> Version {
 }
 
 pub(crate) fn require_lade_version(req: &str, path: &Path) -> Result<()> {
-    // § bvr6wk206.a@cw99n
+    // § bvr6wk206.a@z8ttd
     let parsed = VersionReq::parse(req).with_context(|| {
         format!(
             "{} version `{req}` is not a semver range. Example: `: >=0.18.0`",

@@ -123,7 +123,7 @@ async fn write_message<W>(
 where
     W: AsyncWrite + Unpin,
 {
-    // § aeffh6p49.a@qq4tt
+    // § aeffh6p49.a@nfjg9
     let parsed = serde_json::from_str::<serde_json::Value>(message)?;
     if protocol_version.is_none() {
         *protocol_version = parsed
@@ -211,7 +211,7 @@ where
         bail!("MCP HTTP URL must not contain credentials or a fragment");
     }
     let headers = header_map(&config.headers)?;
-    // § hkqw5dexk.c@0vdbx
+    // § hkqw5dexk.c@che3n
     let client = Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .retry(reqwest::retry::never())
@@ -252,7 +252,7 @@ where
             let response = match request.send().await {
                 Ok(response) => response,
                 Err(error) => {
-                    // § hkqw5dexk.c@4vwkx
+                    // § hkqw5dexk.c@0veq0
                     answer_transport_failure(&mut output, request_id, &error).await?;
                     continue;
                 }

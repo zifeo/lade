@@ -30,7 +30,7 @@ impl Provider for Passbolt {
     }
 
     fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.a@76e94
+        // § j5kahfy4q.a@egq84
         super::PROVIDER_TIMEOUT
     }
 

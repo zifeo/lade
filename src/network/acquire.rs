@@ -46,7 +46,7 @@ pub fn start_detached_network_session(
     if bindings.is_empty() {
         return Ok(session);
     }
-    // § kd0fkaw1x@4fjd0
+    // § kd0fkaw1x@en831
     let lease = own_lease()?;
     session.lease = Some(HubLease(lease.id.clone()));
     let ttl = crate::hub::session_ttl(cwd);
@@ -70,7 +70,7 @@ fn run_workers(
     progress: ProviderProgressSink,
     cancel: &Stop,
 ) -> Result<Vec<Acquired>> {
-    // § kd0fkaw1x@eq11r
+    // § kd0fkaw1x@7rnqs
     let (done, results) = mpsc::channel();
     let stops = bindings.iter().map(|_| Stop::default()).collect::<Vec<_>>();
     let workers = bindings

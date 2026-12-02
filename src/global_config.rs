@@ -24,7 +24,7 @@ pub struct GlobalConfig {
 
 impl GlobalConfig {
     pub fn path() -> PathBuf {
-        // § pq5ebbcs0.c@fdq7n
+        // § pq5ebbcs0.c@p1sve
         // Allow tests to override the config path without relying on OS-specific
         // path resolution (e.g. SHGetKnownFolderPath on Windows ignores env vars).
         if let Ok(p) = std::env::var("LADE_CONFIG_PATH") {
@@ -50,7 +50,7 @@ impl GlobalConfig {
 
     /// The one resolution of the Lade user, on every path.
     pub fn resolved_user() -> Result<Option<String>> {
-        // § dcrxp986s.b@9aqw0
+        // § dcrxp986s.b@bezdr
         let path = Self::path();
         let saved = match std::fs::read_to_string(&path) {
             Ok(text) => {

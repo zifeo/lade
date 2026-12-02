@@ -22,7 +22,7 @@ The guard is a condition on the cache, not a best effort: a hub that could not m
 
 - (e) On macOS, the release binaries and `scripts/install-local.sh` sign `lade` ad hoc with hardened runtime.
 
-The release half of (e) is decided in `.github/workflows/release.yml`, which signs with `--options runtime` and checks the flag. Silcrow does not parse a workflow, so no marker pins that copy: only `scripts/install-local.sh` carries one, and a change to the release signing goes unseen by `silcrow check`.
+The release half of (e) is decided in `.github/workflows/release.yml`, which signs with `--options runtime` and checks the flag. Its signing step and `scripts/install-local.sh` each carry a marker, so a change to either signing fails `silcrow check`.
 
 ## Who may talk to the hub
 

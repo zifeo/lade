@@ -66,7 +66,7 @@ fn hydrate_recipients(entries: &[Entry]) -> Natives {
 fn shared_labels(
     natives: &[Box<dyn age::Recipient + Send>],
 ) -> Result<HashSet<String>, recipient::Error> {
-    // § mcf6rtczf.d@1emk9
+    // § mcf6rtczf.d@xjmg6
     let probe = FileKey::new(Box::new([0; 16]));
     let mut shared: Option<HashSet<String>> = None;
     for native in natives {
@@ -145,7 +145,7 @@ impl RecipientPluginV1 for LadeRecipient {
         let natives = match self.natives.take() {
             Some(natives) => natives,
             // A client that asked no labels: the mix is refused here too.
-            // § mcf6rtczf.d@g16s2
+            // § mcf6rtczf.d@thprp
             None => hydrate_recipients(&self.entries).and_then(|natives| {
                 shared_labels(&natives).map_err(|error| vec![error])?;
                 Ok(natives)

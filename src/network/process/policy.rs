@@ -49,7 +49,7 @@ impl Policy {
 
     /// True the first time: the caller hears the tunnel is up.
     pub(super) fn ready(&mut self) -> bool {
-        // § bkmpmswkm.a@y27v2
+        // § bkmpmswkm.a@ff7j9
         self.backoff = INITIAL_RESTART_BACKOFF;
         !std::mem::replace(&mut self.reported, true)
     }

@@ -122,7 +122,7 @@ impl RunningForward {
 
 impl Drop for RunningForward {
     fn drop(&mut self) {
-        // § vdbmtzqtb.b@4yasf
+        // § vdbmtzqtb.b@xakwd
         self.stop.stop();
         let pid = self.child_pid.load(Ordering::Acquire);
         if pid > 0 {
@@ -224,7 +224,7 @@ fn run_once<F>(
 where
     F: Fn() -> Result<Command>,
 {
-    // § one jfg5ews57.c@j9wa7
+    // § one jfg5ews57.c@x4ms4
     if let Inner::Direct(direct) = inner {
         direct.yield_port();
     }
@@ -258,7 +258,7 @@ where
     let status = child.child.wait();
     // Helpers it left in its group (a ProxyCommand) would hold the log
     // pipes open, and the readers would never let it restart.
-    // § one bkmpmswkm.c@p386d
+    // § one bkmpmswkm.c@43xtz
     let _ = killpg(Pid::from_raw(child.child.id() as i32), Signal::SIGKILL);
     set_endpoint(&shared.endpoint, None);
     shared.child_pid.store(0, Ordering::Release);

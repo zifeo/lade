@@ -53,9 +53,9 @@ impl Agent {
     /// OpenCode keeps the API of `existing`. Writing a new plugin goes
     /// through `write_hook`, which asks `opencode --version`.
     pub(super) fn merge(self, scope: Scope, existing: &str, command: &str) -> Result<String> {
-        // § e3ntx7tnt.a@sn4sp
+        // § e3ntx7tnt.a@3jj24
         if matches!(self, Agent::OpenCode) {
-            // § heg7hfveq.b@et0xe
+            // § heg7hfveq.b@6dy7x
             let api = OpenCodeApi::of(existing).context("not a Lade OpenCode plugin")?;
             return Ok(plugin(api, command));
         }
@@ -70,7 +70,7 @@ impl Agent {
     }
 
     pub(super) fn remove(self, existing: &str) -> Result<String> {
-        // § e3ntx7tnt.a@bqsjz
+        // § e3ntx7tnt.a@br1ec
         let mut root = parse_root(existing, self)?;
         if let Some(obj) = root.as_object_mut() {
             match self {
@@ -149,7 +149,7 @@ fn matcher_has_hook(entry: &Value) -> bool {
 }
 
 pub(super) fn parse_root(existing: &str, agent: Agent) -> Result<Value> {
-    // § e3ntx7tnt.b@25nsk
+    // § e3ntx7tnt.b@e2bxh
     if existing.trim().is_empty() {
         return Ok(json!({}));
     }

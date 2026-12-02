@@ -23,7 +23,7 @@ pub fn refresh_and_report() -> Result<Vec<String>> {
 
 /// Only the harness `command` starts. Nothing for any other command.
 pub fn refresh_and_report_launch(command: &str) -> Result<Vec<String>> {
-    // § khcwz2ec3.c@zskgb
+    // § khcwz2ec3.c@7zmw8
     match Agent::launched_by(command) {
         Some(agent) => refresh_and_report_for(&[agent]),
         None => Ok(Vec::new()),
@@ -69,7 +69,7 @@ pub(crate) fn report_at(
             Want::Command(hook_command(agent), Scope::User),
             true,
         );
-        // § khcwz2ec3.b@fd4wt
+        // § khcwz2ec3.b@sjndy
         let (project, project_has) = match (find_project(agent, home, cwd), &dest) {
             (Ok((path, installed)), Some(dest))
                 if installed || unreadable(&path, agent).is_some() =>
@@ -91,7 +91,7 @@ pub(crate) fn report_at(
             ));
         }
         if let (Some(_), None, false, Some(dest)) = (&committed, &project, home_has, &dest) {
-            // § dpgrarwms.e@502nm
+            // § dpgrarwms.e@qcdvb
             lines.push(format!(
                 "Claude Code (this repo, {}): no copy of the committed hook, so a session started in a subdirectory runs commands without Lade. Lade writes it when a shell starts Claude Code, `lade hook enable --harness claude` now.",
                 tilde(&canonical_project_path(agent, dest), home)
@@ -99,7 +99,7 @@ pub(crate) fn report_at(
         }
         for (path, want, global) in std::iter::once(global).chain(project) {
             let place = if global { "this machine" } else { "this repo" };
-            // § khcwz2ec3.b@4nxw6
+            // § khcwz2ec3.b@qgmwj
             let content = match fs::read_to_string(&path) {
                 Ok(content) => content,
                 Err(err) if err.kind() == std::io::ErrorKind::NotFound => continue,
@@ -134,7 +134,7 @@ pub(crate) fn report_at(
 
 /// The repo's committed Claude hook. An unreadable file is a line, not a hook.
 fn committed_or_line(dest: &Path, home: &Path, lines: &mut Vec<String>) -> Option<Committed> {
-    // § khcwz2ec3.b@m4k71
+    // § khcwz2ec3.b@m7vv2
     match committed(dest) {
         Ok(found) => found,
         Err(_) => {
@@ -158,7 +158,7 @@ fn location_line(
     want: &Want,
     opencode: &dyn Fn() -> Option<OpenCodeApi>,
 ) -> Option<Problem> {
-    // § khcwz2ec3.b@64j69
+    // § khcwz2ec3.b@aja4a
     match agent.has_hook(content) {
         Err(_) => return Some(Problem::Unreadable),
         Ok(false) => return None,
@@ -177,7 +177,7 @@ fn location_line(
     }
     match (want.is_current(agent, content), want) {
         (Ok(true), _) => None,
-        // § one dpgrarwms.e@m0t6e
+        // § one dpgrarwms.e@646zs
         (_, Want::Copy(_)) => Some(Problem::Rewritable(
             "the Lade hook differs from the committed one in .claude/settings.json, so a session started at the repo root runs this copy.".to_string(),
         )),

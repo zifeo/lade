@@ -49,7 +49,7 @@ pub(crate) fn log_phase(phase: &str, started: std::time::Instant) {
 }
 
 pub(super) fn refuse_preexec(shell: &Shell, code: i32) -> ! {
-    // § gvtm9gyed.a@rz07e
+    // § gvtm9gyed.a@83j68
     println!("{}", shell.block_command());
     std::process::exit(code);
 }
@@ -81,7 +81,7 @@ pub(crate) fn emit_seen_if_walk_log(
     saved_user: &Option<String>,
     argv: Option<serde_json::Value>,
 ) {
-    // § kk9qxrvgt@ph0yt
+    // § kk9qxrvgt@27kk7
     if config.log_on_walk_for(ctx.audience) {
         event::emit(seen_event(ctx, command, current_dir, saved_user, argv));
     }
@@ -95,7 +95,7 @@ pub(crate) fn seen_event(
     saved_user: &Option<String>,
     argv: Option<serde_json::Value>,
 ) -> Emit {
-    // § bvttr6qk1.a@180dp
+    // § bvttr6qk1.a@xhbte
     Emit {
         kind: Kind::Seen,
         via: ctx.via,
@@ -209,7 +209,7 @@ async fn handle_provider_failure(
     } else {
         loader_error_box(e)
     };
-    // § t7kcndtra.b@496g6
+    // § t7kcndtra.b@caxjg
     let Some(mut keys) = keys.or_else(|| Keys::enter(ctx)) else {
         mb.line("")
             .line("The command did not run. `lade status` lists each provider and its timeout, `LADE_LOG=debug` logs each step.")

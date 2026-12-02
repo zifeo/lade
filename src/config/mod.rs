@@ -141,7 +141,8 @@ impl Config {
 /// = one invocation) should resolve it once and pass it down rather than
 /// calling this repeatedly.
 pub(crate) async fn saved_user() -> Result<Option<String>> {
-    // § dcrxp986s.b@3s9h6
+    // § dcrxp986s.b@9r0ap
+    // silcrow:follow
     GlobalConfig::resolved_user()
 }
 

@@ -90,7 +90,12 @@ fn a_client_of_another_binary_is_denied() {
     stream
         .set_read_timeout(Some(Duration::from_secs(5)))
         .unwrap();
-    stream.write_all(b"LDH1\x04\0\0\0junk").unwrap();
+    // The hub may answer and close before this write lands: the write then
+    // fails with a broken pipe, and the reply is still there to read.
+    match stream.write_all(b"LDH1\x04\0\0\0junk") {
+        Err(e) if e.kind() == std::io::ErrorKind::BrokenPipe => {}
+        result => result.unwrap(),
+    }
     // One frame, not to the end: on Linux the hub closing with the junk
     // unread resets the socket after its reply, instead of an EOF.
     let mut reply = vec![0u8; 8];

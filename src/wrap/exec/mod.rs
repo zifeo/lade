@@ -37,7 +37,7 @@ pub fn run(
     redactor: Option<Redactor>,
     after_spawn: impl FnOnce(),
 ) -> Result<i32> {
-    // § nv6nfbbs2.c@pn84e
+    // § nv6nfbbs2.c@qb320
     for key in crate::preexec::CHILD_UNSET {
         env.remove(key);
     }
@@ -79,14 +79,14 @@ fn spawn_child(
     cwd: &Path,
     stdio: impl Fn(&mut std::process::Command) -> std::io::Result<()>,
 ) -> std::io::Result<std::process::Child> {
-    // § jfxr4rmae.a@4sz2s
+    // § jfxr4rmae.a@mrc5r
     let path = env
         .get("PATH")
         .cloned()
         .or_else(|| std::env::var("PATH").ok());
     // A mise shim standing in for the shell drops pinned dirs from PATH
     // before the script runs, so the script sets PATH again first.
-    // § dpky46ff1.c@2fszb
+    // § dpky46ff1.c@6hkea
     let script = match &path {
         Some(path) => format!(
             "{}\n{command}",
@@ -108,7 +108,7 @@ fn spawn_child(
         }
         None => shell.prepare_command(&script),
     };
-    // § one dpky46ff1.b@m9epm
+    // § one dpky46ff1.b@n52hn
     child_env(&mut cmd, env, cwd);
     stdio(&mut cmd)?;
     let child = cmd.spawn();
@@ -125,7 +125,7 @@ fn log_spawn(how: &str) {
 fn child_env(cmd: &mut std::process::Command, env: HashMap<String, String>, cwd: &Path) {
     cmd.current_dir(cwd);
     cmd.envs(std::env::vars());
-    // § one nv6nfbbs2.c@2xwm0
+    // § one nv6nfbbs2.c@14bsj
     // silcrow:follow
     crate::preexec::strip_child_protocol(cmd);
     cmd.env_remove("BASH_ENV");

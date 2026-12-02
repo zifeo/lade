@@ -65,14 +65,14 @@ pub fn handle(
     let parsed: Value = match serde_json::from_str(input) {
         Ok(value) => value,
         Err(_) => {
-            // § f7eb9ymg0.a@y4qra
+            // § f7eb9ymg0.a@yhkc7
             warn_unread("hook stdin is not JSON");
             return Ok(allow(resolve_platform(harness, &json!({}))));
         }
     };
     let platform = resolve_platform(harness, &parsed);
     if is_post_event(&parsed) {
-        // § hk9h1sqyt.e@n4vqj
+        // § hk9h1sqyt.e@33w7z
         return Ok(allow_verb(platform));
     }
     if is_verb(&parsed) {
@@ -84,7 +84,7 @@ pub fn handle(
     let raw = match extract_command(&parsed) {
         Some(cmd) => cmd,
         None => {
-            // § f7eb9ymg0.a@wavv0
+            // § f7eb9ymg0.a@y4nke
             if expects_shell_command(&parsed) {
                 warn_unread("hook payload has no command to wrap");
             }
@@ -101,7 +101,7 @@ pub fn handle(
     match class {
         Class::Finished => return Ok(allow(platform)),
         Class::Empty => {
-            // § kk9qxrvgt@f2p8s
+            // § kk9qxrvgt@phjpx
             emit_seen_pretool(
                 config.log_on_walk_for(audience),
                 audience,
@@ -118,13 +118,13 @@ pub fn handle(
     let lade_line = !matches!(class, Class::NotLade);
     let command = class.inner().unwrap_or(rest);
 
-    // § g6sqmp8tb.d@y47gv
+    // § g6sqmp8tb.d@k3hj0
     let (dir, matched) = cwd::run_dir(&cwd::payload_dir(&parsed, config.start()), &command);
     let moved;
     let config = if cwd::same_dir(&dir, config.start()) {
         config
     } else {
-        // § one y4zs3xgg4.c@p3ge6
+        // § one y4zs3xgg4.c@2adse
         moved = match LadeFile::build(dir.clone()) {
             Ok(config) => config,
             Err(e) => {
@@ -143,7 +143,7 @@ pub fn handle(
     // § end g6sqmp8tb.d
 
     if raw_prefix.is_empty() && cwd::is_shell_move(&command) {
-        // § hk9h1sqyt.d@5zyzy
+        // § hk9h1sqyt.d@dgqfe
         // Wrapped, a move would move only Lade's child, so it runs as sent
         // even when its rules cannot be planned; only its row is lost then.
         match (
@@ -162,7 +162,7 @@ pub fn handle(
     // A harness runs the line bare when the hook itself fails, so a plan
     // error goes to the wrap, which plans again, names it, and exits 1
     // without running the line.
-    // § t7kcndtra.d@0djzc
+    // § t7kcndtra.d@een5d
     let wrap_to_fail = || {
         let wrapped = wrap_idless(REWRITE_BIN, &command);
         modify(platform, &tool_input, &join_prefix(&prefix, &wrapped))
@@ -171,7 +171,7 @@ pub fn handle(
         return Ok(wrap_to_fail());
     };
     if patterned.is_empty() {
-        // § kk9qxrvgt@jk6gw
+        // § kk9qxrvgt@8ky18
         emit_seen_pretool(
             config.log_on_walk_for(audience),
             audience,
@@ -183,7 +183,7 @@ pub fn handle(
         return Ok(done(platform, &tool_input, &prefix, &command, from_vehicle));
     }
 
-    // § hk9h1sqyt.a@c7xjp
+    // § hk9h1sqyt.a@a2hjz
     // Rules with no body entry prepare the same for every user, so the user
     // decides only their row: the line runs as an unmatched one does.
     let (saved_user, user_unread) = match GlobalConfig::resolved_user() {
@@ -197,7 +197,7 @@ pub fn handle(
     };
     if Config::command_package(&patterned, &saved_user).is_some() {
         // Only the wrap names the refusal; run bare, the line would ignore it.
-        // § one vwj3wvrzs.a@8qmvm, hk9h1sqyt.a@vhk85
+        // § one vwj3wvrzs.a@p74f4, hk9h1sqyt.a@t4hy6
         return Ok(wrap_to_fail());
     }
     if !Config::needs_wrap(
@@ -206,7 +206,7 @@ pub fn handle(
         patterned.iter().map(|(_, _, rule)| rule),
         &saved_user,
     ) {
-        // § hk9h1sqyt.a@yc90y
+        // § hk9h1sqyt.a@4dzka
         emit_seen_pretool(work.log, audience, &command, work.matches, agent, &dir);
         return Ok(done(platform, &tool_input, &prefix, &command, from_vehicle));
     }
@@ -234,10 +234,10 @@ pub fn handle(
         .collect();
     pre.matches = work.matches.clone();
     pre.agent = agent.clone();
-    // § bvttr6qk1.c@m0ma0
+    // § bvttr6qk1.c@95cjj
     let wrapped = match write_ticket(&pre) {
         Ok(id) => {
-            // § gy20cgb72.d@abc76
+            // § gy20cgb72.d@fcnpe
             crate::ticket::sweep_pretool(crate::ticket::PRETOOL_UNREAD);
             wrap_ticket(REWRITE_BIN, &id, &command)
         }
@@ -257,22 +257,22 @@ pub fn handle(
 /// The hook's own directory has a walk that does not load.
 pub fn handle_unloaded(error: &anyhow::Error, input: &str, harness: Option<&str>) -> String {
     let Ok(parsed) = serde_json::from_str::<Value>(input) else {
-        // § f7eb9ymg0.a@3hfj4
+        // § f7eb9ymg0.a@2djnq
         warn_unread("hook stdin is not JSON");
         return allow(resolve_platform(harness, &json!({})));
     };
     let platform = resolve_platform(harness, &parsed);
+    // § one hk9h1sqyt.e@257av
     if is_post_event(&parsed) {
-        // § hk9h1sqyt.e@6kw3h
         return allow_verb(platform);
     }
     if is_verb(&parsed) {
-        // § hk9h1sqyt.e@xna9t
+        // § hk9h1sqyt.e@jhwqv
         warn_unplanned(error);
         return allow_verb(platform);
     }
     let Some(raw) = extract_command(&parsed) else {
-        // § f7eb9ymg0.a@revv3
+        // § f7eb9ymg0.a@fv6be
         if expects_shell_command(&parsed) {
             warn_unread("hook payload has no command to wrap");
         }
@@ -300,11 +300,11 @@ fn refuse_unloaded(
     lade_line: bool,
     error: &anyhow::Error,
 ) -> String {
+    // § one y4zs3xgg4.e@mce50
     if lade_line {
-        // § y4zs3xgg4.e@kfhrn
         return allow(platform);
     }
-    // § y4zs3xgg4.d@hzwks
+    // § y4zs3xgg4.d@dgsn5
     let error = format!("{error:#}");
     // § one y4zs3xgg4.f@b4fbe
     let reason = format!(
@@ -333,7 +333,7 @@ fn handle_verb(
 ) -> Result<String> {
     let command = normalize(parsed);
     let argv = verb_args(parsed);
-    // § hk9h1sqyt.e@7chme
+    // § hk9h1sqyt.e@qsh62
     let (patterned, saved_user) = match (
         config.collect_for_with_pattern(&command, audience),
         GlobalConfig::resolved_user(),
@@ -348,7 +348,7 @@ fn handle_verb(
     let (log, matches) = unwrapped_vote(config, &patterned, &saved_user, audience);
     let agent = crate::agent_meta::merge(verb_agent(collect_agent(platform, parsed), parsed));
     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
-    // § bvttr6qk1.d@2ryqm
+    // § bvttr6qk1.d@c4ewk
     event::emit_verb(
         log,
         hook_event(parsed),
@@ -378,7 +378,7 @@ fn unwrapped_vote(
     saved_user: &Option<String>,
     audience: Audience,
 ) -> (bool, Value) {
-    // § kk9qxrvgt@dn9wv
+    // § kk9qxrvgt@nd7za
     if patterned.is_empty() {
         return (config.log_on_walk_for(audience), json!([]));
     }
@@ -412,11 +412,11 @@ fn emit_seen_pretool(
     agent: serde_json::Value,
     cwd: &Path,
 ) {
-    // § bvttr6qk1.a@tx1h9
+    // § bvttr6qk1.a@gwb20
     if !log {
         return;
     }
-    // § hk9h1sqyt.a@e1xdx
+    // § hk9h1sqyt.a@e4hvy
     let saved_user = match GlobalConfig::resolved_user() {
         Ok(saved_user) => saved_user,
         Err(error) => {

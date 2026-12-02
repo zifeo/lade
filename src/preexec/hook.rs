@@ -41,7 +41,7 @@ pub fn preexec_installed(shell: &Shell) -> (PathBuf, bool) {
 /// Whether the profile holds Lade's line. A missing profile holds none; one
 /// Lade cannot read gives no answer, so setup writes no second hook.
 fn profile_hooked(path: &std::path::Path) -> Result<bool> {
-    // § h528pmcm2.a@45wcw
+    // § h528pmcm2.a@50m9n
     match std::fs::read_to_string(path) {
         Ok(content) => Ok(content.contains(MARKER)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
@@ -137,7 +137,7 @@ pub enum SetupShell {
 }
 
 pub fn ci_job() -> bool {
-    // § h528pmcm2.a@x2thq
+    // § h528pmcm2.a@z89c9
     std::env::var("CI")
         .map(|value| {
             let value = value.trim();
@@ -216,7 +216,7 @@ fn any_profile_wrapped() -> Result<bool> {
 /// never write. A missing wrap is `lade hook enable --shell`.
 pub fn maybe_bootstrap_setup_shell() -> Result<SetupShell> {
     // A CI step's parent may be no shell Lade knows.
-    // § h528pmcm2.a@6d32v
+    // § h528pmcm2.a@k77mj
     if ci_job() {
         return Ok(SetupShell::SkippedCi);
     }

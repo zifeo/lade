@@ -35,6 +35,18 @@ jobs:
         run: hk check --all
       - uses: rhysd/actionlint@v1.7.12
 
+  # The full history: under CI, check compares against the merge target and
+  # reads its history for the ids and letters a removed law held.
+  silcrow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: curl -fsSL https://raw.githubusercontent.com/zifeo/silcrow/v0.2.2/installer.sh | VERSION=0.2.2 OUT_DIR="$RUNNER_TEMP" bash
+      - run: '"$RUNNER_TEMP/silcrow" check --all'
+
   test-native:
     strategy:
       fail-fast: false
@@ -101,6 +113,7 @@ jobs:
       - name: Run native tests
         env:
           MISE_CACHE_DIR: ${{ runner.temp }}/mise-test-cache
+        # § one ft4f31hbf.a@dzwhe
         run: |
           cargo run --no-default-features -- --help
           sh scripts/home-canary.sh mark "$RUNNER_TEMP/home.mark"
@@ -164,6 +177,7 @@ jobs:
       - name: Run Docker tests
         env:
           MISE_CACHE_DIR: ${{ runner.temp }}/mise-test-cache
+        # § one ft4f31hbf.a@r3jf2
         run: |
           sh scripts/home-canary.sh mark "$RUNNER_TEMP/home.mark"
           cargo test -p lade --locked --no-default-features --features docker-tests --test docker
@@ -177,6 +191,7 @@ jobs:
       - name: Install shellcheck
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: Run installer unit test
+        # § one ft4f31hbf.a@8yg0c
         run: |
           sh scripts/home-canary.sh mark "$RUNNER_TEMP/home.mark"
           bash tests/installer_test.sh

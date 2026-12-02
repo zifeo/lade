@@ -148,7 +148,7 @@ mod unix {
         }
         let pid = CHILD_PID.load(Ordering::Acquire);
         if pid > 0 {
-            // § fe8gp3s51.a@y05ba
+            // § fe8gp3s51.a@1ryfy
             let pid = Pid::from_raw(pid);
             if KILL_GROUP.load(Ordering::Acquire) {
                 let _ = killpg(pid, signal);

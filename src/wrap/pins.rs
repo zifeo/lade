@@ -37,7 +37,7 @@ pub(super) async fn apply_pins(
             Ok(out)
         }
         Err(error) => {
-            // § t7kcndtra.a@pes6a
+            // § t7kcndtra.a@va90m
             error.emit();
             match preexec {
                 Some(shell) => super::refuse_preexec(shell, crate::exit_codes::FAILURE),
@@ -50,7 +50,7 @@ pub(super) async fn apply_pins(
 /// Puts back the `PATH` Lade had before [`apply_pins`], for a command that
 /// runs without Lade.
 pub(super) fn restore_unpinned_path(path: Option<std::ffi::OsString>) {
-    // § ntr20kvnb.a@9nf97
+    // § ntr20kvnb.a@6n3tc
     // SAFETY: as in `apply_pins`. The providers and tunnels are done.
     unsafe {
         match path {

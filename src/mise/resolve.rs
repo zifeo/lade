@@ -27,7 +27,7 @@ pub(super) fn concrete_for_update(spec: &Spec, current: &str) -> Result<String, 
 }
 
 pub(super) fn select_concrete(spec: &Spec, listed: Option<&str>) -> Result<String, Error> {
-    // § h01jcjwrv.b@wv11h
+    // § h01jcjwrv.b@gt93j
     if spec::version_is_concrete(&spec.version) {
         return Ok(spec.version.clone());
     }
@@ -48,7 +48,7 @@ pub(super) fn select_concrete(spec: &Spec, listed: Option<&str>) -> Result<Strin
 
 /// A locked version newer than what resolved stays, when the range still holds it.
 pub(super) fn keep_if_newer(constraint: &str, current: &str, next: &str) -> String {
-    // § byd2nhybz.d@1yzje
+    // § byd2nhybz.d@1xfze
     if !constraint_matches(constraint, current) {
         return next.to_string();
     }
@@ -61,7 +61,7 @@ pub(super) fn keep_if_newer(constraint: &str, current: &str, next: &str) -> Stri
 }
 
 pub(super) fn highest_matching(constraint: &str, versions: &[String]) -> Option<String> {
-    // § h01jcjwrv.b@zprq4
+    // § h01jcjwrv.b@jww5n
     let mut best: Option<(Version, String)> = None;
     for raw in versions {
         let version = raw.trim();

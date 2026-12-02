@@ -78,9 +78,9 @@ pub(super) fn rules_at<'l>(
     current_dir: &Path,
     command: &'l str,
 ) -> Result<(PathBuf, &'l str, Option<crate::config::Config>)> {
-    // § g6sqmp8tb.d@8gzr6
+    // § g6sqmp8tb.d@311ns
     let (dir, matched) = crate::pretool::run_dir(current_dir, command);
-    // § one y4zs3xgg4.c@ctj17
+    // § one y4zs3xgg4.c@fx408
     let moved = if dir == current_dir {
         None
     } else {
@@ -92,7 +92,7 @@ pub(super) fn rules_at<'l>(
 /// A ticket is one command's plan: a pending pre-exec ticket still in
 /// `LADE_T` must not hand its disclaimer or secrets to the next line.
 pub(super) fn ticket_ready(id: Option<&str>, command: &str) -> bool {
-    // § nv6nfbbs2.a@8yxv5
+    // § nv6nfbbs2.a@69yea
     id.filter(|id| ticket::exists(id))
         .and_then(|id| ticket::read(id).ok())
         .is_some_and(|pre| pre.command == command)
@@ -180,7 +180,7 @@ pub(super) async fn resolve_provider_work(
     use_ticket: bool,
     saved_user: &Option<String>,
 ) -> Result<Option<ProviderWork>> {
-    // § g6sqmp8tb.a@3bb1g
+    // § g6sqmp8tb.a@th638
     if use_ticket
         && let Some(id) = ticket_id
         && let Ok(pre) = ticket::read(id)

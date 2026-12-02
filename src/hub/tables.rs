@@ -17,7 +17,7 @@ const TICKET_TTL: Duration = Duration::from_secs(3600);
 /// (macOS `CLOCK_UPTIME_RAW`, Linux `CLOCK_MONOTONIC`), so a `ttl:` would
 /// outlive a closed lid.
 pub(super) fn now() -> Duration {
-    // § hadg0brg4.b@ze5gc
+    // § hadg0brg4.b@2krrt
     #[cfg(target_os = "linux")]
     const CLOCK: libc::clockid_t = libc::CLOCK_BOOTTIME;
     #[cfg(not(target_os = "linux"))]
@@ -79,7 +79,7 @@ fn wipe(row: &mut SecretRow) {
 /// Takes the `drop` names out of `row`, each value zeroed before it goes.
 /// Returns the removed buffers, already zeroed.
 fn forget_in_row(row: &mut SecretRow, drop: &HashSet<String>) -> Vec<Vec<u8>> {
-    // § d3r0zsk5r.b@7nm7v
+    // § d3r0zsk5r.b@dvvvy
     let (removed, kept) = std::mem::take(&mut row.bindings)
         .into_iter()
         .partition::<Vec<_>, _>(|(name, _)| drop.contains(name));
@@ -155,7 +155,7 @@ impl Tables {
     // Windows never expire on their own: they are a `lade ttl set`
     // the user asked for, so they keep the hub alive.
     pub(super) fn is_empty(&mut self) -> bool {
-        // § cbz2he75h.a@01bee
+        // § cbz2he75h.a@kxjs1
         self.prune();
         self.secrets.is_empty()
             && self.tickets.is_empty()
@@ -179,7 +179,7 @@ impl Tables {
     }
 
     pub(super) fn handle(&mut self, req: Req) -> Rep {
-        // § one hadg0brg4.c@k7aeh
+        // § one hadg0brg4.c@nkd7e
         self.prune();
         match req {
             Req::Get {
@@ -190,7 +190,7 @@ impl Tables {
                 walk,
                 user,
             } => {
-                // § hadg0brg4.a@qy78r
+                // § hadg0brg4.a@eeh65
                 let key = SecretKey {
                     cwd,
                     path,
@@ -217,10 +217,10 @@ impl Tables {
                 bindings,
             } => {
                 if self.unguarded.is_some() {
-                    // § kgejwr97c.a@1k5hk
+                    // § kgejwr97c.a@m0pss
                     return Rep::Ok;
                 }
-                // § one cfan04ksd.a@mrfx5
+                // § one cfan04ksd.a@8ae19
                 let Some(ttl_ms) = capped(Some(ttl_ms), self.cap.cap_ms()) else {
                     return Rep::Ok;
                 };
@@ -265,7 +265,7 @@ impl Tables {
                 }
             }
             Req::UnlinkT { t } => {
-                // § spzvjnk1e.b@hgjg7
+                // § spzvjnk1e.b@2rzaf
                 self.tickets.remove(&t);
                 Rep::Ok
             }
@@ -278,7 +278,7 @@ impl Tables {
             },
             Req::Quit => Rep::Ok,
             Req::List => {
-                // § f1t0s88fs.a@gqmjh
+                // § f1t0s88fs.a@rkb9z
                 let mut rows = Vec::new();
                 for (key, row) in &self.secrets {
                     let left = ttl_left_ms(row);
@@ -309,10 +309,10 @@ impl Tables {
                 }
             }
             Req::Forget { names } => {
-                // § wszszmyqk.b@xdt3k
+                // § wszszmyqk.b@a6ms1
                 self.tunnels.forget(&names);
                 let drop: HashSet<String> = names.into_iter().collect();
-                // § one d3r0zsk5r.b@64a09
+                // § one d3r0zsk5r.b@kkrfk
                 for row in self.secrets.values_mut() {
                     forget_in_row(row, &drop);
                 }
@@ -326,7 +326,7 @@ impl Tables {
                         self.windows.insert(scope.clone(), raw);
                         if let Ok(crate::config::RuleTtl::Window(duration)) = parsed {
                             let ttl_ms = crate::config::duration_to_ttl_ms(duration);
-                            // § cfan04ksd.a@5ez7x
+                            // § cfan04ksd.a@15ecg
                             match capped(Some(ttl_ms), self.cap.cap_ms()) {
                                 Some(ttl_ms) => {
                                     restamp_scope(&mut self.secrets, &self.windows, &scope, ttl_ms)
@@ -336,7 +336,7 @@ impl Tables {
                         }
                     }
                     None => {
-                        // § zdyc7ggsy.d@8avjz
+                        // § zdyc7ggsy.d@p09xc
                         self.windows.remove(&scope);
                     }
                 }
@@ -379,7 +379,7 @@ fn restamp_scope(
     ttl_ms: u32,
 ) {
     let at = now();
-    // § one zdyc7ggsy.c@n3rqs, y8w7xhrr1.d@qrsat
+    // § one zdyc7ggsy.c@3qavn, y8w7xhrr1.d@pnzq9
     for (key, row) in secrets.iter_mut() {
         let governs = window_for(windows, &key.cwd).is_some_and(|(nearest, _)| nearest == scope);
         if governs && key.when != EVAL_WHEN {

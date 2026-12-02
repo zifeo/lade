@@ -14,4 +14,4 @@ Lade hooks into shells, ships for operating systems and writes hooks for harness
 
 - (c) Every list of harnesses Lade writes hooks for, reads hook payloads from, or checks when one starts names exactly Cursor, Claude Code, Codex and OpenCode.
 
-The release build's target list lives in `.github/workflows/release.yml`, YAML Silcrow does not parse, so (b) is marked in the installer alone and a target added to the workflow fails no check. The audience signals of the harness notes also know Copilot: that list tells an agent from a human, it writes, reads and checks no hook.
+The release build's target list lives in `.github/workflows/release.yml`, and (b) is marked there and in the installer, so a target added to either fails `silcrow check`. The audience signals of the harness notes also know Copilot: that list tells an agent from a human, it writes, reads and checks no hook.

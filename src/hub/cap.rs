@@ -87,7 +87,7 @@ impl CapWatch {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .generation;
-        // § cfan04ksd.d@ghnje
+        // § cfan04ksd.d@6mr6j
         let background = Arc::clone(&watch);
         std::thread::spawn(move || {
             while !background.stop.load(Ordering::Relaxed) {
@@ -137,7 +137,7 @@ fn stamp(path: &Path) -> Option<Stamp> {
 /// Fails closed: a file the hub cannot read or parse turns the cache off.
 /// The flag is false when the read itself failed, so the watcher retries.
 fn read_cap(path: &Path) -> (Option<u32>, bool) {
-    // § cfan04ksd.c@eyxw0
+    // § cfan04ksd.c@axsbv
     match std::fs::read_to_string(path) {
         Ok(text) => (
             crate::global_config::max_cache_from_text(&text).unwrap_or(Some(0)),

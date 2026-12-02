@@ -104,7 +104,7 @@ pub async fn run(opts: BenchCommand) -> Result<()> {
 
     let config = Arc::new(config);
     let saved = Arc::new(saved_user().await?);
-    // § w8e03rv88.a@kyghs
+    // § w8e03rv88.a@yzty8
     let mut running = FuturesUnordered::new();
     for (path, pattern, rule) in entries {
         let config = Arc::clone(&config);
@@ -155,7 +155,7 @@ async fn time_rule(
 ) -> RuleReport {
     let providers = provider_kinds(path, rule, saved_user);
     let started = Instant::now();
-    // § w8e03rv88.a@w6161
+    // § w8e03rv88.a@y3rpe
     let error = match timeout(
         hydrate_timeout,
         config.hydrate_rules(&[(path.to_path_buf(), rule.clone())], saved_user),

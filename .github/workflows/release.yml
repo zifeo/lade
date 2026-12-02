@@ -70,6 +70,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # § one mqnfssecp.b@c5m80
         include:
           - os: macos-15-intel
             target: x86_64-apple-darwin
@@ -108,6 +109,7 @@ jobs:
       # Ad hoc, no Apple account. The hub serves only clients with its own
       # cdhash, and hardened runtime keeps any other process of the user
       # from attaching to it and reading the cached values.
+      # § one kgejwr97c.e@5qb3p
       - name: Sign
         if: runner.os == 'macOS'
         run: |
@@ -115,6 +117,7 @@ jobs:
           codesign --force --sign - --options runtime "$bin"
           codesign --verify --strict "$bin"
           codesign --display --verbose "$bin" 2>&1 | grep -q 'flags=.*runtime'
+      # § one tp05szjjy.a@at61j
       - name: Compress
         shell: bash
         run: |

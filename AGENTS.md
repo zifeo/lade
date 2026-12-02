@@ -1,4 +1,4 @@
-<silcrow decisions="docs/decisions/**/*.md" published="main">
+<silcrow notes="docs/decisions/**/*.md" default-branch="main" code="**/*" docs="" tests="conventions" test-markers="error" note-words="error:3000">
 This repo follows [Silcrow](https://github.com/zifeo/silcrow).
 Decisions: `docs/decisions/**/*.md`. Usage: `silcrow help`.
 Engineering principles:

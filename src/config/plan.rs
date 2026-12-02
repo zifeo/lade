@@ -31,15 +31,15 @@ pub(super) fn secrets_from_rules(
     let mut held = HashMap::<String, bool>::new();
     for (cwd, rule) in rules {
         let output = rule.config.as_ref().and_then(|config| config.file.clone());
-        // § zk7sjvann.b@aqvwk
-        // § one zk7sjvann.a@c7kbv
+        // § zk7sjvann.b@qqnmc
+        // § one zk7sjvann.a@vnkxf
         let rule_op_sa = rule
             .config
             .as_ref()
             .and_then(|config| config.onepassword_service_account.as_ref())
             .and_then(|secret| resolve_lade_secret(secret, saved_user));
         for entry in body_entries(rule, saved_user) {
-            // § sn2x1h4v9.b@61t1n
+            // § sn2x1h4v9.b@gbdjh
             match entry {
                 ResolvedEntry::Unset { key } => {
                     let name = replacing_name(&key, true)?;
@@ -58,7 +58,7 @@ pub(super) fn secrets_from_rules(
                     key
                 ),
                 ResolvedEntry::Secret { key, value } => {
-                    // § ps6s9115k.a@wr312
+                    // § ps6s9115k.a@9qkz7
                     let (name, private) = binding_name(&key)?;
                     check_env_name(&name, output.is_some())?;
                     let ticket = TicketSecret {
@@ -77,7 +77,7 @@ pub(super) fn secrets_from_rules(
     }
     let mut secrets = bindings.into_values().collect::<Vec<_>>();
     secrets.sort_by(|a, b| a.key.cmp(&b.key));
-    // § v3rjmav3z.b@3662w
+    // § v3rjmav3z.b@495dc
     Dag::new(
         secrets
             .iter()
@@ -107,7 +107,7 @@ impl Config {
         for (_, rule) in rules {
             let silent = rule.config.as_ref().is_some_and(|config| config.silent);
             for entry in body_entries(rule, saved_user) {
-                // § sn2x1h4v9.c@css46
+                // § sn2x1h4v9.c@n2n20
                 match entry {
                     ResolvedEntry::Secret { key, value } => {
                         let replaced_other = not_secrets.remove(&key);

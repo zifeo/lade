@@ -37,7 +37,7 @@ pub(crate) const NO_IMAGE: &str = "Lade cannot read its own executable, so it re
 /// image cannot read its own file, and a shared fallback name would cross
 /// binaries.
 pub(crate) fn instance_token() -> Option<String> {
-    // § hxw00jp6v.a@r83t6
+    // § hxw00jp6v.a@re020
     #[cfg(test)]
     if NO_IMAGE_FOR_TEST.with(std::cell::Cell::get) {
         return None;
@@ -52,7 +52,7 @@ thread_local! {
 }
 
 fn image_token() -> Option<String> {
-    // § hxw00jp6v.a@67jxj
+    // § hxw00jp6v.a@s73z5
     let mut file = open_self_image()?;
     let meta = file.metadata().ok()?;
     let mut hasher = Sha256::new();
@@ -91,7 +91,7 @@ impl Identity {
 }
 
 pub fn peer_allowed(stream: &impl AsRawFd, want: &Identity) -> bool {
-    // § keyfb5k7w@x4ckf
+    // § keyfb5k7w@kyfyj
     // § e1s6kxps0.a@pqbnz
     let Some(uid) = peer_uid(stream) else {
         return false;
@@ -102,7 +102,7 @@ pub fn peer_allowed(stream: &impl AsRawFd, want: &Identity) -> bool {
     // § end e1s6kxps0.a
     #[cfg(target_os = "macos")]
     if let Some(cdhash) = want.cdhash {
-        // § e1s6kxps0.b@1kxja
+        // § e1s6kxps0.b@6e09b
         return super::guard::peer_cdhash(stream) == Some(cdhash);
     }
     let Some(pid) = peer_pid(stream) else {
@@ -123,7 +123,7 @@ pub(super) fn inode_of(path: &std::path::Path) -> Option<(u64, u64)> {
 /// False once a reinstall put another file at this binary's path (Linux
 /// reports the old one as deleted). New clients then hash another token.
 pub(super) fn image_is_current(want: (u64, u64)) -> bool {
-    // § cbz2he75h.b@gk3m7
+    // § cbz2he75h.b@ecjyd
     std::env::current_exe().ok().and_then(|exe| inode_of(&exe)) == Some(want)
 }
 
@@ -212,7 +212,7 @@ fn peer_pid(_stream: &impl AsRawFd) -> Option<u32> {
 
 #[cfg(target_os = "linux")]
 fn peer_exe_inode(pid: u32) -> Option<(u64, u64)> {
-    // § e1s6kxps0.c@ckgpy
+    // § e1s6kxps0.c@s1jzh
     inode_of(std::path::Path::new(&format!("/proc/{pid}/exe")))
 }
 

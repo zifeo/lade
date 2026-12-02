@@ -85,7 +85,7 @@ fn spawn_cli(
 }
 
 fn cli_command(cmd: &[&str], extra_env: &HashMap<String, String>, cwd: Option<&Path>) -> Command {
-    // § j5kahfy4q.e@kgw66
+    // § j5kahfy4q.e@a2skq
     let mut c = Command::new(cmd[0]);
     c.args(&cmd[1..])
         .envs(extra_env.iter())
@@ -161,7 +161,7 @@ pub(crate) fn output_within(
     limit: Duration,
     on_spawn: impl FnOnce(std::io::Error) -> anyhow::Error,
 ) -> Result<std::process::Output> {
-    // § j5kahfy4q.d@trh2y
+    // § j5kahfy4q.d@a3n8m
     use std::os::unix::process::CommandExt;
     let deadline = Instant::now() + limit;
     let mut child = cmd
@@ -231,7 +231,8 @@ pub(crate) fn search_cli_ok(
     let mut cmd = std::process::Command::new(bin);
     cmd.args(args).envs(extra_env);
     let output = output_within(cmd, bin, provider.timeout(), |e| {
-        // § cbck003hy.b@r221f
+        // § cbck003hy.b@35ezt
+        // silcrow:follow
         spawn_error(e, provider.name(), provider.install_url())
     })?;
     if !output.status.success() {
@@ -249,7 +250,7 @@ pub(crate) async fn run_cli_stdin(
     install_url: &str,
     cwd: Option<&Path>,
 ) -> Result<std::process::Output> {
-    // § j9zpdd26a.a@29n8f
+    // § j9zpdd26a.a@hjd06
     let mut c = cli_command(cmd, extra_env, cwd);
     c.stdin(Stdio::piped());
     let (mut process, group, _terminal) = spawn_cli(c, name, install_url)?;

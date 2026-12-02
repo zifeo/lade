@@ -18,7 +18,7 @@ pub fn nearest_yaml() -> Result<Option<PathBuf>> {
 }
 
 pub fn target_yaml(tty: bool) -> Result<PathBuf> {
-    // § qp8tmdhae.a@parh7
+    // § qp8tmdhae.a@t6vmh
     let found = crate::config::yaml_files_on_walk(&std::env::current_dir()?)?;
     match found.as_slice() {
         [] => Ok(std::env::current_dir()?.join("lade.yaml")),
@@ -77,7 +77,7 @@ pub fn upsert_binding(path: &Path, rule: &str, key: &str, uri: &str) -> Result<(
         .with_context(|| cannot_edit(path))?;
     let text = doc.render();
     check_edit(path, &text, &file)?;
-    // § qp8tmdhae.c@pvt7m
+    // § qp8tmdhae.c@x7dyx
     LadeFile::from_text(&text, path)?.check_patterns()?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
@@ -181,7 +181,7 @@ fn load_file(path: &Path) -> Result<YamlFile> {
     let raw = fs::read_to_string(path)?;
     let (req, mapping) = crate::config::parse_lade_yaml(&raw)?;
     if let Some(req_str) = req.as_deref() {
-        // § bvr6wk206.b@erh0q
+        // § bvr6wk206.b@39sst
         // silcrow:follow
         crate::config::require_lade_version(req_str, path)?;
     }
@@ -204,7 +204,7 @@ fn cannot_edit(path: &Path) -> String {
 
 /// `text` must read back as the file `file` now models, the version pin included.
 fn check_edit(path: &Path, text: &str, file: &YamlFile) -> Result<()> {
-    // § qp8tmdhae.f@wphzf
+    // § qp8tmdhae.f@2svsr
     let (req, root) = crate::config::parse_lade_yaml(text).with_context(|| cannot_edit(path))?;
     // § one qp8tmdhae.b@gz37w
     if req != file.req {

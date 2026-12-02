@@ -20,7 +20,7 @@ impl Redactor {
     /// variable name. Omit `{}` for a static replacement (e.g. `"REDACTED"`).
     /// Returns `None` when there are no non-empty secrets to mask.
     pub fn new(secrets: &HashMap<String, String>, format: &str) -> Option<Self> {
-        // § bjcpdnsd2.c@0yb1f
+        // § bjcpdnsd2.c@r60w3
         let mut by_value: FxHashMap<&str, &str> = FxHashMap::default();
         let mut names: Vec<&str> = secrets.keys().map(String::as_str).collect();
         names.sort_unstable();
@@ -35,7 +35,7 @@ impl Redactor {
             return None;
         }
 
-        // § bjcpdnsd2.a@xgxn5
+        // § bjcpdnsd2.a@ym6a2
         // Longer patterns first so LeftmostLongest picks the longer one when
         // a shorter secret is a prefix of a longer one.
         let mut pairs: Vec<(&str, &str)> = by_value.into_iter().collect();
@@ -70,7 +70,7 @@ impl Redactor {
     }
 
     pub fn stream<R: Read, W: Write>(&self, mut reader: R, mut writer: W) -> io::Result<()> {
-        // § bjcpdnsd2.d@gyxh2
+        // § bjcpdnsd2.d@0ykr3
         let mut buf: Vec<u8> = Vec::new();
         let mut chunk = vec![0u8; CHUNK];
 

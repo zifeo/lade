@@ -77,7 +77,7 @@ pub(crate) async fn run_standalone(
                 return Ok(None);
             }
             setup::require_lade_yaml()?;
-            // § ep7nzy2xg.a@y46ft
+            // § ep7nzy2xg.a@jhxpj
             let tool = pretool::install::teardown()?;
             crate::mise::run_lifecycle_commands("teardown").await?;
             crate::packages::run("teardown").await?;
@@ -86,17 +86,17 @@ pub(crate) async fn run_standalone(
             Ok(None)
         }
         Command::Add(opts) => {
-            // § qp8tmdhae@7ts5s
+            // § qp8tmdhae@dnzd4
             add::run_add(opts, ctx)?;
             setup::run_setup(ctx, &[], crate::mise::PinMode::Locked).await?;
             Ok(None)
         }
         Command::Remove(opts) => {
-            // § qp8tmdhae@d31dv
+            // § qp8tmdhae@fkza3
             add::run_remove(opts, ctx)?;
             Ok(None)
         }
-        // § one bvr6wk206.c@z01d9
+        // § one bvr6wk206.c@dwfmz
         Command::Upgrade(opts) => upgrade::perform(opts).await.map(|()| None),
         Command::Eval {
             uri,
@@ -109,7 +109,7 @@ pub(crate) async fn run_standalone(
             if access_command.as_ref().is_some_and(|name| name.is_empty()) {
                 anyhow::bail!("--access-command cannot be empty");
             }
-            // § y8w7xhrr1.a@m78ac
+            // § y8w7xhrr1.a@ywb9f
             let ttl = ttl
                 .map(|raw| {
                     crate::config::RuleTtl::parse(&raw).map_err(|e| anyhow::anyhow!("--ttl: {e}"))
@@ -127,7 +127,7 @@ pub(crate) async fn run_standalone(
                 ttl.as_ref(),
             )
             .await?;
-            // § one xrjs58t2q.a@q20t6
+            // § one xrjs58t2q.a@5p9wm
             println!("{value}");
             Ok(None)
         }
@@ -210,7 +210,7 @@ pub(crate) async fn run_standalone(
                 use tokio::signal::unix::{SignalKind, signal};
                 // Killed outright, the hub would leave its tunnels'
                 // providers running.
-                // § vdbmtzqtb.d@5kxhb
+                // § vdbmtzqtb.d@kg9pt
                 let mut term = signal(SignalKind::terminate())?;
                 let mut interrupt = signal(SignalKind::interrupt())?;
                 crate::hub::serve(async move {
@@ -299,7 +299,7 @@ pub(crate) async fn run_unloaded(
     current_dir: std::path::PathBuf,
     preexec_shell: Option<Shell>,
 ) -> Result<()> {
-    // § y4zs3xgg4.d@rq62z
+    // § y4zs3xgg4.d@7hzv5
     match command {
         Command::Set(EvalCommand { commands }) => {
             let Some(shell) = preexec_shell else {
@@ -350,7 +350,7 @@ fn run_shell(ctx: &InvocationContext) -> Result<Shell> {
         // § dpky46ff1.a@j5rde
         return Ok(Shell::Sh);
     }
-    // § dpky46ff1.d@bvj3w
+    // § dpky46ff1.d@scbhw
     MessageBox::new()
         .error()
         .line("A pre-tool command runs in the shell that started Lade.")
@@ -378,7 +378,7 @@ fn map_disclaimer_exit(result: Result<Option<i32>>) -> Result<Option<i32>> {
     // § betd87z6r.b@s991m
     match result {
         Err(e) if e.downcast_ref::<prompt::DisclaimerWithheld>().is_some() => {
-            // § tk1e8j9nf.a@nc8kx
+            // § tk1e8j9nf.a@fd85v
             Ok(Some(exit_codes::DISCLAIMER_WITHHELD))
         }
         other => other,

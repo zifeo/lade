@@ -21,7 +21,7 @@ pub(crate) fn shell_notice(ctx: &crate::context::InvocationContext) -> bool {
 /// `slot`: the hub handed this shell the hourly slot.
 pub(crate) fn on_shell_use(command: &str, slot: Option<VersionLedger>) {
     let (release, hooks) = match slot {
-        // § khcwz2ec3.c@s7ygp
+        // § khcwz2ec3.c@cd06f
         Some(version) => (
             VersionStatus::from_ledger(cargo_crate_version!(), Some(version)).release_line(),
             crate::pretool::install::refresh_and_report(),
@@ -47,7 +47,7 @@ pub(crate) fn on_agent_use() {
         return;
     };
     let release = VersionStatus::from_ledger(cargo_crate_version!(), Some(version)).release_line();
-    // § khcwz2ec3.c@975ek
+    // § khcwz2ec3.c@d6rhp
     let hooks = crate::pretool::install::refresh_and_report()
         .unwrap_or_else(|error| vec![format!("Lade could not check the harness hooks: {error:#}")]);
     if let Some(message) = notice_box(release, hooks) {
@@ -56,7 +56,7 @@ pub(crate) fn on_agent_use() {
 }
 
 fn notice_box(release: Option<String>, hooks: Vec<String>) -> Option<MessageBox> {
-    // § jpm1fzdj4.c@a8fnt
+    // § jpm1fzdj4.c@jwvq7
     if release.is_none() && hooks.is_empty() {
         return None;
     }

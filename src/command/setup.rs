@@ -16,7 +16,7 @@ pub(crate) async fn run_setup(
     let cwd = std::env::current_dir()?;
     let snap = crate::mise::scan(&cwd);
     if snap.project_git_root.is_none() {
-        // § h528pmcm2.b@m4j6a
+        // § h528pmcm2.b@3tgvy
         let home_plane = snap.is_mise() && crate::config::at_user_home(&cwd);
         let skipped = if home_plane {
             "Pre-tool hooks are skipped. Packages extend the mise files in your home folder."
@@ -86,7 +86,7 @@ pub(crate) async fn run_setup(
 }
 
 pub(crate) fn require_lade_yaml() -> Result<()> {
-    // § y4zs3xgg4.c@1rmhg
+    // § y4zs3xgg4.c@hqn05
     let cwd = std::env::current_dir()?;
     if let Err(e) = crate::config::LadeFile::build(cwd) {
         crate::config::report_load_error(&e);

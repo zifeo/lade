@@ -42,7 +42,7 @@ pub(super) async fn acquire_secrets_and_network<N: Send + 'static>(
     // A shell hook cannot keep the shell from running the command, so a
     // cancelled pre-exec command gets a PATH with nothing to run.
     let cancel_command = |code: i32| -> ! {
-        // § gvtm9gyed.a@taf2d
+        // § gvtm9gyed.a@r77ne
         if let Some(shell) = preexec {
             println!("{}", shell.block_command());
         }
@@ -85,7 +85,7 @@ pub(super) async fn acquire_secrets_and_network<N: Send + 'static>(
         }
     };
     let Some(acquisition) = acquisition else {
-        // § s6j22qtcr.a@w0vvv
+        // § s6j22qtcr.a@vgzxc
         drop(keys);
         // Stop the workers, so the hub releases their tunnels before exit.
         cancel.stop();
@@ -101,7 +101,7 @@ pub(super) async fn acquire_secrets_and_network<N: Send + 'static>(
     let error = match acquisition {
         // Written once nothing can interrupt the acquisition any more, so a
         // Ctrl-C while tunnels start leaves no file behind.
-        // § fz8r6d2ka.d@7knmy
+        // § fz8r6d2ka.d@r3yss
         Acquisition::Ready(secret_result, network_result) => match write_files(&secret_result.1) {
             Ok(_) => return Some((secret_result, network_result)),
             Err(error) => {
@@ -116,7 +116,7 @@ pub(super) async fn acquire_secrets_and_network<N: Send + 'static>(
             error
         }
     };
-    // § t7kcndtra.a@ars9y
+    // § t7kcndtra.a@8x9tg
     let choice = handle_provider_failure(ctx, &error, keys).await;
     unlink_ticket_before_exit(secrets.ticket_unlink);
     match choice {
@@ -135,7 +135,7 @@ const INTERRUPT_POLL: std::time::Duration = std::time::Duration::from_millis(10)
 /// the command is ready. zsh and bash cancel the command on SIGINT
 /// themselves.
 pub(super) fn preexec_keys(ctx: &InvocationContext, preexec: Option<&Shell>) -> Option<Keys> {
-    // § s6j22qtcr.b@b63kf
+    // § s6j22qtcr.b@7pc71
     matches!(preexec, Some(Shell::Fish))
         .then(|| Keys::enter(ctx))
         .flatten()
@@ -168,7 +168,7 @@ pub(super) async fn interrupted() {
 }
 
 fn unlink_ticket_before_exit(id: Option<&str>) {
-    // § gy20cgb72.c@fgpq0
+    // § gy20cgb72.c@q942x
     if let Some(id) = id {
         crate::hub::unlink_t(id);
         let _ = ticket::unlink(id);
@@ -236,7 +236,7 @@ async fn prepare_secrets(
         private,
     } = {
         let started = std::time::Instant::now();
-        // § v3rjmav3z.a@tkdw8
+        // § v3rjmav3z.a@rdrft
         let loaded = hydrate_secrets_from_ticket_with_progress(
             secrets,
             progress_plan,

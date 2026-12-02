@@ -64,7 +64,7 @@ impl Provider for AwsSm {
     }
 
     fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.a@mvvxw
+        // § j5kahfy4q.a@6cmbr
         super::PROVIDER_TIMEOUT
     }
 

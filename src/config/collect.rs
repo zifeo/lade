@@ -50,7 +50,7 @@ impl Config {
     /// Last explicit `log` on rules that apply to `audience`. A `when: human`
     /// log flag does not turn on agent no-match `seen`.
     pub(crate) fn log_on_walk_for(&self, audience: Audience) -> bool {
-        // § gb0y44ydb.a@kr2as
+        // § gb0y44ydb.a@wzf5b
         // § one kk9qxrvgt.b@9zgha
         let kept: Vec<_> = self
             .rules
@@ -58,6 +58,7 @@ impl Config {
             .filter(|(_, rule)| rule_applies_to(rule, audience))
             .cloned()
             .collect();
+        // silcrow:follow
         Self::log_enabled(&kept)
     }
 

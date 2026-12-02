@@ -20,7 +20,7 @@ impl<'de> Deserialize<'de> for LadeSecret {
     {
         let value = serde_yaml::Value::deserialize(deserializer)?;
         if value.is_null() {
-            // § sn2x1h4v9.b@a4wxh
+            // § sn2x1h4v9.b@1ynsg
             return Ok(LadeSecret::Unset);
         }
         #[derive(Deserialize)]

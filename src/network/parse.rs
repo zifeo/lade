@@ -36,7 +36,7 @@ pub(crate) fn parse_binding(binding: &NetworkBinding) -> Result<ParsedBinding> {
         && local_host != "127.0.0.1"
         && local_host != "localhost"
     {
-        // § q6k9k1zr8.c@nzgmf
+        // § q6k9k1zr8.c@k6z9c
         bail!("tsh app proxy supports only 127.0.0.1 or localhost local hosts");
     }
 
@@ -75,13 +75,13 @@ pub(crate) fn reconcile_local_port(
 fn parse_target(key: &str) -> Result<LocalTarget> {
     if let Ok(port) = key.parse::<u16>() {
         // The kernel would pick another port while the tunnel records 0.
-        // § q6k9k1zr8.a@c3mpn
+        // § q6k9k1zr8.a@z1nf1
         if port == 0 {
             bail!("invalid network binding key '0': a fixed local port is 1 to 65535");
         }
         return Ok(LocalTarget::FixedPort(port));
     }
-    // § ps6s9115k@9k8wy
+    // § ps6s9115k@gs9fk
     if !is_valid_env_key(key) {
         bail!(
             "invalid network binding key '{}': use a local port number or a valid env var name",

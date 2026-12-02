@@ -37,7 +37,7 @@ fn current_window() -> u64 {
 }
 
 fn code_for_window(command: &str, window: u64) -> String {
-    // § zgydw7q2s.a@bt7jn
+    // § zgydw7q2s.a@cw4r6
     let mut hasher = Sha256::new();
     hasher.update(command.as_bytes());
     hasher.update(b"\n");
@@ -61,7 +61,7 @@ pub fn verify_code(command: &str, candidate: &str) -> bool {
 }
 
 pub fn is_approved(command: &str) -> bool {
-    // § betd87z6r@brk5k
+    // § betd87z6r@psfhg
     if let Ok(val) = std::env::var(LADE_APPROVE)
         && verify_code(command, &val)
     {
@@ -91,7 +91,7 @@ pub async fn resolve_disclaimers(
             .paragraphs(disclaimers.iter().map(|d| format!("> {d}")))
             .line("");
         // The code would let an agent approve on its own: only a human may.
-        // § b5862tcfn@5s669
+        // § b5862tcfn@hmvp1
         mb = if ctx.audience == crate::config::Audience::Agent {
             mb.line("Only a human can approve it: ask them to run this command in their terminal.")
         } else {
@@ -108,7 +108,7 @@ pub async fn resolve_disclaimers(
 }
 
 pub async fn confirm_disclaimers(disclaimers: &[String]) -> Result<()> {
-    // § betd87z6r.a@481k2
+    // § betd87z6r.a@j4e5g
     if disclaimers.is_empty() {
         return Ok(());
     }

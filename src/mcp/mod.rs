@@ -30,14 +30,14 @@ pub async fn run(
     let stored = spawn_command(&command);
     let argv = spawn_argv(&command);
     let saved_user = crate::config::saved_user().await?;
-    // § one g6sqmp8tb.c@2ad09
+    // § one g6sqmp8tb.c@snkqn
     let plan = wrap::attach::plan(ctx, config, &target, current_dir, &saved_user).await?;
-    // § betd87z6r.d@9m3qa
+    // § betd87z6r.d@76wdh
     if let Err(e) = prompt::resolve_disclaimers(ctx, plan.disclaimers(), &target).await {
         if e.downcast_ref::<prompt::DisclaimerWithheld>().is_some()
             && let Some((log, matches)) = plan.matched()
         {
-            // § bvttr6qk1.b@m356b
+            // § bvttr6qk1.b@0r5j9
             // silcrow:follow
             event::emit_if(
                 log,
@@ -56,21 +56,21 @@ pub async fn run(
                 },
             );
         }
-        // § t7kcndtra.c@84mnk
+        // § t7kcndtra.c@m6mhr
         return Err(e);
     }
     let matched = plan.matched().map(|(log, matches)| (log, matches.clone()));
-    // § one bvttr6qk1.a@acaaq
+    // § one bvttr6qk1.a@m192c
     let prepared = plan.prepares();
     let hydrate_started = std::time::Instant::now();
-    // § one g6sqmp8tb.c@941x3
+    // § one g6sqmp8tb.c@90w47
     let access =
         wrap::attach::acquire(plan, ctx, config, &target, current_dir, &saved_user).await?;
     // § end betd87z6r.d
     let hydrate_ms = Some(hydrate_started.elapsed().as_secs_f64() * 1000.0);
     match matched {
         Some((log, mut matches)) => {
-            // § cj4kjwcp7.b@cn3wz
+            // § cj4kjwcp7.b@13ysf
             // silcrow:follow
             event::mark_cached(&mut matches, &access.cached);
             event::emit_if(
@@ -96,13 +96,13 @@ pub async fn run(
         Some(raw_url) => {
             info!("mcp started transport=http");
             // The bindings become headers; a pin's PATH is no header.
-            // § jfxr4rmae.a@3tdmn
+            // § jfxr4rmae.a@psnm6
             run_http(raw_url, access.env.clone()).await
         }
         None => {
             info!("mcp started transport=stdio");
             let mut env = access.child_env()?;
-            // § nv6nfbbs2.c@df31s
+            // § nv6nfbbs2.c@nx6s9
             for key in crate::preexec::CHILD_UNSET {
                 env.remove(key);
             }
@@ -179,7 +179,7 @@ async fn run_http(raw_url: String, headers: HashMap<String, String>) -> Result<O
     // A stop signal ends the bridge here, so the caller still drops the
     // access and its `.file` outputs. The exit code also keeps the runtime
     // from waiting on the stdin read.
-    // § fz8r6d2ka.d@823t5
+    // § fz8r6d2ka.d@xmx46
     tokio::select! {
         result = bridge => {
             result?;

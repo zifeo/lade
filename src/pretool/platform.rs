@@ -37,16 +37,17 @@ pub(super) fn parse_harness(raw: &str) -> Option<Platform> {
 
 /// Flag first. Unknown flag values are ignored. Detection never fails the hook.
 pub(super) fn resolve_platform(harness: Option<&str>, input: &Value) -> Option<Platform> {
-    // § f7eb9ymg0.b@rqdw4
+    // § f7eb9ymg0.b@p8gfj
     // § one j0my6hfhx.a@8rvek
     if let Some(platform) = harness.and_then(parse_harness) {
         return Some(platform);
     }
+    // silcrow:follow
     detect_platform(input)
 }
 
 pub(super) fn collect_agent(platform: Option<Platform>, input: &Value) -> Value {
-    // § j1mbwadzc.e@2r5kn
+    // § j1mbwadzc.e@vfy5j
     let mut obj = serde_json::Map::new();
     if let Some(platform) = platform {
         obj.insert("harness".to_string(), serde_json::json!(platform.slug()));
@@ -101,7 +102,7 @@ pub(super) fn detect_platform(input: &Value) -> Option<Platform> {
 
 /// `turn_id` is Codex-specific. `model` is not: Cursor now sends it too.
 fn payload_platform(input: &Value) -> Option<Platform> {
-    // § mqnfssecp.c@gx56v
+    // § mqnfssecp.c@zz553
     if is_opencode_payload(input) {
         return Some(Platform::OpenCode);
     }
@@ -117,7 +118,7 @@ fn payload_platform(input: &Value) -> Option<Platform> {
 }
 
 fn env_platform() -> Option<Platform> {
-    // § mqnfssecp.c@bas3y
+    // § mqnfssecp.c@jjqv7
     let set = |key: &str| env::var(key).is_ok();
     if CODEX_ENV.iter().any(|key| set(key)) {
         Some(Platform::Codex)
@@ -166,7 +167,7 @@ fn is_env_assignment(token: &str) -> bool {
 /// spaces (`d=$(getconf X)`), so splitting on them would cut a word in two
 /// and break the line: it stays inside the wrap instead.
 pub(super) fn split_plain_env_prefix(command: &str) -> (String, String) {
-    // § hk9h1sqyt.c@wjtph
+    // § hk9h1sqyt.c@8mjyp
     let (prefix, rest) = split_prefix(command, |token| {
         is_env_assignment(token) && !token.contains(NOT_PLAIN_VALUE)
     });

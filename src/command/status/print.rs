@@ -51,7 +51,7 @@ fn print_remote(out: &Printer, remote: &super::RemoteStatus) {
 fn print_lade(out: &Printer, report: &StatusReport) {
     let v = &report.version;
     out.heading(&format!("Lade {}", v.current));
-    // § rbzjhj8tk.d@hc37k
+    // § rbzjhj8tk.d@60wfc
     let latest = match (&v.latest, v.update_available) {
         (Some(latest), true) => format!("{latest} (update available. run `lade upgrade`)"),
         (Some(latest), false) => format!("{latest} (up to date)"),
@@ -187,7 +187,7 @@ fn print_hub(out: &Printer, hub: &HubStatus, config: &GlobalConfigInfo) {
         (HubState::Up, None) => "up".to_string(),
     };
     // § end rbzjhj8tk.a
-    // § cfan04ksd.e@b5r6m
+    // § cfan04ksd.e@r79cx
     let mut max_cache = match (&config.max_cache_error, config.max_cache_ms) {
         (Some(err), _) => format!("invalid, cache off: {err}"),
         (None, None) => "none (`max_cache` in config caps every ttl)".to_string(),
