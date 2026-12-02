@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - run: curl -fsSL https://raw.githubusercontent.com/zifeo/silcrow/v0.2.2/installer.sh | VERSION=0.2.2 OUT_DIR="$RUNNER_TEMP" bash
+      - run: curl -fsSL https://raw.githubusercontent.com/zifeo/silcrow/v0.2.3/installer.sh | VERSION=0.2.3 OUT_DIR="$RUNNER_TEMP" bash
       - run: '"$RUNNER_TEMP/silcrow" check --all'
 
   test-native:
