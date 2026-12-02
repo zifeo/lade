@@ -157,6 +157,8 @@ fn supervise<F>(
 {
     let origin = Instant::now();
     let mut policy = Policy::new(budget);
+    // The last error a run that printed something ended with.
+    let mut said: Option<anyhow::Error> = None;
     loop {
         if shared.stop.is_stopped() {
             if policy.shutdown() {
@@ -177,7 +179,7 @@ fn supervise<F>(
             Run::Stopped => continue,
             Run::Exited => policy.exited(),
             Run::LostPort(error) => {
-                // § bkmpmswkm.e@ptdmc
+                // § bkmpmswkm.e@41e7r
                 if policy.reported() {
                     *shared.lost.lock().unwrap_or_else(PoisonError::into_inner) =
                         Some(format!("{name}: {error:#}"));
@@ -186,13 +188,28 @@ fn supervise<F>(
                 }
                 return;
             }
-            Run::NotReady(phase, error) => match policy.not_ready(origin.elapsed()) {
+            Run::NotReady {
+                phase,
+                error,
+                silent,
+            } => match policy.not_ready(origin.elapsed()) {
                 Step::Fail => {
+                    // § v29epeav2.c@q625m
+                    // A retry started just before the deadline can be cut
+                    // before it prints anything: its empty timeout would hide
+                    // the provider's own error from the run before.
+                    let error = match said {
+                        Some(earlier) if silent => earlier,
+                        _ => error,
+                    };
                     let _ = ready_tx.send(Err(error));
                     return;
                 }
                 Step::Retry(delay) => {
                     log::warn!("{name} {phase}: {error}");
+                    if !silent {
+                        said = Some(error);
+                    }
                     delay
                 }
             },
@@ -204,7 +221,12 @@ fn supervise<F>(
 
 /// How one provider run ended.
 enum Run {
-    NotReady(&'static str, anyhow::Error),
+    /// `silent`: the provider printed nothing before it failed.
+    NotReady {
+        phase: &'static str,
+        error: anyhow::Error,
+        silent: bool,
+    },
     /// It was ready, then exited on its own.
     Exited,
     Stopped,
@@ -230,7 +252,13 @@ where
     }
     let mut child = match command().and_then(|command| spawn_forward(command, inner)) {
         Ok(child) => child,
-        Err(error) => return Run::NotReady("failed to start", error),
+        Err(error) => {
+            return Run::NotReady {
+                phase: "failed to start",
+                error,
+                silent: false,
+            };
+        }
     };
     shared
         .child_pid
@@ -248,7 +276,11 @@ where
             if error.to_string().contains(STRANGER_LISTEN) {
                 return Run::LostPort(error);
             }
-            return Run::NotReady("failed before readiness", error);
+            return Run::NotReady {
+                phase: "failed before readiness",
+                error,
+                silent: child.logs_text().trim().is_empty(),
+            };
         }
     };
     set_endpoint(&shared.endpoint, Some(endpoint));
@@ -258,7 +290,7 @@ where
     let status = child.child.wait();
     // Helpers it left in its group (a ProxyCommand) would hold the log
     // pipes open, and the readers would never let it restart.
-    // § one bkmpmswkm.c@43xtz
+    // § one bkmpmswkm.c@nxmg1
     let _ = killpg(Pid::from_raw(child.child.id() as i32), Signal::SIGKILL);
     set_endpoint(&shared.endpoint, None);
     shared.child_pid.store(0, Ordering::Release);
