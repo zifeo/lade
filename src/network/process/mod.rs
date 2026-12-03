@@ -1,4 +1,6 @@
 mod child;
+#[cfg(target_os = "macos")]
+mod cloexec;
 mod direct;
 mod forward;
 mod logs;
@@ -27,11 +29,15 @@ const READINESS_POLL_INTERVAL: Duration = Duration::from_millis(30);
 pub(crate) fn configure_child_process(command: &mut Command) {
     #[cfg(target_family = "unix")]
     {
-        // § n6qm5smv5.d@3t4mf
+        // § n6qm5smv5.d@j2dtt
         use std::os::unix::process::CommandExt;
+        #[cfg(target_os = "macos")]
+        let mut fds = cloexec::OpenFds::new();
         unsafe {
-            command.pre_exec(|| {
+            command.pre_exec(move || {
                 nix::unistd::setsid().map_err(|e| std::io::Error::other(e.to_string()))?;
+                #[cfg(target_os = "macos")]
+                fds.close_on_exec()?;
                 Ok(())
             });
         }

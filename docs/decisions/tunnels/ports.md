@@ -50,6 +50,8 @@ A stopped tunnel gives its port back before the hub answers anyone else. Otherwi
 
 kubefwd is the exception to (a), stated in [jfg5ews57.c](providers.md#jfg5ews57).
 
+On macOS a socket is marked close-on-exec only after it is created, so a provider forked by another thread in between would keep that tunnel's listener across `exec` and hold its port after the tunnel stops, against (d). Before its `exec`, a provider marks every fd above stdio close-on-exec (`src/network/process/cloexec.rs`). Linux creates the socket with the flag at once.
+
 ## Waiting for another target
 
 Two commands on one fixed port with two targets cannot share a tunnel, and refusing the second at once would fail every terminal that runs the same client against another environment a minute later. "When a command uses another Lade tunnel to a different target on that fixed port, the new command waits up to 10 min for it to end, then gives up with a box. A tunnel kept only by its ttl gives the port up at once" (`README.md`, Tunnel). The table in `docs/tunnels.md` gives the hub's side: a holder "in use or starting" refuses, "naming the holder's key and URI", and "the client asks again every 500 ms for up to 10 min"; an idle holder kept only by its ttl is stopped and the new tunnel starts on its port. A ttl is a convenience for the next command to the same target, never a reason to block a command that needs the port now. The box after the wait names the holder and how to free the port, `lade ttl forget <key>` or an env-var key (`src/network/labels.rs`). Tests: `a_second_target_waits_for_the_first_command_to_end`, `an_idle_tunnel_gives_its_port_to_another_target`, `prd_then_stg_on_one_port_is_refused`, `network_k3d_kubectl_provider_lifecycle`.
