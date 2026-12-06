@@ -109,14 +109,14 @@ jobs:
       # Ad hoc, no Apple account. The hub serves only clients with its own
       # cdhash, and hardened runtime keeps any other process of the user
       # from attaching to it and reading the cached values.
-      # § one kgejwr97c.e@p9r1x
+      # § one kgejwr97c.e@5yxg9
       - name: Sign
         if: runner.os == 'macOS'
         run: |
           bin="target/${{ matrix.target }}/release/lade"
           codesign --force --sign - --options runtime "$bin"
           codesign --verify --strict "$bin"
-          codesign --display --verbose "$bin" 2>&1 | grep -q 'flags=.*runtime'
+          grep -q 'flags=.*runtime' <<<"$(codesign --display --verbose "$bin" 2>&1)"
       # § one tp05szjjy.a@kpxme
       - name: Compress
         shell: bash
@@ -138,7 +138,7 @@ jobs:
           asset="lade-${tag}-${{ matrix.target }}.tar.gz"
           published="$(gh release view "$tag" --json assets --jq '.assets[].name')"
           for file in "$asset" "$asset.sha256"; do
-            if printf '%s\n' "$published" | grep -Fxq "$file"; then
+            if grep -Fxq "$file" <<<"$published"; then
               echo "$file is already on $tag. Leaving it unchanged."
               continue
             fi
