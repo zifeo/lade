@@ -13,6 +13,7 @@ fn require_for_inject_refuses_out_of_range_without_fetch() {
     write_exec(
         &stub.join("mise"),
         r#"
+if [ "$1" = "settings" ]; then printf '%s\n' '{}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2023.1.0"
   exit 0
@@ -53,6 +54,7 @@ fn ensure_for_setup_uses_in_range_path_mise_without_fetch() {
     write_exec(
         &stub.join("mise"),
         r#"
+if [ "$1" = "settings" ]; then printf '%s\n' '{}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2024.8.12"
   exit 0
@@ -94,6 +96,7 @@ fn out_of_range_mise(dir: &std::path::Path) -> std::path::PathBuf {
     write_exec(
         &bin.join("mise"),
         r#"
+if [ "$1" = "settings" ]; then printf '%s\n' '{}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2023.1.0"
   exit 0
@@ -224,6 +227,7 @@ fn a_mise_query_ignores_the_users_mise_config() {
         &stub.join("mise"),
         &format!(
             r#"
+if [ "$1" = "settings" ]; then printf '%s\n' '{{}}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2024.8.12"
   exit 0
@@ -274,6 +278,7 @@ fn an_out_of_range_mise_is_never_run() {
         &stub.join("mise"),
         &format!(
             r#"
+if [ "$1" = "settings" ]; then printf '%s\n' '{{}}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2023.1.0"
   exit 0

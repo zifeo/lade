@@ -14,7 +14,8 @@ pub async fn install_from_url(spec: &Spec, installs: &Path, cwd: &Path) -> Resul
     let config = root.join("mise.toml");
     let ignored = project::isolate_config_paths(cwd);
     let args = vec!["install".to_string(), spec.install_arg()];
-    let output = run_mise_progress(installs, &root, args.clone(), Some(config), &ignored).await?;
+    let output =
+        run_mise_progress(installs, &root, args.clone(), Some(config), &ignored, &[]).await?;
     require_ok(output, &args)
 }
 
@@ -30,7 +31,7 @@ pub async fn use_in_project(spec: &Spec, toml_path: &Path, installs: &Path) -> R
         tool,
     ];
     let ignored = project::isolate_config_paths(dir);
-    let output = run_mise_progress(installs, dir, args.clone(), None, &ignored).await?;
+    let output = run_mise_progress(installs, dir, args.clone(), None, &ignored, &[]).await?;
     require_ok(output, &args)
 }
 
@@ -51,7 +52,8 @@ pub async fn install_locked(
         spec.tool_id(),
     ];
     let ignored = project::isolate_config_paths(cwd);
-    let output = run_mise_progress(installs, &root, args.clone(), Some(config), &ignored).await?;
+    let output =
+        run_mise_progress(installs, &root, args.clone(), Some(config), &ignored, &[]).await?;
     require_ok(output, &args)
 }
 
@@ -71,7 +73,8 @@ pub async fn refresh_lock(
         vec!["lock".to_string()]
     };
     let ignored = project::isolate_config_paths(cwd);
-    let output = run_mise_progress(installs, &root, args.clone(), None, &ignored).await?;
+    let age = super::release_age_env(cwd)?;
+    let output = run_mise_progress(installs, &root, args.clone(), None, &ignored, &age).await?;
     require_ok(output, &args)?;
     if !lock.exists() {
         return Err(Error::install(
@@ -90,7 +93,7 @@ pub(super) async fn run_mise(
     config: Option<PathBuf>,
     ignored: &[PathBuf],
 ) -> Result<Output, Error> {
-    run_mise_cmd(installs, cd, args, config, ignored, false).await
+    run_mise_cmd(installs, cd, args, config, ignored, false, &[]).await
 }
 
 async fn run_mise_progress(
@@ -99,6 +102,7 @@ async fn run_mise_progress(
     args: Vec<String>,
     config: Option<PathBuf>,
     ignored: &[PathBuf],
+    extra_env: &[(String, String)],
 ) -> Result<Output, Error> {
     run_mise_cmd(
         installs,
@@ -107,6 +111,7 @@ async fn run_mise_progress(
         config,
         ignored,
         crate::live_progress::is_active(),
+        extra_env,
     )
     .await
 }
@@ -118,9 +123,10 @@ async fn run_mise_cmd(
     config: Option<PathBuf>,
     ignored: &[PathBuf],
     live: bool,
+    extra_env: &[(String, String)],
 ) -> Result<Output, Error> {
-    // § fvghrwpwb.b@17djz
-    // § one cp6eyqnnj.a@hh7d6
+    // § fvghrwpwb.b@cakh7
+    // § one cp6eyqnnj.a@3f2sh
     let shims = crate::cache::mise_shims();
     std::fs::create_dir_all(&shims).map_err(|e| Error::install(e.to_string()))?;
     let mut cmd = tokio::process::Command::new(super::ensure::mise_program()?);
@@ -132,6 +138,7 @@ async fn run_mise_cmd(
         .env("MISE_SHIMS_DIR", &shims)
         .env("MISE_TRUSTED_CONFIG_PATHS", cd)
         .env("MISE_NOT_FOUND_AUTO_INSTALL", "false")
+        .envs(extra_env.iter().cloned())
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

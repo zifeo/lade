@@ -32,7 +32,7 @@ The project `mise.toml` is the team's file: it holds their other tools, environm
 
 **§ <a id="cp6eyqnnj">cp6eyqnnj</a> Only `lade setup` and `lade update` write the lock or a project `mise.toml`, and a wrapped command reads them.**
 
-- (a) A wrapped command keeps its `mise.toml`, its lock link and the shims of its mise runs in Lade's cache.
+- (a) A wrapped command keeps its `mise.toml`, its lock link or lock copy and the shims of its mise runs in Lade's cache.
 
 - (b) Setup changes only the rows of its own pins in a project `mise.toml`, keeps every other table and comment, and fails without writing on a file it cannot parse.
 
@@ -57,7 +57,7 @@ A lock that a newer install on the machine could override is no lock: `setup_loc
 
 - (c) `lade setup --unlock` ignores the lock this once, resolves from the yaml, and rewrites the lock.
 
-- (d) `lade update` moves implied and ranged pins to the highest version in their range, and leaves exact pins.
+- (d) `lade update` moves implied and ranged pins to the highest version in their range that [yh7mc5yqw](#yh7mc5yqw) admits, and leaves exact pins.
 
 - (e) A wrapped command runs the locked version when the lock has a fitting entry.
 
@@ -74,3 +74,23 @@ mise "rejects a range on aqua, github, npm, pipx, and vfox, prints nothing, and 
 - (b) A range resolves to the highest listed version inside it, else, for a CLI mise cannot list, to a version this Lade release carries for it when that fits; otherwise setup fails and names the package and the range.
 
 - (c) A `@latest` pin is written back, as the version it resolved to, into the yaml that holds the pin.
+
+## mise keeps what Lade locked
+
+Lade installs into the user's mise store, and mise decides what stays there. mise records each config file it loads, and `mise prune` deletes every installed version that none of them selects. mise 2026.12 also prunes on its own 24 hours after a `mise upgrade` (`upgrade.auto_prune`, `upgrade.prune_after`), and forgets a config it has not loaded for 90 days (`prune.forget_unused_after`), checked against mise 2026.12.2. A lock is not a config mise reads, so it keeps nothing. Before this note, the only configs of Lade's that mise tracked were the per-directory ones a wrap rewrites with a single pin, so a prune deleted the other locked versions, and the next command that needed one failed ([rtcp7pj7e](pins.md#rtcp7pj7e)). A separate store for Lade was rejected: it downloads again every CLI the user's mise already holds.
+
+**§ <a id="c7e3k6den">c7e3k6den</a> Lade keeps one mise config per lock that names each tool of the lock at its locked version, so mise keeps the versions Lade installed.**
+
+- (a) `lade setup` and `lade update` write that config after the lock and have mise load it.
+
+- (b) Each time the hub fetches the release notice ([d1d316x4b](../hub/notices.md#d1d316x4b)), it has mise load each such config again and deletes the one whose lock no longer exists.
+
+## Release age
+
+`minimum_release_age` is a delay the user sets in mise so that a release published an hour ago is not installed yet: a supply-chain guard. Lade's version queries read no mise config ([fvghrwpwb](mise.md#fvghrwpwb)), so before this note `lade update` could lock a release the user's own mise would refuse. mise applies the delay, given as environment, to `mise latest`, `mise ls-remote` and the versions `mise lock` resolves, and still installs an exact version younger than it, checked against mise 2026.12.2, so a lock a teammate wrote still installs. `mise settings ls --json` reports the value the user's config and the project's set in a directory, and not one the environment sets, which mise prefers and Lade's runs inherit as it is, checked against mise 2026.12.2.
+
+**§ <a id="yh7mc5yqw">yh7mc5yqw</a> Lade resolves a version only among the releases the user's mise `minimum_release_age` admits in the repo.**
+
+- (a) Before a version query or a lock request, Lade reads `minimum_release_age` and `minimum_release_age_excludes` as the user's mise sets them in that directory, and applies them to that run.
+
+- (b) If mise cannot report its settings there, then the resolve fails with mise's error.

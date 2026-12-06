@@ -39,7 +39,6 @@ fn happy_path_prepends_store_without_mise() {
                 block_on(prepare(&config, "jq .", dir.path(), &None, Audience::Human)).unwrap();
             let path = out.env.get("PATH").unwrap();
             assert!(path.starts_with(&format!("{}:", bin.display())), "{path}");
-            assert!(out.cleanup.is_empty());
             assert!(!installs.join("mise-ran").exists());
         },
     );

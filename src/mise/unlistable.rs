@@ -37,6 +37,7 @@ mod tests {
         "aqua:getsops/sops",
         "aqua:bitwarden/clients",
         "aqua:hashicorp/vault",
+        "aqua:helmfile/vals",
         "aqua:aws/aws-cli",
         "aqua:kubernetes/kubectl",
         "aqua:txn2/kubefwd",

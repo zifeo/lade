@@ -68,7 +68,7 @@ pub(super) async fn pin_command(
         ]));
     }
     ensure::require_for_inject().await?;
-    // § rtcp7pj7e.a@qg2we
+    // § rtcp7pj7e.a@rbt6r
     let installed_version = if let (true, Some((path, slot))) = (lock_ok, found.as_ref()) {
         let locked_spec = spec::at_version(&spec, &slot.version);
         if lock::is_generated(path) {
@@ -79,7 +79,7 @@ pub(super) async fn pin_command(
         None
     } else {
         let installed = if spec.is_range() {
-            let version = super::resolve::concrete_version(&spec)?;
+            let version = super::resolve::concrete_version(&spec, cwd)?;
             spec::at_version(&spec, &version)
         } else {
             spec.clone()
@@ -141,7 +141,7 @@ async fn activate(
     resolved: &str,
     capture_env: bool,
 ) -> Result<Outcome, Error> {
-    // § aq3qybz6p.a@8ya63
+    // § aq3qybz6p.a@py2ch
     let env_spec = spec_for_env(spec, resolved);
     let extra = match env::load(&env_spec) {
         Some(map) => map,
@@ -153,10 +153,7 @@ async fn activate(
     };
     let mut env = extra;
     env.insert("PATH".to_string(), prepend_path(&bin_dir));
-    Ok(Outcome {
-        env,
-        cleanup: Vec::new(),
-    })
+    Ok(Outcome { env })
 }
 
 pub fn locked_bin(cwd: Option<&Path>, key: &str, spec: &spec::Spec) -> Option<PathBuf> {

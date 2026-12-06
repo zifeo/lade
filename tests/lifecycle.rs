@@ -580,6 +580,7 @@ if [ "$1" = "--cd" ]; then cd_dir="$2"; shift 2; fi
 case "$1" in
   --version) echo "mise 2024.8.12"; exit 0 ;;
   latest|ls-remote) echo "1.7.1"; exit 0 ;;
+  settings) echo '{}'; exit 0 ;;
 esac
 printf '%s\n' "$*" >> "$MISE_ARGS_RECORD"
 case "$*" in *--json-extended*) echo '{}'; exit 0 ;; esac

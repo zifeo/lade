@@ -4,25 +4,29 @@ use super::error::Error;
 use super::spec::{self, Spec};
 use super::unlistable;
 
-pub(super) fn concrete_version(spec: &Spec) -> Result<String, Error> {
+pub(super) fn concrete_version(spec: &Spec, cwd: &std::path::Path) -> Result<String, Error> {
     if spec::version_is_concrete(&spec.version) {
         return Ok(spec.version.clone());
     }
-    let listed = match super::latest_matching(spec) {
+    let listed = match super::latest_matching(spec, cwd) {
         Ok(version) => Some(version),
         Err(err) => return Err(Error::install(err.to_string())),
     };
     select_concrete(spec, listed.as_deref())
 }
 
-pub(super) fn concrete_for_update(spec: &Spec, current: &str) -> Result<String, Error> {
+pub(super) fn concrete_for_update(
+    spec: &Spec,
+    current: &str,
+    cwd: &std::path::Path,
+) -> Result<String, Error> {
     if spec::version_is_concrete(&spec.version) {
         return Ok(spec.version.clone());
     }
     Ok(keep_if_newer(
         &spec.version,
         current,
-        &concrete_version(spec)?,
+        &concrete_version(spec, cwd)?,
     ))
 }
 
@@ -48,7 +52,7 @@ pub(super) fn select_concrete(spec: &Spec, listed: Option<&str>) -> Result<Strin
 
 /// A locked version newer than what resolved stays, when the range still holds it.
 pub(super) fn keep_if_newer(constraint: &str, current: &str, next: &str) -> String {
-    // § byd2nhybz.d@vjs0h
+    // § byd2nhybz.d@ce6qb
     if !constraint_matches(constraint, current) {
         return next.to_string();
     }
@@ -184,7 +188,10 @@ mod tests {
     #[test]
     fn update_keeps_an_exact_pin() {
         let spec = spec::parse("mise://aqua/1password/cli@2.31.0").unwrap();
-        assert_eq!(concrete_for_update(&spec, "2.40.0").unwrap(), "2.31.0");
+        assert_eq!(
+            concrete_for_update(&spec, "2.40.0", std::path::Path::new(".")).unwrap(),
+            "2.31.0"
+        );
     }
 
     #[test]

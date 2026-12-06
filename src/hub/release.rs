@@ -68,6 +68,16 @@ impl ReleaseCheck {
     }
 }
 
+/// Beside the release fetch: mise keeps tracking each lock's config. A
+/// detached thread, so a mise that hangs does not keep an exiting hub alive.
+pub(super) fn spawn_manifest_refresh() {
+    std::thread::spawn(|| {
+        for failure in crate::mise::refresh_manifests() {
+            log::warn!("mise manifest refresh: {failure}");
+        }
+    });
+}
+
 /// A failed fetch keeps the last known `latest`.
 pub(super) fn spawn_version_fetch(ledger: Arc<Mutex<VersionLedger>>) {
     // § d1d316x4b.b@9q8ka

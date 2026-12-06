@@ -16,7 +16,7 @@ use crate::redact::Redactor;
 use crate::wrap::exec;
 
 use super::acquire::{acquire_secrets_and_network, restore_default_signals};
-use super::pins::{PinCleanup, apply_pins, restore_unpinned_path, select_tool_env};
+use super::pins::{apply_pins, restore_unpinned_path, select_tool_env};
 use super::work::{
     CacheScope, SecretHydrate, TicketCleanup, resolve_provider_work, rules_at, ticket_ready,
 };
@@ -31,7 +31,7 @@ pub async fn run_inject(
     current_dir: &Path,
 ) -> Result<Option<i32>> {
     let use_ticket = ticket_ready(ctx.ticket_id.as_deref(), &command);
-    // § gy20cgb72.a@jqawf
+    // § gy20cgb72.a@qjyt6
     let ticket_cleanup = if use_ticket && ctx.via != Via::Preexec {
         ctx.ticket_id
             .as_ref()
@@ -45,7 +45,6 @@ pub async fn run_inject(
     let unpinned_path = std::env::var_os("PATH");
     let pins = apply_pins(config, matched, &rules_dir, &saved_user, ctx.audience, None).await?;
     let pinned = !pins.is_empty();
-    let pin_cleanup = PinCleanup(pins.cleanup.clone());
     let work = resolve_provider_work(
         config,
         matched,
@@ -61,8 +60,8 @@ pub async fn run_inject(
     let work = match work {
         Some(work) => work,
         None => {
-            // § f18xcggkd.a@j3qbg
-            // § one kk9qxrvgt@eat9k
+            // § f18xcggkd.a@k3x4h
+            // § one kk9qxrvgt@6x9vj
             let diary = Diary::open(config.log_on_walk_for(ctx.audience), &rules_dir);
 
             return run_command_without_providers(
@@ -77,10 +76,10 @@ pub async fn run_inject(
         }
     };
     let diary = Diary::open(work.log, &rules_dir);
-    // § one bvttr6qk1.a@4vzjs
+    // § one bvttr6qk1.a@pjejs
     let prepared = pinned || work.prepares_bindings();
     if !work.needs_providers() {
-        // § f18xcggkd.a@rsfz5
+        // § f18xcggkd.a@9178h
         let row = work_event(
             ctx,
             &saved_user,
@@ -103,10 +102,10 @@ pub async fn run_inject(
         );
     }
 
-    // § betd87z6r.d@1w44z
+    // § betd87z6r.d@c6kwn
     if let Err(e) = prompt::resolve_disclaimers(ctx, &work.disclaimers, &command).await {
         if e.downcast_ref::<prompt::DisclaimerWithheld>().is_some() {
-            // § bvttr6qk1.b@bm99w
+            // § bvttr6qk1.b@a23f6
             diary.write(|| {
                 work_event(
                     ctx,
@@ -121,12 +120,12 @@ pub async fn run_inject(
                 )
             });
         }
-        // § t7kcndtra.c@f3myr
+        // § t7kcndtra.c@01p3d
         return Err(e);
     }
     // A wrap that uses the hub may get the hourly notices for the agent to
     // relay. One that only cancels keys has nothing for the hub.
-    // § one jpm1fzdj4.b@w8dxa, f18xcggkd.a@pwptw
+    // § one jpm1fzdj4.b@nkgq5, f18xcggkd.a@11r9j
     if ctx.via == Via::Pretool && work.needs_inject() {
         crate::command::notice::on_agent_use();
     }
@@ -139,7 +138,7 @@ pub async fn run_inject(
     let tunnel_cwd = rules_dir.clone();
     // Cache bodies are keyed by the rules this wrap read. A ticket from
     // other rules would read or store a value under the wrong body.
-    // § nv6nfbbs2.b@tkc87
+    // § nv6nfbbs2.b@nre40
     let same_rules = work
         .cwd
         .as_ref()
@@ -170,11 +169,10 @@ pub async fn run_inject(
     // § end betd87z6r.d
     else {
         // The human chose to run it without Lade: no access to record.
-        // § ntr20kvnb.a@ybd9z
-        drop(pin_cleanup);
+        // § ntr20kvnb.a@s920h
         // silcrow:follow
         restore_unpinned_path(unpinned_path);
-        // § one kk9qxrvgt@rggqz
+        // § one kk9qxrvgt@2k0g5
         return run_command_without_providers(
             &command,
             &opts,
@@ -189,27 +187,27 @@ pub async fn run_inject(
     let refused = show_loader_warnings(ctx, &warnings).await;
     super::log_phase("warnings", started);
     if refused {
-        // § fz8r6d2ka.d@ybdsq
+        // § fz8r6d2ka.d@5rcgk
         let _ = remove_files(&mut files.keys());
         drop(network);
         std::process::exit(crate::exit_codes::INTERRUPTED);
     }
     restore_default_signals();
-    // § t7kcndtra.a@3g875
+    // § t7kcndtra.a@3yff5
     if let Err(error) = merge_env_with_conflicts(&mut env, network.env.clone()) {
-        // § fz8r6d2ka.d@ez6hw
+        // § fz8r6d2ka.d@b3zf0
         let _ = remove_files(&mut files.keys());
         drop(network);
         return Err(error);
     }
     if let Err(error) = select_tool_env(&mut env, pins.env) {
-        // § fz8r6d2ka.d@wp1k8
+        // § fz8r6d2ka.d@e3q46
         let _ = remove_files(&mut files.keys());
         drop(network);
         return Err(error);
     }
     // § end t7kcndtra.a
-    // § qq076qjq2.c@cqe7h
+    // § qq076qjq2.c@rwd0z
     let redactor = if !opts.no_mask {
         Redactor::new(
             &masking::secrets_for_redaction(&env, &files, &private, &sources, &maskable),
@@ -223,7 +221,7 @@ pub async fn run_inject(
     super::log_phase("hydrate total", hydrate_started);
     let hydrated = Some(scrub_values(&env, &files, &private));
     let mut matches = work.matches;
-    // § cj4kjwcp7.b@kphne
+    // § cj4kjwcp7.b@32wy7
     event::mark_cached(&mut matches, &cached);
     let row = work_event(
         ctx,
@@ -245,11 +243,11 @@ pub async fn run_inject(
         redactor,
         || diary.write(|| row),
     );
-    // § one fz8r6d2ka.d@dhg7h
+    // § one fz8r6d2ka.d@q2ga7
     let _ = remove_files(&mut files.keys());
     match code {
         Ok(code) => {
-            // § tk1e8j9nf.b@mdvgz
+            // § tk1e8j9nf.b@n38em
             drop(network);
             Ok((code != 0).then_some(code))
         }

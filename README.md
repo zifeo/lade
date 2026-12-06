@@ -193,6 +193,7 @@ A vault, a file, a shell snippet, or a raw string. In a wrap (`lade -- cmd`, pre
 | SOPS | `sops://PATH?query=.field` | `?plugin=` remaps env into the SOPS child. |
 | File | `file://PATH?query=.fields[0].field` | `?query=` required, else the command fails. `!file://...` keeps the text raw. INI, JSON, YAML, TOML. |
 | Shell | `sh://gcloud auth print-access-token` | Also `bash://`, `zsh://`, `fish://`. |
+| vals | `ref+BACKEND://PATH#/KEY` | Any [vals](https://github.com/helmfile/vals) backend (`awsssm`, `tfstate`, `k8s`, …), written as vals writes it. vals CLI, on the remote itself when attached. Auth is the backend SDK's: env vars, profiles, token files. |
 | Raw | `"visible-in-the-yaml"` | Not a secret. An unknown scheme, like `https://`, is raw. `!` forces raw, `!!` keeps a leading `!`. |
 
 Every provider answers within **10 seconds**, or the command stops with an error naming it. A locked or logged-out vault fails fast. 1Password, age, and SOPS get **30 seconds**: they can wait on Touch ID or a hardware key touch. `lade status` lists each timeout. At a terminal, a provider CLI gets the keyboard while it runs, so it can ask (`bw unlock`, an MFA code, the 1Password account password, `sh://read`). A tunnel cannot: it runs in the hub, away from any terminal. Nor can an age plugin: the age library starts it, and an `age://?plugin=` identity that asks for a PIN fails with the plugin's error.
@@ -275,6 +276,8 @@ Today the URI scheme is `mise://`. That is how the current manager is addressed.
 | `lade setup --unlock` | Ignore it this once, then rewrite | Resolve and install what yaml says now |
 | `lade update` | Rewrite after a new resolve | Exact pins stay. Implied and ranged pins move to the latest match |
 | `lade upgrade` | Untouched | Untouched. This is the Lade binary |
+
+In a repo with `lade.lock`, a `mise` command sees the repo's pins at their locked versions above your own mise config: `mise ls`, `mise install` and `mise exec` work, and `mise use -g` still writes your global config. `mise use`, `mise unuse` and `mise lock` without `-g`, and `mise upgrade --bump`, are refused there: change a pin with `lade add package`, versions with `lade update`. In a repo with `mise.toml` or `mise.lock`, `mise` is left as it is. Lade keeps one mise config per lock, so `mise prune` keeps its installs, and picks versions within your mise `minimum_release_age`.
 
 `lade teardown` is this repo only: pre-tool hooks and `?teardown=` on setup packages. It does not remove the shell wrap.
 

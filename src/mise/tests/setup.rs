@@ -64,6 +64,7 @@ if [ "$1" = "--cd" ]; then
   cd_dir="$2"
   shift 2
 fi
+if [ "$1" = "settings" ]; then printf '%s\n' '{}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2024.8.12"
   exit 0
@@ -249,6 +250,7 @@ if [ "$1" = "--cd" ]; then
   cd_dir="$2"
   shift 2
 fi
+if [ "$1" = "settings" ]; then printf '%s\n' '{}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2024.8.12"
   exit 0
@@ -325,6 +327,10 @@ exit 0
             ("MISE_INSTALLS_DIR", Some(installs.to_str().unwrap())),
             ("PATH", Some(path.as_str())),
             ("LADE_MISE_FETCH", Some("0")),
+            (
+                "LADE_CACHE_DIR",
+                Some(home.path().join("lade-cache").to_str().unwrap()),
+            ),
         ],
         || {
             let prev = std::env::current_dir().unwrap();
@@ -336,6 +342,17 @@ exit 0
             assert!(lock.contains("op") || lock.contains("1password"), "{lock}");
             assert!(lock.contains("jq"), "{lock}");
             assert!(!child.join("lade.lock").exists());
+            let manifests: Vec<_> = std::fs::read_dir(crate::cache::root().join("mise/manifest"))
+                .unwrap()
+                .flatten()
+                .map(|entry| entry.path().join("mise.toml"))
+                .filter(|config| {
+                    std::fs::read_to_string(config).is_ok_and(|body| body.contains("1.7.1"))
+                })
+                .collect();
+            assert_eq!(manifests.len(), 1, "one manifest names the locked jq");
+            let args = std::fs::read_to_string(installs.join("mise-args")).unwrap();
+            assert!(args.contains("config ls"), "setup has mise load it: {args}");
         },
     );
 }
@@ -541,6 +558,7 @@ if [ "$1" = "--cd" ]; then
   cd_dir="$2"
   shift 2
 fi
+if [ "$1" = "settings" ]; then printf '%s\n' '{}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2024.8.12"
   exit 0
@@ -761,6 +779,7 @@ if [ "$1" = "--cd" ]; then
   cd_dir="$2"
   shift 2
 fi
+if [ "$1" = "settings" ]; then printf '%s\n' '{}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2024.8.12"
   exit 0
@@ -778,7 +797,7 @@ if [ -f "$cd_dir/mise.toml" ] && grep -q '>=' "$cd_dir/mise.toml"; then
   exit 1
 fi
 if [ "$1" = "lock" ]; then
-  cat "$cd_dir/mise.toml" > "$cd_dir/mise.lock"
+  awk -F' = ' '/ = /{print "[[tools." $1 "]]"; print "version = " $2}' "$cd_dir/mise.toml" > "$cd_dir/mise.lock"
   exit 0
 fi
 exit 0

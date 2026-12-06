@@ -26,6 +26,8 @@ A pin is a Lade URI so that a binding's family comes from its scheme (`README.md
 
 - (d) A pin is written `mise://<backend>/<package>@<version>` with a backend mise knows: any other `mise://` value, the mise CLI form, and a bare version bound to the key of the command being run fail the command.
 
+- (e) A `mise` command gets no pin on its `PATH`: what it reads of Lade's pins is [nk50pnegy](mise.md#nk50pnegy).
+
 ## No stand-in for a missing pin
 
 "A Homebrew binary on PATH is not the pin" (`README.md`, Package). If a missing pin fell back to whatever `PATH` holds, the command would run a CLI the repo never chose, at a version nobody reviewed, and the user would not know: the pin would hold on one laptop and not on the next. CHANGELOG 0.19.0 (mise pins): "A miss installs from the lock in an isolated temp dir, then refuses if the binary is still missing. Homebrew is not the pin." The install happens for the binary the command runs; any other missing pin that applies to the command, and a missing implied CLI, is a setup the repo has not done yet, and the error says so. A pinned login shell applies only to a command that is that shell ([aq3qybz6p.b](pins.md#aq3qybz6p)), so a missing one does not stop another command: "locked op is missing. Run `lade setup` to install the pinned CLI. Homebrew or another PATH binary is not used" (`implied_missing_refuses_path_fallback`, `inject_refuses_homebrew_when_install_leaves_bin_missing`).

@@ -123,17 +123,14 @@ fn a_nested_unset_restores_no_snapshot_of_the_outer_command() {
     let marker = "export LADE_RESTORE='";
     let rest = &stdout[stdout.find(marker).expect("LADE_RESTORE export") + marker.len()..];
     let restore = &rest[..rest.find('\'').expect("restore payload end")];
-    let mise_config = dir.path().join("outer-mise.toml");
-    fs::write(&mise_config, "").unwrap();
     // The nested shell's `lade set` failed on the yaml before it printed, so
-    // the outer command's `LADE_T`, snapshot and mise config are still there.
+    // the outer command's `LADE_T` and snapshot are still there.
     write_yml(dir.path(), "\"mycmd\": [unclosed\n");
     let unset = common::lade(home.path())
         .current_dir(dir.path())
         .env("LADE_TICKET_DIR", tickets.path())
         .env("LADE_T", &outer)
         .env("LADE_RESTORE", restore)
-        .env("LADE_MISE_CONFIG", &mise_config)
         .args(["unset", "othercmd"])
         .output()
         .unwrap();
@@ -141,7 +138,6 @@ fn a_nested_unset_restores_no_snapshot_of_the_outer_command() {
     let line = String::from_utf8_lossy(&unset.stdout);
     assert!(!line.contains("EXISTING"), "{line}");
     assert!(!line.contains("SECRET"), "{line}");
-    assert!(mise_config.exists());
     assert!(tickets.path().join(format!("{outer}.json")).exists());
 }
 

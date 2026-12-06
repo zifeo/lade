@@ -9,14 +9,13 @@ use crate::files::remove_files;
 use crate::network::{self, AcquiredNetwork};
 
 use super::acquire::acquire_secrets_and_network;
-use super::pins::{PinCleanup, apply_pins, select_tool_env};
+use super::pins::{apply_pins, select_tool_env};
 use super::work::{CacheScope, ProviderWork, SecretHydrate, resolve_provider_work};
 use super::{merge_env_with_conflicts, show_loader_warnings};
 
 /// The plan of a command Lade starts outside `exec::run`, `lade mcp`'s
 /// server: the same pins and provider work as `lade --`.
 pub(crate) struct Plan {
-    pins: PinCleanup,
     tool_env: HashMap<String, String>,
     work: Option<ProviderWork>,
 }
@@ -50,7 +49,6 @@ pub(crate) struct Attached {
     files: HashMap<PathBuf, HashMap<String, String>>,
     private: HashMap<String, String>,
     _network: AcquiredNetwork,
-    _pins: PinCleanup,
 }
 
 impl Attached {
@@ -81,14 +79,12 @@ pub(crate) async fn plan(
     cwd: &Path,
     saved_user: &Option<String>,
 ) -> Result<Plan> {
-    // § g6sqmp8tb.c@byc8h
+    // § g6sqmp8tb.c@byy84
     let pins = apply_pins(config, command, cwd, saved_user, ctx.audience, None).await?;
-    let pin_cleanup = PinCleanup(pins.cleanup.clone());
     let work =
         resolve_provider_work(config, command, ctx.audience, None, false, saved_user).await?;
     // § end g6sqmp8tb.c
     Ok(Plan {
-        pins: pin_cleanup,
         tool_env: pins.env,
         work,
     })
@@ -104,11 +100,7 @@ pub(crate) async fn acquire(
     cwd: &Path,
     saved_user: &Option<String>,
 ) -> Result<Attached> {
-    let Plan {
-        pins,
-        tool_env,
-        work,
-    } = plan;
+    let Plan { tool_env, work } = plan;
     let Some(work) = work.filter(ProviderWork::needs_providers) else {
         return Ok(Attached {
             env: HashMap::new(),
@@ -117,12 +109,11 @@ pub(crate) async fn acquire(
             files: HashMap::new(),
             private: HashMap::new(),
             _network: AcquiredNetwork::empty(),
-            _pins: pins,
         });
     };
     let patterned = config.collect_for_with_pattern(command, ctx.audience)?;
     let tunnel_cwd = cwd.to_path_buf();
-    // § g6sqmp8tb.c@vmwcq
+    // § g6sqmp8tb.c@8cd5a
     let acquired = acquire_secrets_and_network(
         ctx,
         SecretHydrate {
@@ -157,7 +148,6 @@ pub(crate) async fn acquire(
         files,
         private,
         _network: network,
-        _pins: pins,
     };
     if show_loader_warnings(ctx, &warnings).await {
         drop(attached(env, network));
@@ -166,7 +156,7 @@ pub(crate) async fn acquire(
     // Each MCP door watches the stop signals from here on, so one that
     // arrives before the bridge or the server starts still drops the access.
     crate::child_signals::ChildWatch::new();
-    // § t7kcndtra.a@aevjp
+    // § t7kcndtra.a@q667b
     if let Err(error) = merge_env_with_conflicts(&mut env, network.env.clone()) {
         drop(attached(HashMap::new(), network));
         return Err(error);

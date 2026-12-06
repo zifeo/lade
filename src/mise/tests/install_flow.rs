@@ -78,6 +78,7 @@ fn live_install_keeps_mise_stderr_on_failure() {
 if [ "$1" = "--cd" ]; then
   shift 2
 fi
+if [ "$1" = "settings" ]; then printf '%s\n' '{}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2024.8.12"
   exit 0
@@ -237,67 +238,6 @@ fn refresh_lock_writes_mise_output_to_lade_lock() {
 
 #[cfg(unix)]
 #[test]
-fn intercept_mise_composes_project_and_pin_not_home_java() {
-    let dir = tempdir().unwrap();
-    let home = tempdir().unwrap();
-    let tickets = home.path().join("tickets");
-    std::fs::create_dir_all(&tickets).unwrap();
-    write_foreign_home_mise(home.path());
-    std::fs::write(
-        dir.path().join("mise.toml"),
-        "[tools]\nnode = \"24.16.0\"\n",
-    )
-    .unwrap();
-    std::fs::write(
-        dir.path().join("lade.yml"),
-        "^mise:\n  jq: mise://aqua/jqlang/jq@1.7.1\n",
-    )
-    .unwrap();
-    temp_env::with_vars(
-        [
-            ("HOME", Some(home.path())),
-            ("LADE_TICKET_DIR", Some(tickets.as_path())),
-        ],
-        || {
-            let config = LadeFile::build(dir.path().to_path_buf()).unwrap();
-            let out = block_on(prepare(
-                &config,
-                "mise ls",
-                dir.path(),
-                &None,
-                Audience::Human,
-            ))
-            .unwrap();
-            let composed_path = out.env.get("MISE_GLOBAL_CONFIG_FILE").unwrap();
-            let composed = std::fs::read_to_string(composed_path).unwrap();
-            assert!(!composed.contains("node = \"24.16.0\""), "{composed}");
-            assert!(composed.contains("aqua:jqlang/jq"), "{composed}");
-            assert!(composed.contains("1.7.1"), "{composed}");
-            assert!(!composed.contains("java"), "{composed}");
-            assert!(!composed.contains("NODE_VERSION"), "{composed}");
-            let ignored = out.env.get("MISE_IGNORED_CONFIG_PATHS").unwrap();
-            assert!(
-                ignored.contains(&home.path().join(".config/mise").display().to_string()),
-                "{ignored}"
-            );
-            assert!(
-                ignored.contains(&home.path().join("mise.toml").display().to_string()),
-                "{ignored}"
-            );
-            let isolate = crate::cache::mise_isolate(dir.path());
-            assert_eq!(
-                out.env.get("MISE_CONFIG_DIR").unwrap(),
-                &isolate.to_string_lossy().into_owned()
-            );
-            let shims = out.env.get("MISE_SHIMS_DIR").unwrap();
-            assert!(shims.contains("mise-shims"), "{shims}");
-            assert!(out.cleanup.is_empty());
-        },
-    );
-}
-
-#[cfg(unix)]
-#[test]
 fn stale_sidecar_is_ignored_and_refreshed() {
     let dir = tempdir().unwrap();
     let home = tempdir().unwrap();
@@ -320,6 +260,7 @@ fn stale_sidecar_is_ignored_and_refreshed() {
     write_exec(
         &stub.join("mise"),
         r#"
+if [ "$1" = "settings" ]; then printf '%s\n' '{}'; exit 0; fi
 if [ "$1" = "--version" ]; then printf '%s\n' "mise 2024.8.12"; exit 0; fi
 printf '%s\n' '{"RUSTUP_TOOLCHAIN":{"value":"1.96.0","tool":"core:rust"},"JAVA_HOME":{"value":"/opt/java","tool":"java"}}'
 "#,

@@ -128,7 +128,6 @@ pub(crate) fn public_hydrate(
             || key == crate::preexec::LADE_VIA
             || key == crate::preexec::LADE_RESTORE
             || key == crate::preexec::LADE_T
-            || key == crate::mise::LADE_MISE_CONFIG
         {
             continue;
         }
@@ -145,7 +144,7 @@ pub(crate) fn scrub_values(
     private: &HashMap<String, String>,
 ) -> HashMap<String, String> {
     let mut out = public_hydrate(env, files);
-    // § ec0ncyt0n.a@qzq2a
+    // § ec0ncyt0n.a@gc0vt
     out.extend(
         private
             .iter()

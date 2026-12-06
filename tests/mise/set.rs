@@ -6,18 +6,12 @@ use tempfile::tempdir;
 
 #[cfg(unix)]
 #[test]
-fn set_mise_ls_ignores_home_java_keeps_project_node() {
+fn set_mise_in_a_mise_plane_leaves_mise_as_it_is() {
     let dir = tempdir().unwrap();
     let home = tempdir().unwrap();
     let tickets = home.path().join("tickets");
     fs::create_dir_all(&tickets).unwrap();
-    fs::create_dir_all(home.path().join(".config/mise")).unwrap();
-    fs::write(
-        home.path().join(".config/mise/config.toml"),
-        "[tools]\njava = \"21\"\n[env]\nNODE_VERSION = \"24\"\n",
-    )
-    .unwrap();
-    fs::write(home.path().join("mise.toml"), "[tools]\njava = \"21\"\n").unwrap();
+    fs::create_dir_all(dir.path().join(".git")).unwrap();
     fs::write(
         dir.path().join("mise.toml"),
         "[tools]\nnode = \"24.16.0\"\n",
@@ -38,33 +32,31 @@ fn set_mise_ls_ignores_home_java_keeps_project_node() {
         .stdout
         .clone();
     let stdout = String::from_utf8_lossy(&stdout);
-    let composed_path =
-        export_value(&stdout, "MISE_GLOBAL_CONFIG_FILE").expect("composed mise config");
-    let composed = fs::read_to_string(composed_path).unwrap();
-    assert!(!composed.contains("node = \"24.16.0\""), "{composed}");
-    assert!(composed.contains("aqua:jqlang/jq"), "{composed}");
-    assert!(!composed.contains("java"), "{composed}");
-    assert!(!composed.contains("NODE_VERSION"), "{composed}");
-    assert!(stdout.contains("export MISE_CONFIG_DIR="), "{stdout}");
-    let ignored = export_value(&stdout, "MISE_IGNORED_CONFIG_PATHS").expect("ignored paths");
-    assert!(
-        ignored.contains(&home.path().join(".config/mise").display().to_string()),
-        "{ignored}"
-    );
+    for name in [
+        "MISE_GLOBAL_CONFIG_FILE",
+        "MISE_CONFIG_DIR",
+        "MISE_IGNORED_CONFIG_PATHS",
+        "MISE_OVERRIDE_CONFIG_FILENAMES",
+    ] {
+        assert!(export_value(&stdout, name).is_none(), "{name}: {stdout}");
+    }
 }
 
 #[cfg(unix)]
 #[test]
-fn set_then_unset_leaves_repo_without_mise_files() {
+fn set_then_unset_in_a_lade_lock_repo_keeps_the_manifest_and_the_repo_clean() {
     let dir = tempdir().unwrap();
     let home = tempdir().unwrap();
     let tickets = home.path().join("tickets");
     fs::create_dir_all(&tickets).unwrap();
+    fs::create_dir_all(dir.path().join(".git")).unwrap();
     fs::write(
         dir.path().join("lade.yml"),
         "^mise:\n  jq: mise://aqua/jqlang/jq@1.7.1\n",
     )
     .unwrap();
+    let lock = "[[tools.\"aqua:jqlang/jq\"]]\nversion = \"1.7.1\"\nbackend = \"aqua:jqlang/jq\"\n";
+    fs::write(dir.path().join("lade.lock"), lock).unwrap();
     let set = common::lade(home.path())
         .current_dir(dir.path())
         .env("LADE_TICKET_DIR", &tickets)
@@ -75,38 +67,38 @@ fn set_then_unset_leaves_repo_without_mise_files() {
         .stdout
         .clone();
     let stdout = String::from_utf8_lossy(&set);
-    let config_path = export_value(&stdout, "LADE_MISE_CONFIG")
-        .or_else(|| export_value(&stdout, "MISE_GLOBAL_CONFIG_FILE"))
-        .expect("composed mise config");
+    let filenames =
+        export_value(&stdout, "MISE_OVERRIDE_CONFIG_FILENAMES").expect("Lade's mise config");
+    let config_path = std::env::split_paths(&filenames)
+        .last()
+        .expect("Lade's config is last")
+        .display()
+        .to_string();
+    assert!(
+        export_value(&stdout, "MISE_GLOBAL_CONFIG_FILE").is_none(),
+        "the user's global config stays: {stdout}"
+    );
     assert!(
         config_path.contains("lade-cache"),
-        "isolate config stays in cache: {config_path}"
+        "the config stays in cache: {config_path}"
     );
-    assert!(!dir.path().join("mise.toml").exists());
+    assert!(fs::read_to_string(&config_path).unwrap().contains("1.7.1"));
     common::lade(home.path())
         .current_dir(dir.path())
         .env("LADE_TICKET_DIR", &tickets)
-        .env("LADE_MISE_CONFIG", &config_path)
         .args(["unset", "mise", "ls"])
         .assert()
         .success();
     assert!(
         std::path::Path::new(&config_path).is_file(),
-        "hashed isolate toml is reused, unset does not delete it"
+        "unset keeps the manifest mise tracks"
     );
-    let leftovers: Vec<_> = tickets
-        .read_dir()
-        .unwrap()
-        .filter_map(|e| e.ok())
-        .filter(|e| {
-            e.file_name()
-                .to_str()
-                .is_some_and(|n| n.starts_with("lade-mise-"))
-        })
-        .collect();
-    assert!(leftovers.is_empty(), "{leftovers:?}");
     assert!(!dir.path().join("mise.toml").exists());
     assert!(!dir.path().join("mise.lock").exists());
+    assert_eq!(
+        fs::read_to_string(dir.path().join("lade.lock")).unwrap(),
+        lock
+    );
 }
 
 #[cfg(unix)]

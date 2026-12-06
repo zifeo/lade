@@ -44,6 +44,7 @@ mod sh;
 mod sops;
 mod support;
 pub mod terminal;
+mod vals;
 mod vault;
 
 pub(crate) use support::*;
@@ -54,6 +55,17 @@ pub const PROVIDER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs
 // § one j5kahfy4q.b@wpktn
 /// For a provider that can wait on a human: Touch ID, a hardware key touch.
 pub const HUMAN_PROVIDER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// The scheme that routes `value`.
+pub fn scheme_of(value: &str) -> Option<&str> {
+    let (scheme, _) = value.split_once("://")?;
+    // § sc03j9yqw@c9tkq
+    Some(if scheme.starts_with("ref+") {
+        "ref+"
+    } else {
+        scheme
+    })
+}
 
 pub(crate) fn provider_timeout_error(name: &str, limit: std::time::Duration) -> anyhow::Error {
     // § j5kahfy4q.c@np50p
@@ -147,6 +159,7 @@ impl Providers {
         by_scheme.insert("gcpsm", Box::new(gcpsm::GcpSm::new()));
         by_scheme.insert("age", Box::new(age::Age::new()));
         by_scheme.insert("sops", Box::new(sops::Sops::new()));
+        by_scheme.insert("ref+", Box::new(vals::Vals::new()));
         by_scheme.insert(
             "sh",
             Box::new(sh::Shell::new(
@@ -186,7 +199,7 @@ impl Providers {
     /// Name of the provider that takes `value`, or `None` when `add` sends it
     /// to raw. A value its provider rejects still belongs to that provider.
     pub fn claimed_by(value: &str) -> Option<&'static str> {
-        let (scheme, _) = value.split_once("://")?;
+        let scheme = scheme_of(value)?;
         let mut providers = Self::new();
         if providers.add(value.to_string()).is_ok() && providers.fallback.has_work() {
             return None;
@@ -201,16 +214,16 @@ impl Providers {
     }
 
     pub fn add(&mut self, value: String) -> Result<()> {
-        let scheme = value.split_once("://").map(|(s, _)| s).unwrap_or("");
+        let scheme = scheme_of(&value).unwrap_or("");
         if let Some(upstream) = self.upstream.as_mut()
             && crate::upstream::takes(scheme)
         {
             return upstream.add(value);
         }
         match self.by_scheme.get_mut(scheme) {
-            // § one q3jn8hjmk.a@w01dq
+            // § one q3jn8hjmk.a@15k6h
             Some(p) => p.add(value),
-            // § one q3jn8hjmk.b@71k7x
+            // § one q3jn8hjmk.b@cg9gj
             None => self.fallback.add(value),
         }
     }
