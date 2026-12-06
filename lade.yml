@@ -11,8 +11,3 @@
   age: mise://aqua/FiloSottile/age@1.3.2
   # hk runs the git hooks and the CI lint job.
   hk: mise://aqua/jdx/hk@2.4.0
-
-"^git ":
-  - .:
-    when: agent
-    SSH_AUTH_SOCK: sh://launchctl getenv SSH_AUTH_SOCK
