@@ -47,7 +47,6 @@ fn protocol_keys() -> Vec<String> {
     vec![
         crate::preexec::LADE_RESTORE.to_string(),
         crate::preexec::LADE_T.to_string(),
-        crate::mise::LADE_MISE_CONFIG.to_string(),
     ]
 }
 
@@ -89,7 +88,7 @@ pub fn handle_unset(ctx: &InvocationContext, shell: &Shell, commands: Vec<String
         },
     };
     // § end jfxr4rmae.b
-    // § qmybbcmkx.b@fnd3b
+    // § qmybbcmkx.b@w2pm6
     let smashed = matches!(restore, Some(Err(())));
     if smashed {
         message_box::MessageBox::new()
@@ -116,16 +115,7 @@ pub fn handle_unset(ctx: &InvocationContext, shell: &Shell, commands: Vec<String
     // The restore line still goes out: the shell must lose the values even
     // when a file stays.
     let removed = remove_files(&mut files.keys());
-    // § jfxr4rmae.b@p2979
-    // An inherited config belongs to the outer line, whose pins still run.
-    let own_mise_config = match &restore {
-        Some(Ok(payload)) => payload.env.contains_key(crate::mise::LADE_MISE_CONFIG),
-        Some(Err(())) => id.is_some(),
-        None => false,
-    };
-    if own_mise_config && let Ok(path) = std::env::var(crate::mise::LADE_MISE_CONFIG) {
-        crate::mise::unlink_config(std::path::Path::new(&path));
-    }
+    // § jfxr4rmae.b@yqxkf
     let env_line = match (restore, smash_keys) {
         (Some(Ok(payload)), _) => shell.restore(payload.env),
         (_, Some(keys)) => shell.unset(keys),
@@ -144,7 +134,7 @@ pub fn handle_unset(ctx: &InvocationContext, shell: &Shell, commands: Vec<String
         .join(";");
     println!("{line}");
     removed?;
-    // § one qmybbcmkx.b@5b1tn
+    // § one qmybbcmkx.b@fjhfe
     if smashed {
         std::process::exit(crate::exit_codes::FAILURE);
     }

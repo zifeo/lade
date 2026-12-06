@@ -6,7 +6,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{UnixListener, UnixStream};
 
 use super::peer;
-use super::release::spawn_version_fetch;
+use super::release::{spawn_manifest_refresh, spawn_version_fetch};
 use super::tables::{Tables, now, since};
 use super::wire::{self, ERR_DENIED, Rep, Req};
 
@@ -41,7 +41,7 @@ pub(super) async fn serve_until_idle(
     let path = socket_path().ok_or_else(|| anyhow::anyhow!(peer::NO_IMAGE))?;
     let lock = lock_path().ok_or_else(|| anyhow::anyhow!(peer::NO_IMAGE))?;
     // § end hxw00jp6v.a
-    // § one kgejwr97c.a@rb2f2
+    // § one kgejwr97c.a@wtjm5
     let unguarded = super::guard::lock_memory().err().map(|why| why.to_string());
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
@@ -73,7 +73,7 @@ pub(super) async fn serve_until_idle(
             biased;
             () = &mut stop => break,
             () = tokio::time::sleep_until(next_check) => {
-                // § cbz2he75h.b@hgkx7
+                // § cbz2he75h.b@g47cf
                 let reachable =
                     peer::inode_of(&path) == Some(bound) && peer::image_is_current(want.inode);
                 if should_exit(&mut tables, reachable, since(last_request) >= idle) {
@@ -86,15 +86,17 @@ pub(super) async fn serve_until_idle(
                 let (stream, _) = accepted?;
                 last_request = now();
                 let conn = handle_conn(&mut tables, stream, &want);
-                // § dd89rj943.c@j58tr
+                // § dd89rj943.c@e3n3f
                 let after = tokio::time::timeout(CONN_TIMEOUT, conn)
                     .await
                     .unwrap_or(AfterConn::Continue);
                 // § end dd89rj943.c
                 if let Some(ledger) = tables.release.take_version_fetch() {
-                    // § d1d316x4b.b@86bg6
+                    // § d1d316x4b.b@n4p2v
                     spawn_version_fetch(ledger);
                     // § end d1d316x4b.b
+                    // § one c7e3k6den.b@emjea
+                    spawn_manifest_refresh();
                 }
                 if matches!(after, AfterConn::Quit) {
                     break;
@@ -111,7 +113,7 @@ pub(super) async fn serve_until_idle(
     // The next spawn recreates the lock. Two spawners on two lock files
     // only race the exclusive bind.
     if peer::inode_of(&path) == Some(bound) {
-        // § cbz2he75h.c@ex0pt
+        // § cbz2he75h.c@jhdvv
         let _ = std::fs::remove_file(&path);
         let _ = std::fs::remove_file(&lock);
     }

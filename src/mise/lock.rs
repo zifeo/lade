@@ -99,7 +99,6 @@ fn parse(path: &Path) -> Option<LockFile> {
     toml::from_str(&bytes).ok()
 }
 
-#[cfg(test)]
 pub fn read_tools(path: &Path) -> Option<Vec<LockSlot>> {
     let parsed = parse(path)?;
     Some(

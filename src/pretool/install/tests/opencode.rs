@@ -351,7 +351,11 @@ process.stdout.write(JSON.stringify({ command, blocked }));
 
     /// The plugin runs under a `PATH` of the test's fakes only.
     fn node_bin() -> std::path::PathBuf {
-        let path = std::env::var_os("PATH").expect("PATH");
+        // Under temp_env's lock: other tests swap `PATH` while this runs.
+        let path = temp_env::with_vars(Vec::<(&str, Option<&str>)>::new(), || {
+            std::env::var_os("PATH")
+        })
+        .expect("PATH");
         std::env::split_paths(&path)
             .map(|dir| dir.join("node"))
             .find(|candidate| candidate.is_file())

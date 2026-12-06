@@ -104,7 +104,7 @@ pub async fn run(opts: BenchCommand) -> Result<()> {
 
     let config = Arc::new(config);
     let saved = Arc::new(saved_user().await?);
-    // § w8e03rv88.a@c6305
+    // § w8e03rv88.a@sdmq6
     let mut running = FuturesUnordered::new();
     for (path, pattern, rule) in entries {
         let config = Arc::clone(&config);
@@ -192,7 +192,7 @@ fn provider_kinds(path: &Path, rule: &LadeRule, saved_user: &Option<String>) -> 
 }
 
 fn provider_kind(source: &str) -> String {
-    match source.split_once("://").map(|(scheme, _)| scheme) {
+    match lade_sdk::scheme_of(source) {
         Some("op") => "1password".to_string(),
         Some("sh" | "bash" | "zsh" | "fish") => "sh".to_string(),
         Some(scheme) => scheme.to_string(),

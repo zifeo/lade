@@ -75,7 +75,7 @@ pub fn prepare_mise_project(
     toml: &str,
     lock_src: Option<&Path>,
 ) -> io::Result<PathBuf> {
-    // § cp6eyqnnj.a@mpek4
+    // § cp6eyqnnj.a@2jwhp
     let dir = mise_isolate(cwd);
     fs::create_dir_all(&dir)?;
     write_if_changed(&dir.join("mise.toml"), toml.as_bytes())?;
@@ -129,18 +129,6 @@ pub fn publish_lock(isolate_lock: &Path, dest: &Path) -> io::Result<()> {
     replace_link(isolate_lock, &dest_abs)
 }
 
-pub fn is_persistent_mise_config(path: &Path) -> bool {
-    let root = root().join("mise");
-    let candidate = absolute(path).unwrap_or_else(|_| path.to_path_buf());
-    if candidate.starts_with(&root) {
-        return true;
-    }
-    match (fs::canonicalize(&candidate), fs::canonicalize(&root)) {
-        (Ok(candidate), Ok(root)) => candidate.starts_with(root),
-        _ => false,
-    }
-}
-
 pub fn clear_and_report() -> anyhow::Result<()> {
     // § ep7nzy2xg.b@kxr9n
     let cache = root();
@@ -169,7 +157,7 @@ pub fn clear_and_report() -> anyhow::Result<()> {
     Ok(())
 }
 
-fn path_key(path: &Path) -> String {
+pub(crate) fn path_key(path: &Path) -> String {
     let canonical = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let digest = Sha256::digest(canonical.to_string_lossy().as_bytes());
     hex_prefix(&digest, 8)
@@ -406,16 +394,6 @@ mod tests {
             publish_lock(&written, &dest).unwrap();
             assert_eq!(fs::read_to_string(&dest).unwrap(), "locked\n");
             assert_eq!(fs::read_link(&written).unwrap(), dest);
-        });
-    }
-
-    #[test]
-    fn persistent_config_is_under_mise_isolate() {
-        with_cache(|_| {
-            let repo = tempdir().unwrap();
-            let root = prepare_mise_project(repo.path(), "[tools]\n", None).unwrap();
-            assert!(is_persistent_mise_config(&root.join("mise.toml")));
-            assert!(!is_persistent_mise_config(&repo.path().join("mise.toml")));
         });
     }
 

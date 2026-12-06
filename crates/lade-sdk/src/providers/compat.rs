@@ -122,6 +122,15 @@ pub static CLI_SPECS: &[CliSpec] = &[
         docs: Some("https://cloud.google.com/sdk/docs/authorizing"),
     },
     CliSpec {
+        scheme: "ref+",
+        bin: "vals",
+        min_version: "0.51.1",
+        max_version: None,
+        mise: Some("aqua/helmfile/vals"),
+        tunnel: false,
+        docs: Some("https://github.com/helmfile/vals"),
+    },
+    CliSpec {
         scheme: "kubectl",
         bin: "kubectl",
         min_version: "1.27.0",

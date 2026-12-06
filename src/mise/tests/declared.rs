@@ -504,6 +504,7 @@ fn install_infisical_stub() -> &'static str {
 if [ "$1" = "--cd" ]; then
   shift 2
 fi
+if [ "$1" = "settings" ]; then printf '%s\n' '{}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2024.8.12"
   exit 0

@@ -49,6 +49,7 @@ if [ "$1" = "--cd" ]; then
   cd_dir="$2"
   shift 2
 fi
+if [ "$1" = "settings" ]; then printf '%s\n' '{}'; exit 0; fi
 if [ "$1" = "--version" ]; then
   printf '%s\n' "mise 2024.8.12"
   exit 0
@@ -166,6 +167,7 @@ pub(super) fn assert_isolated_pin_only(
 mod declared;
 mod ensure_flow;
 mod install_flow;
+mod intercept;
 mod lock;
 mod lock_parse;
 mod prepare;
@@ -174,3 +176,4 @@ mod prepare_refresh;
 mod repo_lock;
 mod setup;
 mod setup_toml;
+mod upkeep;

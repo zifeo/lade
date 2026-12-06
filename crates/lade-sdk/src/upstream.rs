@@ -46,7 +46,7 @@ pub const WALK_UNKNOWN: u8 = 6;
 
 /// Every secret scheme whose provider needs a credential. `file`, `sops`
 /// and the shells read or run on the remote itself: their files are there.
-// § a36hqp4ep.a@j1gey
+// § a36hqp4ep.a@hq0r4
 pub const SCHEMES: &[&str] = &[
     "doppler",
     "infisical",

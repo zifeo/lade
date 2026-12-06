@@ -16,7 +16,7 @@ A remote that falls back to a local session when the laptop is away would resolv
 
 **§ <a id="a36hqp4ep">a36hqp4ep</a> While a remote machine is attached to a laptop, Lade there resolves every secret provider ref, and starts every tunnel but `kubefwd`, through the laptop.**
 
-- (a) Raw values, templates, `file://`, `sops://`, shell sources, packages and `kubefwd` resolve and run on the remote, as on any machine.
+- (a) Raw values, templates, `file://`, `sops://`, vals references, shell sources, packages and `kubefwd` resolve and run on the remote, as on any machine.
 
 - (b) A command that needs the link while it is down fails with exit 4 and prints the `lade connect` line to run on the laptop.
 

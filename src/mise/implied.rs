@@ -61,10 +61,10 @@ pub fn by_key(key: &str) -> Option<&'static Implied> {
 pub fn pins_for(sources: &[String], existing: &[(String, Spec)]) -> Vec<(String, Spec)> {
     let mut out = Vec::new();
     for source in sources {
-        let Some(scheme) = source.split_once("://").map(|(scheme, _)| scheme) else {
+        let Some(scheme) = lade_sdk::scheme_of(source) else {
             continue;
         };
-        // § one ba4zs2twj.e@px7t3
+        // § one ba4zs2twj.e@trw0c
         if lade_sdk::upstream::routes(scheme) {
             continue;
         }
@@ -79,7 +79,7 @@ pub fn pins_for(sources: &[String], existing: &[(String, Spec)]) -> Vec<(String,
             .chain(out.iter())
             .any(|(key, spec)| key == row.key || spec.backend_id() == parsed.backend_id())
         {
-            // § ba4zs2twj.b@tbd5d
+            // § ba4zs2twj.b@nf8nt
             continue;
         }
         out.push((row.key.to_string(), parsed));
@@ -89,7 +89,7 @@ pub fn pins_for(sources: &[String], existing: &[(String, Spec)]) -> Vec<(String,
 
 pub fn any_from_sources(sources: &[String]) -> bool {
     sources.iter().any(|source| {
-        source.split_once("://").is_some_and(|(scheme, _)| {
+        lade_sdk::scheme_of(source).is_some_and(|scheme| {
             !lade_sdk::upstream::routes(scheme) && by_scheme(scheme).is_some()
         })
     })

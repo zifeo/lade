@@ -1,20 +1,9 @@
 use anyhow::Result;
 use std::collections::HashMap;
-use std::path::PathBuf;
 
 use crate::config::Config;
 use crate::mise::{self, Outcome as PinOutcome};
 use crate::preexec::Shell;
-
-pub(super) struct PinCleanup(pub(super) Vec<PathBuf>);
-
-impl Drop for PinCleanup {
-    fn drop(&mut self) {
-        for path in &self.0 {
-            mise::unlink_config(path);
-        }
-    }
-}
 
 pub(super) async fn apply_pins(
     config: &Config,
@@ -37,7 +26,7 @@ pub(super) async fn apply_pins(
             Ok(out)
         }
         Err(error) => {
-            // § t7kcndtra.a@1qq7t
+            // § t7kcndtra.a@w1sb3
             error.emit();
             match preexec {
                 Some(shell) => super::refuse_preexec(shell, crate::exit_codes::FAILURE),
@@ -50,7 +39,7 @@ pub(super) async fn apply_pins(
 /// Puts back the `PATH` Lade had before [`apply_pins`], for a command that
 /// runs without Lade.
 pub(super) fn restore_unpinned_path(path: Option<std::ffi::OsString>) {
-    // § ntr20kvnb.a@fjwvs
+    // § ntr20kvnb.a@f8w4h
     // SAFETY: as in `apply_pins`. The providers and tunnels are done.
     unsafe {
         match path {

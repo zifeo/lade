@@ -4,7 +4,7 @@ use lade_sdk::compat::{self, is_secret_scheme};
 use lade_sdk::network::is_network_scheme;
 
 pub fn known_schemes<'a>(uris: impl Iterator<Item = &'a str>) -> Vec<String> {
-    uris.filter_map(|uri| uri.split_once("://").map(|(scheme, _)| scheme))
+    uris.filter_map(lade_sdk::scheme_of)
         .filter(|scheme| is_secret_scheme(scheme) || is_network_scheme(scheme))
         .map(|scheme| scheme.to_string())
         .collect::<FxHashSet<_>>()

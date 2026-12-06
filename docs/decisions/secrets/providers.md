@@ -1,6 +1,6 @@
 # Secrets and providers
 
-A command needs values it should not hold for longer than it runs: a vault password, a cloud key, a token a shell snippet prints, a field of an encrypted file. A rule in `lade.yaml` binds each name to a value, and Lade turns that value into a secret through a provider: 1Password, Infisical, Doppler, Vault, Passbolt, Bitwarden, AWS, Azure and GCP secret managers, age, SOPS, a file, or a shell. A value no provider claims is raw: text typed in the yaml.
+A command needs values it should not hold for longer than it runs: a vault password, a cloud key, a token a shell snippet prints, a field of an encrypted file. A rule in `lade.yaml` binds each name to a value, and Lade turns that value into a secret through a provider: 1Password, Infisical, Doppler, Vault, Passbolt, Bitwarden, AWS, Azure and GCP secret managers, age, SOPS, a file, a shell, or vals for the backends Lade has no provider of its own for. A value no provider claims is raw: text typed in the yaml.
 
 Each step can go wrong in a way the user does not see. A provider waiting on a locked app hung the command forever (CHANGELOG 0.20.0, "Provider timeout"). A CLI that wants to ask for a password or an MFA code stopped on a terminal it did not hold. A shell secret that failed passed its stdout on as the value (CHANGELOG 0.20.0, #230). A command printed its secrets back into a terminal or an agent's context. Masking short raw literals such as API versions broke unrelated output (CHANGELOG, #149). Two rules with two 1Password service accounts fetched every secret with the last one (CHANGELOG 0.20.0, #228). A command line with a token in it would land in the diary.
 
@@ -93,3 +93,31 @@ A provider either drives its product's CLI or resolves in-process (`README.md`, 
 - (a) A provider that resolves in-process reports `sdk`, and one that runs its product's CLI reports `cli`. Vault resolves in-process.
 
 - (b) A provider CLI that is not installed fails with an error that names the provider and where to install it.
+
+## Other backends through vals
+
+Each provider Lade carries is code to keep current with its product. Lade drives the product's CLI rather than linking its SDK, so the work is the CLI's output and flags, not a dependency tree. [vals](https://github.com/helmfile/vals) resolves some thirty-five backends, AWS SSM, Terraform state, Kubernetes secrets, cloud KMS, OpenBao and Conjur among them, most through the vendor's SDK compiled into its binary. Run as one more CLI, pinned by setup like the others, it gives Lade those backends and leaves the SDK updates to vals (as-built: `providers/vals.rs`, `compat::CLI_SPECS`).
+
+A vals reference is written as vals writes it, `ref+<backend>://<rest>`, so one copied from the vals documentation or a helmfile works as it is. No other provider's scheme starts with `ref+`, so Lade routes every such scheme to vals, under the one scheme `ref+` (as-built: `lade_sdk::scheme_of`). `vals://` is no scheme of Lade's, so such a value stays raw.
+
+vals backends authenticate the way their SDK does: environment variables, profiles, a token file, or `bw serve` for Bitwarden. That is not the product CLI login a native provider uses, so a product Lade has its own provider for keeps it.
+
+**§ <a id="sc03j9yqw">sc03j9yqw</a> A value whose scheme starts with `ref+` is a vals reference, and Lade resolves it with the vals CLI.**
+
+- (a) A vals reference goes to vals as Lade renders its templates, its query and fragment included.
+
+- (b) If the backend between `ref+` and `://` is not lowercase letters and digits, then the value fails with the vals provider's error.
+
+- (c) One vals CLI call resolves the vals references that Lade resolves together: those of one directory, one environment and one dependency layer.
+
+- (d) A vals reference that resolves to a map, a list, a number or a boolean becomes its JSON text.
+
+- (e) If a vals reference resolves to null, then the hydrate fails and names the reference.
+
+Example, context only:
+
+```yaml
+"^tofu":
+  TF_VAR_db_password: ref+awsssm://app/db?region=eu-west-1#/password
+  TF_VAR_vpc_id: ref+tfstate://infra/terraform.tfstate/aws_vpc.main.id
+```
