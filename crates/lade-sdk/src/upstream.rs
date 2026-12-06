@@ -33,7 +33,7 @@ const MAX_FRAME: u32 = 16 * 1024 * 1024;
 
 /// Above the laptop's own provider bound, so a Touch ID prompt there does
 /// not fail the first request.
-// § a36hqp4ep.c@gg7gc
+// § a36hqp4ep.c@ccn46
 pub const UPSTREAM_TIMEOUT: Duration = Duration::from_secs(HUMAN_PROVIDER_TIMEOUT.as_secs() + 5);
 // § end a36hqp4ep.c
 
@@ -46,7 +46,7 @@ pub const WALK_UNKNOWN: u8 = 6;
 
 /// Every secret scheme whose provider needs a credential. `file`, `sops`
 /// and the shells read or run on the remote itself: their files are there.
-// § a36hqp4ep.a@wjggx
+// § a36hqp4ep.a@j1gey
 pub const SCHEMES: &[&str] = &[
     "doppler",
     "infisical",
@@ -241,7 +241,7 @@ pub fn routes(scheme: &str) -> bool {
 
 /// Exit 4: the link `attached` names is down. `named`: what was asked.
 pub fn absent(attached: &Attached, named: &[String], why: &str) -> anyhow::Error {
-    // § a36hqp4ep.b@mjbgp
+    // § a36hqp4ep.b@v8et3
     let named = match named {
         [] => String::new(),
         [one] => format!(" ({one})"),

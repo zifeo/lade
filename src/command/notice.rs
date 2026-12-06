@@ -14,14 +14,14 @@ use super::upgrade::VersionStatus;
 /// Whether `lade set` asks the hub for the hourly slot. Its stdout is the
 /// shell protocol, so a notice goes on stderr, for a human at a terminal.
 pub(crate) fn shell_notice(ctx: &crate::context::InvocationContext) -> bool {
-    // § jpm1fzdj4.a@7j33e
+    // § jpm1fzdj4.a@gf8bw
     ctx.audience == crate::config::Audience::Human && ctx.stderr_is_terminal
 }
 
 /// `slot`: the hub handed this shell the hourly slot.
 pub(crate) fn on_shell_use(command: &str, slot: Option<VersionLedger>) {
     let (release, hooks) = match slot {
-        // § khcwz2ec3.c@cd06f
+        // § khcwz2ec3.c@qgh22
         Some(version) => (
             VersionStatus::from_ledger(cargo_crate_version!(), Some(version)).release_line(),
             crate::pretool::install::refresh_and_report(),
@@ -47,7 +47,7 @@ pub(crate) fn on_agent_use() {
         return;
     };
     let release = VersionStatus::from_ledger(cargo_crate_version!(), Some(version)).release_line();
-    // § khcwz2ec3.c@d6rhp
+    // § khcwz2ec3.c@fj1eh
     let hooks = crate::pretool::install::refresh_and_report()
         .unwrap_or_else(|error| vec![format!("Lade could not check the harness hooks: {error:#}")]);
     if let Some(message) = notice_box(release, hooks) {
@@ -56,7 +56,7 @@ pub(crate) fn on_agent_use() {
 }
 
 fn notice_box(release: Option<String>, hooks: Vec<String>) -> Option<MessageBox> {
-    // § jpm1fzdj4.c@jwvq7
+    // § jpm1fzdj4.c@wm7zd
     if release.is_none() && hooks.is_empty() {
         return None;
     }
@@ -66,7 +66,7 @@ fn notice_box(release: Option<String>, hooks: Vec<String>) -> Option<MessageBox>
         MessageBox::new().warning()
     };
     if crate::message_box::terse() {
-        // § jpm1fzdj4.b@gr9sh
+        // § jpm1fzdj4.b@r5p3y
         message = message.line("Tell the human:");
     }
     if let Some(line) = release {

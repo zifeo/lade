@@ -82,17 +82,17 @@ pub(super) struct Keys {
 impl Keys {
     /// Only for a human at a terminal.
     pub(super) fn enter(ctx: &InvocationContext) -> Option<Self> {
-        // § kgqztjzym.c@qzftc
+        // § kgqztjzym.c@hh5nw
         if ctx.audience != Audience::Human || !ctx.stderr_is_terminal {
             return None;
         }
-        // § one ntr20kvnb.c@wxgvn
+        // § one ntr20kvnb.c@v5f9b
         let tty = File::open("/dev/tty").ok()?;
         let (wake, woken) = UnixStream::pair().ok()?;
         let reader_tty = tty.try_clone().ok()?;
         let saved = tcgetattr(&tty).ok()?;
         let mut raw = saved.clone();
-        // § one s6j22qtcr.b@8nanh
+        // § one s6j22qtcr.b@0qtk7
         raw.local_flags &= !(LocalFlags::ICANON | LocalFlags::ECHO | LocalFlags::ISIG);
         raw.control_chars[SpecialCharacterIndices::VMIN as usize] = 1;
         raw.control_chars[SpecialCharacterIndices::VTIME as usize] = 0;
@@ -165,7 +165,7 @@ impl Keys {
 
     /// Before a question: keys typed earlier are not an answer.
     pub(super) fn forget_typed(&mut self) {
-        // § ntr20kvnb.d@cz786
+        // § ntr20kvnb.d@m7j1p
         let _ = tcflush(&self.tty, FlushArg::TCIFLUSH);
         while self.keys.try_recv().is_ok() {}
     }

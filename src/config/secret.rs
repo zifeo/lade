@@ -20,7 +20,7 @@ impl<'de> Deserialize<'de> for LadeSecret {
     {
         let value = serde_yaml::Value::deserialize(deserializer)?;
         if value.is_null() {
-            // § sn2x1h4v9.b@1ynsg
+            // § sn2x1h4v9.b@93g6k
             return Ok(LadeSecret::Unset);
         }
         #[derive(Deserialize)]
@@ -40,7 +40,7 @@ impl<'de> Deserialize<'de> for LadeSecret {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum RuleWhen {
-    // § v03g22hz0@pk0ja
+    // § v03g22hz0@pf7hc
     #[default]
     Always,
     Human,
@@ -60,7 +60,7 @@ impl RuleTtl {
             return Ok(Self::Off);
         }
         let window = parse_window(raw)?;
-        // § one fkaa6vap4.c@gjr1p
+        // § one fkaa6vap4.c@4qj1f
         if window.num_milliseconds() > i64::from(MAX_TTL_MS) {
             return Err("ttl is at most 24h".to_string());
         }
@@ -128,7 +128,7 @@ impl LadeRule {
     }
 }
 
-// § t4c9tbype@ybpyy
+// § t4c9tbype@rkjc5
 #[derive(Deserialize, Debug, Clone, Default)]
 #[serde(deny_unknown_fields)]
 pub struct RuleConfig {
@@ -177,7 +177,7 @@ where
 }
 
 pub(super) fn resolve_lade_secret(secret: &LadeSecret, user: &Option<String>) -> Option<String> {
-    // § dcrxp986s@08q1y
+    // § dcrxp986s@q0mrj
     match secret {
         LadeSecret::Secret(value) => Some(value.clone()),
         LadeSecret::User(map) => user_entry(map, user).and_then(|v| v.clone()),
@@ -199,7 +199,7 @@ fn user_entry<'m>(
 pub(super) fn cancels(secret: &LadeSecret, user: &Option<String>) -> bool {
     match secret {
         LadeSecret::Unset => true,
-        // § dcrxp986s.d@pf12t
+        // § dcrxp986s.d@shb92
         LadeSecret::User(map) => matches!(user_entry(map, user), Some(None)),
         LadeSecret::Secret(_) => false,
     }

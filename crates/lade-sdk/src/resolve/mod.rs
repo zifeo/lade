@@ -101,7 +101,7 @@ impl Template {
     }
 
     pub fn shell_source(&self) -> String {
-        // § v3rjmav3z.c@egzv0
+        // § v3rjmav3z.c@tjfkz
         let mut output = String::new();
         for part in &self.parts {
             match part {
@@ -137,7 +137,7 @@ pub struct Dag {
 
 impl Dag {
     pub fn new(templates: HashMap<String, Template>) -> Result<Self> {
-        // § v3rjmav3z.b@v462j
+        // § v3rjmav3z.b@krqkx
         let mut dependents = HashMap::<String, Vec<String>>::new();
         let mut indegrees = HashMap::<String, usize>::new();
         for (name, template) in &templates {
@@ -202,7 +202,7 @@ impl Dag {
     }
 
     fn validate_acyclic(&self) -> Result<()> {
-        // § v3rjmav3z.b@z5rcp
+        // § v3rjmav3z.b@pn5q6
         let mut indegrees = self.indegrees();
         let mut ready = self.initial_ready().into_iter().collect::<VecDeque<_>>();
         let mut visited = 0;

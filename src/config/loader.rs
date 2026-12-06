@@ -20,7 +20,7 @@ impl<'de> Deserialize<'de> for RuleBodies {
     where
         D: serde::Deserializer<'de>,
     {
-        // § t4c9tbype@nj39h
+        // § t4c9tbype@vy7wz
         let value = serde_yaml::Value::deserialize(deserializer)?;
         match value {
             serde_yaml::Value::Sequence(bodies) => bodies
@@ -52,7 +52,7 @@ fn string_keys(body: serde_yaml::Value) -> serde_yaml::Value {
 
 impl RuleBodies {
     fn into_rules(self, pattern: &str) -> Result<Vec<LadeRule>> {
-        // § v03g22hz0.b@hn4d6
+        // § v03g22hz0.b@fsdkd
         match self {
             RuleBodies::One(rule) => Ok(vec![rule]),
             RuleBodies::Many(rules) => {
@@ -87,7 +87,7 @@ impl LadeFile {
     pub(crate) fn from_text(raw: &str, path: &Path) -> Result<LadeFile> {
         let (req, mut config) = parse_lade_yaml(raw)?;
         if let Some(req) = req.as_deref() {
-            // § bvr6wk206.b@52823
+            // § bvr6wk206.b@777c7
             require_lade_version(req, path)?;
         }
         config.apply_merge()?;
@@ -95,7 +95,7 @@ impl LadeFile {
         let mut commands = IndexMap::new();
         for (pattern, bodies) in raw.commands {
             if pattern.is_empty() {
-                // § jj7875tr3.a@2mqx1
+                // § jj7875tr3.a@jxrm0
                 bail!("`: ` is the Lade version, not a command. Use `.` to match every command.");
             }
             commands.insert(pattern.clone(), bodies.into_rules(&pattern)?);
@@ -110,14 +110,14 @@ impl LadeFile {
     }
 
     pub fn build(path: PathBuf) -> Result<Config> {
-        // § je3g2tk0d.b@tdqqp
+        // § je3g2tk0d.b@ypjta
         let files = yaml_files_on_walk(&path)?;
         let walk_hash = super::hash_yaml_files(&files);
         // § end je3g2tk0d.b
         crate::remote::set_walk(walk_hash);
         let mut configs: Vec<(PathBuf, LadeFile)> = Vec::default();
         for file in &files {
-            // § y4zs3xgg4.c@tetbf
+            // § y4zs3xgg4.c@r0fnb
             let dir = file
                 .parent()
                 .map(Path::to_path_buf)
@@ -132,11 +132,11 @@ impl LadeFile {
 
         let mut rules = Vec::default();
         let mut regex_strs = Vec::default();
-        // § sn2x1h4v9@rwbpk
+        // § sn2x1h4v9@d3wsj
         configs.reverse();
         for (dir, config) in configs.into_iter() {
             for (pattern, rule_list) in config.commands.into_iter() {
-                // § sn2x1h4v9.a@w1gv1
+                // § sn2x1h4v9.a@580br
                 for rule in rule_list {
                     regex_strs.push(pattern.clone());
                     rules.push((dir.clone(), rule));
@@ -169,7 +169,7 @@ pub(crate) fn config_in_dir(dir: &Path) -> Result<Option<PathBuf>> {
     let yml = dir.join("lade.yml");
     match (yaml.is_file(), yml.is_file()) {
         (true, true) => {
-            // § y4zs3xgg4.b@t7hvd
+            // § y4zs3xgg4.b@d2ff7
             bail!(
                 "both lade.yaml and lade.yml exist in {}. Keep lade.yaml and remove lade.yml.",
                 dir.display()
@@ -182,7 +182,7 @@ pub(crate) fn config_in_dir(dir: &Path) -> Result<Option<PathBuf>> {
 }
 
 pub(crate) fn yaml_files_on_walk(start: &Path) -> Result<Vec<PathBuf>> {
-    // § y4zs3xgg4.a@cj835
+    // § y4zs3xgg4.a@n0ker
     let home = canonical_home();
     let mut path = start.to_path_buf();
     let mut out = Vec::new();
@@ -212,7 +212,7 @@ pub(crate) fn yaml_files_on_walk(start: &Path) -> Result<Vec<PathBuf>> {
 /// Use `.` to match every command. The line is peeled before YAML parse:
 /// a leading `: range` is not valid YAML as a mapping key.
 pub(crate) fn parse_lade_yaml(raw: &str) -> Result<(Option<String>, serde_yaml::Value)> {
-    // § bvr6wk206.a@p3djj
+    // § bvr6wk206.a@dbjwc
     let (line_req, yaml_src) = take_version_line(raw)?;
     if yaml_src.trim().is_empty() {
         return Ok((
@@ -251,7 +251,7 @@ fn take_version_line(raw: &str) -> Result<(Option<String>, &str)> {
     let after = unquote_version(after.trim());
     if after.is_empty() {
         if rest.starts_with(' ') || rest.starts_with('\t') {
-            // § jj7875tr3.a@96w3t
+            // § jj7875tr3.a@nk543
             bail!("`: ` is the Lade version, not a command. Use `.` to match every command.");
         }
         bail!("lade.yaml `:` version is empty. Example: `: >=0.18.0`");
@@ -297,7 +297,7 @@ fn version_from_value(value: serde_yaml::Value) -> Result<Option<String>> {
             bail!("lade.yaml `:` version is empty. Example: `: >=0.18.0`");
         }
         serde_yaml::Value::Mapping(_) | serde_yaml::Value::Sequence(_) => {
-            // § jj7875tr3.a@0w18g
+            // § jj7875tr3.a@m2w2f
             bail!("`: ` is the Lade version, not a command. Use `.` to match every command.");
         }
         other => {
@@ -315,7 +315,7 @@ fn current_lade_version() -> Version {
 }
 
 pub(crate) fn require_lade_version(req: &str, path: &Path) -> Result<()> {
-    // § bvr6wk206.a@z8ttd
+    // § bvr6wk206.a@ac5rz
     let parsed = VersionReq::parse(req).with_context(|| {
         format!(
             "{} version `{req}` is not a semver range. Example: `: >=0.18.0`",

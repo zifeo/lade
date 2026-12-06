@@ -22,7 +22,7 @@ pub fn run(
             .stderr(Stdio::piped());
         Ok(())
     });
-    // § mzce8bpjn.a@ap59z
+    // § mzce8bpjn.a@2edcn
     let mut child = match spawned {
         Ok(child) => child,
         Err(error) => {
@@ -56,6 +56,6 @@ pub fn run(
     stdout_thread.join().ok();
     stderr_thread.join().ok();
 
-    // § one tk1e8j9nf.b@3hy7b
+    // § one tk1e8j9nf.b@wed0b
     Ok(super::exit_code(status))
 }

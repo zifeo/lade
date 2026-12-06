@@ -50,7 +50,7 @@ pub(crate) fn resolve_entry(
             key: key.to_string(),
         });
     }
-    // § one dcrxp986s.a@w38qh
+    // § one dcrxp986s.a@81fsj
     let value = resolve_lade_secret(secret, saved_user)?;
     match Family::of_uri(&value) {
         Family::Package if is_package_uri(&value) => {
@@ -100,7 +100,7 @@ impl ResolvedEntry {
 /// The name a `~` on `key` cancels: `NAME` and `.NAME` cancel the same
 /// binding, whatever its family.
 pub(crate) fn cancelled_name(key: &str) -> &str {
-    // § sn2x1h4v9.d@bft7e
+    // § sn2x1h4v9.d@jzaj1
     key.strip_prefix('.').unwrap_or(key)
 }
 
@@ -108,7 +108,7 @@ pub(crate) fn cancelled_name(key: &str) -> &str {
 /// its values, each by key. A `~` removes what an earlier body set, never a
 /// value of its own body, and the body's map has no order of its own.
 pub(crate) fn body_entries(rule: &LadeRule, saved_user: &Option<String>) -> Vec<ResolvedEntry> {
-    // § sn2x1h4v9.d@hcbxj
+    // § sn2x1h4v9.d@0xhya
     let mut entries = rule
         .secrets
         .iter()
@@ -129,7 +129,7 @@ pub(super) fn split_scheme(value: &str) -> Option<&str> {
 /// A binding exported to the env lands in shell code the pre-exec hook
 /// evals. One written to a file can use any field name.
 pub(super) fn check_env_name(name: &str, to_file: bool) -> Result<()> {
-    // § ps6s9115k@7k8gw
+    // § ps6s9115k@eb8zm
     if !to_file && !super::is_valid_env_key(name) {
         bail!(
             "binding '{name}' is not a valid env var name: use letters, digits, and _, not starting with a digit"
@@ -143,7 +143,7 @@ pub(super) fn check_env_name(name: &str, to_file: bool) -> Result<()> {
 pub(super) fn replacing_name(key: &str, holds_secret: bool) -> Result<String> {
     let (name, private) = binding_name(key)?;
     if private && !holds_secret {
-        // § dyat01nyj.b@pp6xs
+        // § dyat01nyj.b@44jqf
         bail!("private binding '{key}' must hold a secret, not a tunnel or a package");
     }
     Ok(name)
@@ -154,7 +154,7 @@ pub(crate) fn binding_name(key: &str) -> Result<(String, bool)> {
         bail!("'.' is reserved for rule configuration");
     }
     if let Some(name) = key.strip_prefix('.') {
-        // § dyat01nyj.b@dfvqm
+        // § dyat01nyj.b@yxpwv
         if name.is_empty() || !super::is_valid_env_key(name) {
             bail!("private binding '{key}' must be .NAME");
         }

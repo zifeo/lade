@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use super::spec::Spec;
 
 pub fn data_dir() -> PathBuf {
-    // § kwbgdgf2x.b@z7k8p
+    // § kwbgdgf2x.b@cqmrb
     if let Ok(path) = std::env::var("MISE_DATA_DIR")
         && !path.is_empty()
     {
@@ -91,7 +91,7 @@ fn find_bin_dir_walk(dir: &Path, argv0: &str, depth: usize) -> Option<PathBuf> {
 }
 
 fn bin_exists(dir: &Path, argv0: &str) -> bool {
-    // § aq3qybz6p.a@z5ec1
+    // § aq3qybz6p.a@9tpcn
     #[cfg(windows)]
     if is_executable(&dir.join(format!("{argv0}.exe"))) {
         return true;

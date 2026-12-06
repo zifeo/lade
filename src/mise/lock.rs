@@ -61,7 +61,7 @@ pub fn slot_and_path(start: &Path, names: &[&str]) -> Option<(PathBuf, LockSlot)
         return Some((path.to_path_buf(), slot));
     }
     if snap.is_mise() {
-        // § a45aqmr7m.d@9xtr4
+        // § a45aqmr7m.d@8b6jv
         return None;
     }
     walk_up(start, |dir| {

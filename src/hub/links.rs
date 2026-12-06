@@ -218,7 +218,7 @@ impl Links {
     }
 
     pub(super) fn is_empty(&self) -> bool {
-        // § cbz2he75h.e@78e39
+        // § cbz2he75h.e@s17yx
         self.map.values().all(Link::is_down)
     }
 }
@@ -237,7 +237,7 @@ fn supervise(
     lifeline: Arc<Mutex<Option<ChildStdin>>>,
     walks: Walks,
 ) {
-    // § dzex6kwmq@94k58
+    // § dzex6kwmq@79n18
     use std::os::unix::ffi::OsStrExt;
     let exe = match std::env::current_exe() {
         Ok(exe) => exe,

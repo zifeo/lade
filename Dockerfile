@@ -4,7 +4,7 @@ FROM alpine:3 AS fetch
 ARG VERSION
 ARG TARGETARCH
 RUN apk add --no-cache curl tar coreutils
-# § one tp05szjjy.a@qdt4j, tp05szjjy.b@js0ch
+# § one tp05szjjy.a@6rsqf, tp05szjjy.b@ffscy
 RUN set -eu; \
   case "$TARGETARCH" in \
   amd64) TARGET=x86_64-unknown-linux-musl ;; \

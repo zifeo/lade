@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use super::opencode::instantiate_plugin;
 use super::write::Scope;
 
-// § mqnfssecp.c@5e2y2
+// § mqnfssecp.c@wgmxb
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Agent {
     Cursor,
@@ -45,7 +45,7 @@ impl Agent {
     }
 
     pub(super) fn from_slug(slug: &str) -> Option<Self> {
-        // § mqnfssecp.c@hqtyt
+        // § mqnfssecp.c@hsgdm
         match slug {
             "cursor" => Some(Agent::Cursor),
             "claude" => Some(Agent::Claude),
@@ -57,7 +57,7 @@ impl Agent {
 
     /// The harness a shell command line starts, by its program name.
     pub(super) fn launched_by(command: &str) -> Option<Self> {
-        // § mqnfssecp.c@3n8c0
+        // § mqnfssecp.c@mbw07
         let program = command.split_whitespace().next()?;
         match Path::new(program).file_name()?.to_str()? {
             // Cursor's installer links `agent` to `cursor-agent`.
@@ -107,7 +107,7 @@ impl Agent {
         match (self, scope) {
             (Agent::OpenCode, _) => instantiate_plugin(self.snapshot(), command),
             (Agent::Cursor, Scope::User) => {
-                // § ck03z9rny.a@qfmgb
+                // § ck03z9rny.a@pg6n5
                 instantiate_json(self.snapshot(), self.slug(), command).replace(CURSOR_REQUIRED, "")
             }
             _ => instantiate_json(self.snapshot(), self.slug(), command),

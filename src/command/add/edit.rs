@@ -72,7 +72,7 @@ impl Doc {
         key: &str,
         uri: &str,
     ) -> Result<()> {
-        // § qp8tmdhae.e@6qppc
+        // § qp8tmdhae.e@1b1a3
         let pair = format!("{}: {}", token(key)?, token(uri)?);
         let Some(existing) = existing else {
             let top = self.level(0, self.lines.len())?;
@@ -115,7 +115,7 @@ impl Doc {
 
     /// Drops `key` from `rule`, and the rule's key line when `drop_rule`.
     pub(super) fn drop(&mut self, rule: &str, key: &str, drop_rule: bool) -> Result<()> {
-        // § qp8tmdhae.e@42f6f
+        // § qp8tmdhae.e@j23am
         let (rule_entry, child) = self.binding(rule, key)?;
         self.lines.drain(child.start..=child.last);
         if drop_rule {
@@ -126,7 +126,7 @@ impl Doc {
 
     /// Sets the value of `key` in `rule`, which holds it.
     pub(super) fn set(&mut self, rule: &str, key: &str, uri: &str) -> Result<()> {
-        // § qp8tmdhae.e@fxp9f
+        // § qp8tmdhae.e@kfbxb
         let (_, child) = self.binding(rule, key)?;
         self.set_value(&child, key, uri)
     }
@@ -170,7 +170,7 @@ impl Doc {
     /// The rule's bindings, written as an indented block under its key line.
     fn children(&self, rule_entry: &Entry, rule: &str) -> Result<Level> {
         let line = self.lines[rule_entry.start].text.trim_start();
-        // § one qp8tmdhae.f@yh4fe
+        // § one qp8tmdhae.f@3vt79
         if !matches!(single_entry(line), Some((_, Value::Null))) {
             bail!(
                 "rule `{rule}` holds its bindings on its key line (flow style), which Lade cannot edit line by line"

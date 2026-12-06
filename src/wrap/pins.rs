@@ -37,7 +37,7 @@ pub(super) async fn apply_pins(
             Ok(out)
         }
         Err(error) => {
-            // § t7kcndtra.a@va90m
+            // § t7kcndtra.a@1qq7t
             error.emit();
             match preexec {
                 Some(shell) => super::refuse_preexec(shell, crate::exit_codes::FAILURE),
@@ -50,7 +50,7 @@ pub(super) async fn apply_pins(
 /// Puts back the `PATH` Lade had before [`apply_pins`], for a command that
 /// runs without Lade.
 pub(super) fn restore_unpinned_path(path: Option<std::ffi::OsString>) {
-    // § ntr20kvnb.a@6n3tc
+    // § ntr20kvnb.a@fjwvs
     // SAFETY: as in `apply_pins`. The providers and tunnels are done.
     unsafe {
         match path {
@@ -65,11 +65,11 @@ pub(super) fn select_tool_env(
     tool: HashMap<String, String>,
 ) -> Result<()> {
     // A binding named `PATH` conflicts with a pin's `PATH` like any other.
-    // § d5fjsqxna.d@82c6a
+    // § d5fjsqxna.d@y26xy
     for (key, value) in tool {
         match env.get(&key) {
             Some(existing) if existing != &value => {
-                // § aq3qybz6p.c@kr6jx
+                // § aq3qybz6p.c@bfrv0
                 anyhow::bail!(
                     "conflicting env '{key}': lade.yaml and the mise pin set different values"
                 );

@@ -110,7 +110,7 @@ impl Provider for Age {
     }
 
     fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.b@my92q
+        // § j5kahfy4q.b@01xxy
         super::HUMAN_PROVIDER_TIMEOUT
     }
 
@@ -123,7 +123,7 @@ impl Provider for Age {
     }
 
     fn transport(&self) -> Transport {
-        // § cbck003hy.a@hs809
+        // § cbck003hy.a@4ckj0
         Transport::Sdk
     }
 

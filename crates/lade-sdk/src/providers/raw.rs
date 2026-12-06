@@ -20,7 +20,7 @@ impl Raw {
 #[async_trait]
 impl Provider for Raw {
     fn masks_in_output(&self) -> bool {
-        // § qq076qjq2.a@htmwf
+        // § qq076qjq2.a@rznqc
         false
     }
 
@@ -30,7 +30,7 @@ impl Provider for Raw {
     }
 
     fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.a@v942f
+        // § j5kahfy4q.a@zvcz7
         super::PROVIDER_TIMEOUT
     }
 
@@ -43,7 +43,7 @@ impl Provider for Raw {
     }
 
     fn transport(&self) -> Transport {
-        // § cbck003hy.a@feb2e
+        // § cbck003hy.a@wmrvr
         Transport::Sdk
     }
 
@@ -65,7 +65,7 @@ impl Provider for Raw {
             .values
             .iter()
             .map(|v| {
-                // § q3jn8hjmk.c@28kwc
+                // § q3jn8hjmk.c@041jb
                 let mut value = v.clone();
                 // escape the first ! if it exists
                 if value.starts_with('!') {

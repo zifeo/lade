@@ -15,7 +15,7 @@ const DATA_QUEUE: usize = 64;
 /// `Data` frames a sender may have in flight on one stream before the
 /// receiver acks them: 2 MiB. The link reader then never waits on one slow
 /// socket, so no stream holds the others back.
-// § aswq5qe7f.e@kpp2n
+// § aswq5qe7f.e@ys3gh
 const WINDOW: u32 = 64;
 // § end aswq5qe7f.e
 /// The receiver acks once this many frames were written, or its queue ran dry.

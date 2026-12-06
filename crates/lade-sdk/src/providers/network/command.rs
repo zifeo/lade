@@ -28,7 +28,7 @@ pub enum ListenKind {
 }
 
 pub fn listen_kind(spec: &ProviderSpec) -> ListenKind {
-    // § jfg5ews57.c@bpp2d
+    // § jfg5ews57.c@1r5zh
     match spec {
         ProviderSpec::Kubectl { .. }
         | ProviderSpec::TshKubeCluster { .. }
@@ -41,7 +41,7 @@ pub fn listen_kind(spec: &ProviderSpec) -> ListenKind {
 /// `kubectl port-forward` arguments: `:remote` lets kubectl pick the local
 /// port, so no other process can race for it.
 fn port_forward_args(listen: Listen<'_>, remote_port: &str) -> Result<[String; 3]> {
-    // § jfg5ews57.a@9bqan
+    // § jfg5ews57.a@g9z0n
     let Listen::Printed = listen else {
         bail!("kubectl port-forward picks its own port");
     };
@@ -168,7 +168,7 @@ pub fn build_command(
         } => {
             // Without a local port, tsh binds localhost:0 and prints
             // `Proxying connections to APP on HOST:PORT`.
-            // § jfg5ews57.a@ykc4q
+            // § jfg5ews57.a@rd5y0
             let Listen::Printed = listen else {
                 bail!("tsh app proxy picks its own port");
             };
@@ -188,7 +188,7 @@ pub fn build_command(
             remote_host,
             remote_port,
         } => {
-            // § jfg5ews57.b@g0dsr
+            // § jfg5ews57.b@yxf36
             let Listen::Unix(socket) = listen else {
                 bail!("ssh forwards listen on a Unix socket");
             };
@@ -201,11 +201,11 @@ pub fn build_command(
             // previous ssh left behind.
             cmd.arg("-N")
                 .args(["-o", "ExitOnForwardFailure=yes"])
-                // § vdbmtzqtb.c@ya9y7
+                // § vdbmtzqtb.c@hpjrn
                 .args(["-o", "ControlPath=none"])
                 // § end vdbmtzqtb.c
                 .args(["-o", "StreamLocalBindUnlink=yes"])
-                // § bkmpmswkm.d@gweek
+                // § bkmpmswkm.d@gcj1q
                 .args(["-o", "ServerAliveInterval=15"])
                 .args(["-o", "ServerAliveCountMax=3"])
                 // § end bkmpmswkm.d
@@ -247,7 +247,7 @@ pub fn tsh_kube_login(proxy: &str, cluster: &str, stopped: impl Fn() -> bool) ->
 }
 
 fn run_login(mut login: Command, cluster: &str, stopped: impl Fn() -> bool) -> Result<()> {
-    // § n6qm5smv5.a@1yqxq
+    // § n6qm5smv5.a@mqg01
     let mut child = login.spawn()?;
     loop {
         match child.try_wait()? {

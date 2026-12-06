@@ -111,7 +111,7 @@ impl Provider for OnePassword {
     }
 
     fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.b@vgsdb
+        // § j5kahfy4q.b@9qqj2
         super::HUMAN_PROVIDER_TIMEOUT
     }
 

@@ -1,7 +1,7 @@
 use std::path::Path;
 
 pub fn git_stamp(cwd: &Path) -> (Option<String>, Option<String>) {
-    // § ck86fwnt7.a@v1yas
+    // § ck86fwnt7.a@xxe1c
     let mut dir = cwd.to_path_buf();
     loop {
         let git = dir.join(".git");

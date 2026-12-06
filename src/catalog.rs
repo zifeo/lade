@@ -45,7 +45,7 @@ pub fn group_commands(events: &[Event]) -> Vec<CommandRow> {
 }
 
 pub fn group_rules(events: &[Event]) -> Vec<RuleRow> {
-    // § jaz8q7kqe.a@darb3
+    // § jaz8q7kqe.a@3sx6d
     let mut map: HashMap<(String, String), RuleRow> = HashMap::new();
     for ev in events {
         let Some(items) = ev.matches.as_array() else {
@@ -55,7 +55,7 @@ pub fn group_rules(events: &[Event]) -> Vec<RuleRow> {
             let Some(rule) = item.get("rule").and_then(|r| r.as_str()) else {
                 continue;
             };
-            // § one jaz8q7kqe.b@esq0f
+            // § one jaz8q7kqe.b@6tqw7
             if is_catch_all(rule) {
                 continue;
             }

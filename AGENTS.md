@@ -1,6 +1,6 @@
-<silcrow notes="docs/decisions/**/*.md" default-branch="main" code="**/*" docs="" tests="conventions" test-markers="error" note-words="error:3000" scheme="25 rust=26 js=26 python=26 yaml=26 helm=27 toml=26 ini=26 kcl=26">
+<silcrow notes="docs/decisions/**/*.md" default-branch="main" code="**/*" docs="" tests="conventions" test-markers="error" note-words="error:3000" scheme="25 core=26 rust=26 js=26 python=26 yaml=26 helm=27 toml=26 ini=26 kcl=26">
 This repo follows [Silcrow](https://github.com/zifeo/silcrow).
-Decisions: `docs/decisions/**/*.md`. Usage: `silcrow help`.
+Decisions: the notes the `notes` list matches, `docs/decisions/**/*.md` by default. Before any change, run `silcrow agent` and follow its output.
 Engineering principles:
 - Locality: keep behavior, data, and decisions close to where they are used, and fix a shared defect once at its source.
 - Explicitness: make inputs, outputs, dependencies, and failure modes visible.

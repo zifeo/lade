@@ -128,7 +128,7 @@ fn apply_project(agents: &[Agent], home: &Path, dest: &Path) -> Result<PretoolRe
     let mut write = Vec::new();
     for agent in agents {
         if has_hook(*agent, Scope::User, home, dest)? {
-            // § rkpfgpx72.b@jfqh6
+            // § rkpfgpx72.b@mnt1t
             rows.push(PretoolRow {
                 agent: agent.name(),
                 verb: ItemVerb::Flagged,
@@ -155,7 +155,7 @@ fn apply_project(agents: &[Agent], home: &Path, dest: &Path) -> Result<PretoolRe
 }
 
 fn refuse_stacked_planes(agents: &[Agent], home: &Path, dest: &Path) -> Result<()> {
-    // § rkpfgpx72.b@5whzz
+    // § rkpfgpx72.b@9ms5j
     let mut stacked = Vec::new();
     for &agent in agents {
         if has_hook(agent, Scope::User, home, dest)? && has_hook(agent, Scope::Project, home, dest)?
@@ -202,7 +202,7 @@ pub(super) fn pending_project_for(
     dest: &Path,
     api: impl Fn() -> Result<OpenCodeApi>,
 ) -> Vec<Agent> {
-    // § heg7hfveq.a@fy57z
+    // § heg7hfveq.a@qxybd
     agents
         .iter()
         .copied()

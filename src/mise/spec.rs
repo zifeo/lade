@@ -89,7 +89,7 @@ impl Spec {
 }
 
 pub fn looks_like_spec(value: &str) -> bool {
-    // § aq3qybz6p.d@y143r
+    // § aq3qybz6p.d@qs31t
     is_mise_uri(value) || is_legacy_cli_spec(value)
 }
 
@@ -145,7 +145,7 @@ pub fn looks_like_bare_version(value: &str) -> bool {
 }
 
 pub fn parse(value: &str) -> Result<Spec, String> {
-    // § aq3qybz6p.d@wamqq
+    // § aq3qybz6p.d@ebfdg
     if is_legacy_cli_spec(value) {
         return Err(format!(
             "`{value}` is the mise CLI form. In lade.yaml use {}.",
@@ -205,7 +205,7 @@ pub fn parse(value: &str) -> Result<Spec, String> {
 }
 
 fn is_mise_uri(value: &str) -> bool {
-    // § aq3qybz6p.d@q7cc2
+    // § aq3qybz6p.d@2vk17
     // Every `mise://` value is a pin, even a malformed one: read as a secret, an unknown
     // backend would be exported as a raw value and never reach `parse`'s error.
     value.starts_with(SCHEME)

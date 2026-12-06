@@ -98,7 +98,7 @@ fn payload(event: &Event) -> Vec<u8> {
 }
 
 fn seal(prev_hash: &str, event: &Event, seal_ver: &str) -> String {
-    // § eqyjmph9x.a@dfez1
+    // § eqyjmph9x.a@pgt3x
     let mut mac =
         HmacSha256::new_from_slice(CHAIN_SALT).expect("HMAC-SHA256 accepts any key length");
     mac.update(CHAIN_ALG);
@@ -140,7 +140,7 @@ fn write_head(tx: &Transaction<'_>, head: &Head) -> rusqlite::Result<()> {
 }
 
 fn next_seal(tx: &Transaction<'_>, event: &Event) -> rusqlite::Result<(i64, String, String, i64)> {
-    // § eqyjmph9x.b@2wrc3
+    // § eqyjmph9x.b@1mqxt
     let head = read_head(tx)?;
     let prev_hash = head
         .as_ref()

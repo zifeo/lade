@@ -84,7 +84,7 @@ fn fetch(transport: &Transport, path: &str, control: Option<&str>) -> Result<Rem
 }
 
 fn view(answer: &RemoteFiles, walk: &str) {
-    // § ycvygtrew.a@2rvhj
+    // § ycvygtrew.a@0pkme
     use super::shown;
     let mut report = Report::new()
         .heading(format!(
@@ -148,7 +148,7 @@ pub(crate) async fn run(
     path: String,
     transport: Vec<String>,
 ) -> Result<()> {
-    // § ycvygtrew@avxwc
+    // § ycvygtrew@c4hhr
     let transport = Transport::parse(&transport)?;
     let control = match transport.kind {
         Kind::Ssh => Some(control_path(&transport)?),
@@ -199,7 +199,7 @@ pub(crate) async fn run(
         walk,
     )
     .await?;
-    // § ycvygtrew.b@vwvb5
+    // § ycvygtrew.b@c4jsc
     if !failed.is_empty() {
         bail!(
             "This laptop could not resolve the walk of {}: {}",
@@ -212,7 +212,7 @@ pub(crate) async fn run(
         notes = notes.dim(format!("on first use: {}", super::shown(why)));
     }
     notes.print();
-    // § ycvygtrew.c@anffz
+    // § ycvygtrew.c@svyx7
     let started = crate::hub::link_start(
         key.clone(),
         answer.host.clone(),
@@ -226,7 +226,7 @@ pub(crate) async fn run(
     let row = wait_ready(&key, &answer.host, &walk_hex)?;
     // § end ycvygtrew.c
     // § end ycvygtrew.b
-    // § b4tp4hvxk.b@f3n4h
+    // § b4tp4hvxk.b@ftrmk
     super::link::record(
         &spec,
         json!({
@@ -274,7 +274,7 @@ pub(crate) fn detach(transport: Vec<String>) -> Result<()> {
             .print();
         return Ok(());
     }
-    // § q4qz9zrdn.b@q46tz
+    // § q4qz9zrdn.b@dwe95
     // No Detach frame reaches a remote whose link is down: its marker would
     // keep it failing with exit 4.
     let mut options = Vec::new();

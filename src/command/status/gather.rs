@@ -32,7 +32,7 @@ pub(super) async fn gather(opts: &StatusCommand) -> Result<StatusReport> {
 
     // A `config.json` the hub cannot read turns its cache off, so status
     // reports it on the max cache row instead of failing before it prints.
-    // § cfan04ksd.e@prpxy
+    // § cfan04ksd.e@gat83
     let (global, max_cache) = match GlobalConfig::load().await {
         Ok(global) => {
             let max_cache = crate::global_config::max_cache_ms(global.max_cache.as_ref());
@@ -56,7 +56,7 @@ pub(super) async fn gather(opts: &StatusCommand) -> Result<StatusReport> {
     };
 
     // The pre-exec hook belongs to the shell that runs `lade status`.
-    // § fmn2jmqxb.b@jqefg
+    // § fmn2jmqxb.b@d5a5f
     let preexec = Shell::detect().ok().map(|shell| {
         let (profile, installed) = preexec_installed(&shell);
         PreexecHooks {
@@ -75,7 +75,7 @@ pub(super) async fn gather(opts: &StatusCommand) -> Result<StatusReport> {
 
     // A `config.json` that fails is already reported above and fails `ok`, so
     // status lists the schemes of no user rather than stop.
-    // § one dcrxp986s.b@1akfh
+    // § one dcrxp986s.b@4cj1z
     let saved_user = GlobalConfig::resolved_user().unwrap_or(None);
 
     let project_config = match LadeFile::build(cwd.clone()) {
@@ -146,7 +146,7 @@ pub(super) async fn gather(opts: &StatusCommand) -> Result<StatusReport> {
     };
     // A failed GitHub check stays in the hub ledger until the next one, a
     // day later. It says nothing about this machine's setup.
-    // § vk7cw8j73.a@6vfk2
+    // § vk7cw8j73.a@50fab
     let ok = project_config.error.is_none()
         && (!mise.needed || mise.in_range)
         && tools_ok
@@ -170,7 +170,7 @@ pub(super) async fn gather(opts: &StatusCommand) -> Result<StatusReport> {
 }
 
 fn remote_status() -> RemoteStatus {
-    // § a36hqp4ep.d@dz8gf
+    // § a36hqp4ep.d@mhabs
     use crate::remote::{MarkerState, read_marker, socket_path};
     let (upstream, laptop, connect) = match read_marker() {
         MarkerState::None => ("none", None, None),
@@ -245,7 +245,7 @@ fn hub_status(cwd: &std::path::Path) -> HubStatus {
             state: ttl::tunnel_state(tunnel),
         })
         .collect();
-    // § rbzjhj8tk.b@gwmed
+    // § rbzjhj8tk.b@waman
     let memory = match &info.unguarded {
         Some(detail) => crate::hub::MemoryGuard::Off {
             detail: detail.clone(),

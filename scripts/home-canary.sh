@@ -25,7 +25,7 @@ case "$1" in
       echo "no marker at $marker: run '$0 mark $marker' before the tests" >&2
       exit 2
     }
-    # § ft4f31hbf.a@1921t
+    # § ft4f31hbf.a@6jk36
     changed=$(
       for dir in \
         "$HOME/.config/lade" \

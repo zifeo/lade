@@ -13,7 +13,7 @@ pub(crate) struct CompiledPatterns {
 
 impl CompiledPatterns {
     pub(crate) fn compile(patterns: &[String]) -> Result<Self> {
-        // § jkvdvpp5s.c@5c8c3
+        // § jkvdvpp5s.c@y8c19
         match RegexSet::new(patterns) {
             Ok(regex_set) => Ok(Self {
                 regex_set,
@@ -53,7 +53,7 @@ impl CompiledPatterns {
     }
 
     pub(crate) fn matching_indices(&self, command: &str) -> Result<Vec<usize>> {
-        // § jkvdvpp5s.a@t14zj
+        // § jkvdvpp5s.a@xtb6r
         if self.fancy.is_empty() {
             return Ok(self.regex_set.matches(command).into_iter().collect());
         }
@@ -70,7 +70,7 @@ impl CompiledPatterns {
             hit[self.set_rule[set_i]] = true;
         }
         for (rule_i, compiled) in &self.fancy {
-            // § jkvdvpp5s.b@d583h
+            // § jkvdvpp5s.b@mcb05
             let matched = compiled.is_match(command).with_context(|| {
                 format!(
                     "command regex '{}' could not decide whether this command matches. Simplify its lookaround",

@@ -44,8 +44,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - run: curl -fsSL https://raw.githubusercontent.com/zifeo/silcrow/v0.2.3/installer.sh | VERSION=0.2.3 OUT_DIR="$RUNNER_TEMP" bash
+      - run: curl -fsSL https://raw.githubusercontent.com/zifeo/silcrow/v0.4.0/installer.sh | VERSION=0.4.0 OUT_DIR="$RUNNER_TEMP" bash
       - run: '"$RUNNER_TEMP/silcrow" check --all'
+      # A warning or a draft passes `check`, and main must hold neither.
+      - run: |
+          "$RUNNER_TEMP/silcrow" check --all --json > "$RUNNER_TEMP/silcrow.json"
+          jq -r '.findings[] | select(.kind == "warning" or .kind == "draft") | .text' "$RUNNER_TEMP/silcrow.json"
+          jq -e '.counts.warnings == 0 and .counts.drafts == 0' "$RUNNER_TEMP/silcrow.json"
 
   test-native:
     strategy:
@@ -113,7 +118,7 @@ jobs:
       - name: Run native tests
         env:
           MISE_CACHE_DIR: ${{ runner.temp }}/mise-test-cache
-        # § one ft4f31hbf.a@dzwhe
+        # § one ft4f31hbf.a@97e20
         run: |
           cargo run --no-default-features -- --help
           sh scripts/home-canary.sh mark "$RUNNER_TEMP/home.mark"
@@ -177,7 +182,7 @@ jobs:
       - name: Run Docker tests
         env:
           MISE_CACHE_DIR: ${{ runner.temp }}/mise-test-cache
-        # § one ft4f31hbf.a@r3jf2
+        # § one ft4f31hbf.a@pzctk
         run: |
           sh scripts/home-canary.sh mark "$RUNNER_TEMP/home.mark"
           cargo test -p lade --locked --no-default-features --features docker-tests --test docker
@@ -191,7 +196,7 @@ jobs:
       - name: Install shellcheck
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: Run installer unit test
-        # § one ft4f31hbf.a@8yg0c
+        # § one ft4f31hbf.a@xza2e
         run: |
           sh scripts/home-canary.sh mark "$RUNNER_TEMP/home.mark"
           bash tests/installer_test.sh

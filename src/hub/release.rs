@@ -32,7 +32,7 @@ impl ReleaseCheck {
     pub(super) fn notice(&mut self) -> Rep {
         let now_ms = chrono::Utc::now().timestamp_millis();
         let version = {
-            // § d1d316x4b.a@dt2dk
+            // § d1d316x4b.a@0167v
             let mut ledger = lock(&self.version);
             if ledger
                 .tried_at_ms
@@ -44,7 +44,7 @@ impl ReleaseCheck {
             }
             ledger.clone()
         };
-        // § jpm1fzdj4.c@vkd9b
+        // § jpm1fzdj4.c@ps75a
         let check = self
             .last_check_slot
             .is_none_or(|at| since(at) >= CHECK_SLOT);
@@ -70,7 +70,7 @@ impl ReleaseCheck {
 
 /// A failed fetch keeps the last known `latest`.
 pub(super) fn spawn_version_fetch(ledger: Arc<Mutex<VersionLedger>>) {
-    // § d1d316x4b.b@rq9gs
+    // § d1d316x4b.b@9q8ka
     tokio::task::spawn_blocking(move || {
         let result = crate::command::upgrade::fetch_latest_tag(VERSION_FETCH_TIMEOUT);
         record_fetch(&mut lock(&ledger), result);
@@ -78,7 +78,7 @@ pub(super) fn spawn_version_fetch(ledger: Arc<Mutex<VersionLedger>>) {
 }
 
 pub(super) fn record_fetch(ledger: &mut VersionLedger, result: anyhow::Result<String>) {
-    // § d1d316x4b.c@nteef
+    // § d1d316x4b.c@aj85r
     match result {
         Ok(tag) => {
             ledger.latest = Some(tag);

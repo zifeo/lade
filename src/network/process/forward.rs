@@ -122,7 +122,7 @@ impl RunningForward {
 
 impl Drop for RunningForward {
     fn drop(&mut self) {
-        // § vdbmtzqtb.b@xakwd
+        // § vdbmtzqtb.b@prc0w
         self.stop.stop();
         let pid = self.child_pid.load(Ordering::Acquire);
         if pid > 0 {
@@ -179,7 +179,7 @@ fn supervise<F>(
             Run::Stopped => continue,
             Run::Exited => policy.exited(),
             Run::LostPort(error) => {
-                // § bkmpmswkm.e@41e7r
+                // § bkmpmswkm.e@addk5
                 if policy.reported() {
                     *shared.lost.lock().unwrap_or_else(PoisonError::into_inner) =
                         Some(format!("{name}: {error:#}"));
@@ -194,7 +194,7 @@ fn supervise<F>(
                 silent,
             } => match policy.not_ready(origin.elapsed()) {
                 Step::Fail => {
-                    // § v29epeav2.c@q625m
+                    // § v29epeav2.c@tt7np
                     // A retry started just before the deadline can be cut
                     // before it prints anything: its empty timeout would hide
                     // the provider's own error from the run before.
@@ -246,7 +246,7 @@ fn run_once<F>(
 where
     F: Fn() -> Result<Command>,
 {
-    // § one jfg5ews57.c@x4ms4
+    // § one jfg5ews57.c@v0xvg
     if let Inner::Direct(direct) = inner {
         direct.yield_port();
     }
@@ -290,7 +290,7 @@ where
     let status = child.child.wait();
     // Helpers it left in its group (a ProxyCommand) would hold the log
     // pipes open, and the readers would never let it restart.
-    // § one bkmpmswkm.c@nxmg1
+    // § one bkmpmswkm.c@2t0jg
     let _ = killpg(Pid::from_raw(child.child.id() as i32), Signal::SIGKILL);
     set_endpoint(&shared.endpoint, None);
     shared.child_pid.store(0, Ordering::Release);

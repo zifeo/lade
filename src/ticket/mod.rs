@@ -9,7 +9,7 @@ use serde_json::Value;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct TicketSecret {
-    // § ezvgtge5j.b@7k37f
+    // § ezvgtge5j.b@xtxb3
     pub key: String,
     pub source: String,
     pub private: bool,
@@ -83,7 +83,7 @@ pub const RESERVED: &[&str] = &["eval", "help", "hook", "user"];
 const CHARSET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
 pub fn is_id(s: &str) -> bool {
-    // § ac9463jhq.b@t1rbm
+    // § ac9463jhq.b@jegmc
     s.len() == 4 && s.bytes().all(|b| b.is_ascii_alphanumeric()) && !RESERVED.contains(&s)
 }
 
@@ -100,7 +100,7 @@ pub fn new_id() -> String {
 
 /// `draw` gives the random bytes of each try, so a test can draw a verb.
 fn id_from_draws(mut draw: impl FnMut() -> [u8; 4]) -> String {
-    // § ac9463jhq.b@5217c
+    // § ac9463jhq.b@3t3vf
     loop {
         let id: String = draw()
             .iter()
@@ -135,7 +135,7 @@ pub fn write(pre: &PreEvent) -> Result<String> {
 
 /// `draw` gives the ids to try, so a test can draw one that exists.
 fn write_drawing(pre: &PreEvent, mut draw: impl FnMut() -> String) -> Result<String> {
-    // § ac9463jhq.c@kxvnw
+    // § ac9463jhq.c@8h1y8
     let json = serde_json::to_vec(pre).context("failed to serialize pre-event")?;
     for _ in 0..WRITE_TRIES {
         fs::create_dir_all(dir()).context("failed to create ticket directory")?;
@@ -188,14 +188,14 @@ pub fn legacy_network_pids(id: &str) -> Vec<u32> {
 /// Missing file is Ok.
 /// A pre-tool ticket nobody read within this long never will be: the
 /// harness denied or dropped its command, or the line never ran Lade.
-// § one gy20cgb72.d@b1kgr
+// § one gy20cgb72.d@2ry40
 pub const PRETOOL_UNREAD: std::time::Duration = std::time::Duration::from_secs(3600);
 
 /// Deletes pre-tool tickets older than `age`. A wrap that comes later
 /// still runs: it reads the yaml instead. Pre-exec tickets stay, since
 /// `lade unset` needs theirs when a long command ends.
 pub fn sweep_pretool(age: std::time::Duration) {
-    // § gy20cgb72.d@f7re7
+    // § gy20cgb72.d@kf54s
     let Ok(entries) = fs::read_dir(dir()) else {
         return;
     };
@@ -220,7 +220,7 @@ pub fn sweep_pretool(age: std::time::Duration) {
 }
 
 pub fn exists(id: &str) -> bool {
-    // § qnn5xnx4z@b8yt1
+    // § qnn5xnx4z@p4nv6
     // `peel_pretool` runs before the startup check of the cache root, which
     // then stops Lade with its box: no root, no ticket.
     is_id(id) && crate::cache::checked_root().is_ok() && path(id).exists()
@@ -257,7 +257,7 @@ pub fn unlink(id: &str) -> Result<()> {
 /// Only Lade's own options are read: from `--` or the command's first word
 /// on, `--pretool` belongs to the command.
 pub fn peel_pretool(args: Vec<OsString>) -> (Option<String>, Vec<OsString>) {
-    // § ac9463jhq.a@c0ehp
+    // § ac9463jhq.a@9yqsy
     let mut ticket_id: Option<String> = None;
     let mut out = Vec::with_capacity(args.len());
     let mut i = 0;

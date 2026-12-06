@@ -9,12 +9,12 @@ use tokio::fs;
 #[derive(Deserialize, Serialize)]
 pub struct GlobalConfig {
     pub user: Option<String>,
-    // § one pq5ebbcs0.a@jfge2
+    // § one pq5ebbcs0.a@127cz
     /// Cap on what the hub keeps after a command. Kept raw: a bad value must
     /// not stop `user` from loading. See [`max_cache_ms`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_cache: Option<serde_json::Value>,
-    // § one pq5ebbcs0.b@wm64r
+    // § one pq5ebbcs0.b@00ae2
     /// Keys this binary does not read, written back untouched. Lade 0.15
     /// fails to load the file without its `update_check`, and older
     /// binaries still share it.
@@ -24,7 +24,7 @@ pub struct GlobalConfig {
 
 impl GlobalConfig {
     pub fn path() -> PathBuf {
-        // § pq5ebbcs0.c@p1sve
+        // § pq5ebbcs0.c@e9zvt
         // Allow tests to override the config path without relying on OS-specific
         // path resolution (e.g. SHGetKnownFolderPath on Windows ignores env vars).
         if let Ok(p) = std::env::var("LADE_CONFIG_PATH") {
@@ -50,7 +50,7 @@ impl GlobalConfig {
 
     /// The one resolution of the Lade user, on every path.
     pub fn resolved_user() -> Result<Option<String>> {
-        // § dcrxp986s.b@bezdr
+        // § dcrxp986s.b@e3xaf
         let path = Self::path();
         let saved = match std::fs::read_to_string(&path) {
             Ok(text) => {
@@ -107,7 +107,7 @@ impl GlobalConfig {
 /// is off. The hub reads an `Err` as off too.
 pub fn max_cache_ms(value: Option<&serde_json::Value>) -> Result<Option<u32>, String> {
     const HINT: &str = "max_cache is a duration like \"1h\", or \"0\" to turn the cache off";
-    // § cfan04ksd.c@91e64
+    // § cfan04ksd.c@338gs
     let raw = match value {
         None | Some(serde_json::Value::Null) => return Ok(None),
         Some(serde_json::Value::String(raw)) => raw.trim(),

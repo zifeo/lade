@@ -176,7 +176,7 @@ pub struct EvalCommand {
     pub commands: Vec<String>,
 }
 
-// § one bjcpdnsd2.b@n879z
+// § one bjcpdnsd2.b@0hv6c
 /// Default replacement format: `{}` is replaced by the variable name.
 /// Produces bash self-rehydrating tokens like `${MY_VAR:-REDACTED}`.
 pub const DEFAULT_MASK_FORMAT: &str = "${{}:-REDACTED}";

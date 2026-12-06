@@ -12,7 +12,7 @@ use super::{
 };
 
 fn migrations() -> Migrations<'static> {
-    // § eqyjmph9x.c@vtea9
+    // § eqyjmph9x.c@vhhgc
     Migrations::new(vec![
         M::up(EVENTS_DDL),
         M::up(EVENTS_AGENT_DDL),
@@ -57,7 +57,7 @@ fn open_once(path: &std::path::Path) -> rusqlite::Result<Connection> {
             return Err(map_migrate_err(err));
         }
     }
-    // § eqyjmph9x.e@gbzcw
+    // § eqyjmph9x.e@x6jk0
     if before < CHAINED_SCHEMA && user_version(&conn)? >= CHAINED_SCHEMA {
         chain::backfill(&mut conn)?;
     }
@@ -69,7 +69,7 @@ pub fn open() -> rusqlite::Result<Connection> {
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
-    // § mzce8bpjn.d@3yj4h
+    // § mzce8bpjn.d@3jt1t
     for attempt in 0..OPEN_ATTEMPTS {
         match open_once(&path) {
             Ok(conn) => return Ok(conn),
@@ -90,7 +90,7 @@ pub fn query(
     kind: Option<&str>,
     repo: Option<&str>,
 ) -> rusqlite::Result<Vec<Event>> {
-    // § ck86fwnt7.b@rcnc9
+    // § ck86fwnt7.b@vezwq
     let conn = open()?;
     let mut sql = format!("SELECT {} FROM events WHERE 1=1", super::EVENT_COLS);
     if since.is_some() {

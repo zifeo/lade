@@ -52,7 +52,7 @@ pub fn lock_path_in(start: &Path) -> PathBuf {
 /// the pin `uri` names, or with the range a provider URI implies. The lock
 /// is read under every name setup may have keyed it by, as a wrap reads it.
 pub fn agreed_lock_slot(path: &Path, name: &str, uri: &str) -> Option<String> {
-    // § j1mbwadzc.d@c8tmn
+    // § j1mbwadzc.d@16xne
     let pin = match uri
         .split_once("://")
         .and_then(|(scheme, _)| implied::by_scheme(scheme))
@@ -73,7 +73,7 @@ pub fn pin_exact(uri: &str) -> anyhow::Result<String> {
         return Ok(uri.to_string());
     }
     let spec = spec::parse(uri).map_err(Error::invalid_spec)?;
-    // § h01jcjwrv.c@6r0k8
+    // § h01jcjwrv.c@5gfmx
     if !spec::version_is_floating(&spec.version) {
         return Ok(uri.to_string());
     }

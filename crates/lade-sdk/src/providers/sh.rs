@@ -60,7 +60,7 @@ impl Provider for Shell {
     }
 
     fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.a@y3zfe
+        // § j5kahfy4q.a@hfq7b
         super::PROVIDER_TIMEOUT
     }
 
@@ -81,7 +81,7 @@ impl Provider for Shell {
     }
 
     fn masks_in_output(&self) -> bool {
-        // § qq076qjq2.a@cymky
+        // § qq076qjq2.a@n51bd
         true
     }
 
@@ -116,7 +116,7 @@ impl Provider for Shell {
                 // Never `require_cli_ok`: it falls back to stdout, and here stdout is
                 // the secret.
                 if !output.status.success() {
-                    // § d5fjsqxna.c@cs4y9
+                    // § d5fjsqxna.c@5zcbe
                     bail!(
                         "{name} command failed ({}): {}",
                         output.status,

@@ -59,7 +59,7 @@ impl DetachedNetworkSession {
     /// `lade unset` releases it. Dropping `self` then releases this
     /// process's lease.
     pub fn hand_to_shell(self, ticket: &str) -> Result<()> {
-        // § gv81k6nf4.b@v4j3f
+        // § gv81k6nf4.b@apz84
         if self.asks.is_empty() {
             return Ok(());
         }
@@ -85,7 +85,7 @@ pub(crate) struct HubLease(pub(crate) String);
 
 impl Drop for HubLease {
     fn drop(&mut self) {
-        // § gv81k6nf4.a@et0bz
+        // § gv81k6nf4.a@37pqf
         // silcrow:follow
         crate::hub::tunnel_release(&self.0);
     }

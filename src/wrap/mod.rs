@@ -49,7 +49,7 @@ pub(crate) fn log_phase(phase: &str, started: std::time::Instant) {
 }
 
 pub(super) fn refuse_preexec(shell: &Shell, code: i32) -> ! {
-    // § gvtm9gyed.a@83j68
+    // § gvtm9gyed.a@vav13
     println!("{}", shell.block_command());
     std::process::exit(code);
 }
@@ -81,7 +81,7 @@ pub(crate) fn emit_seen_if_walk_log(
     saved_user: &Option<String>,
     argv: Option<serde_json::Value>,
 ) {
-    // § kk9qxrvgt@27kk7
+    // § kk9qxrvgt@mx6vt
     if config.log_on_walk_for(ctx.audience) {
         event::emit(seen_event(ctx, command, current_dir, saved_user, argv));
     }
@@ -95,7 +95,7 @@ pub(crate) fn seen_event(
     saved_user: &Option<String>,
     argv: Option<serde_json::Value>,
 ) -> Emit {
-    // § bvttr6qk1.a@xhbte
+    // § bvttr6qk1.a@nf06j
     Emit {
         kind: Kind::Seen,
         via: ctx.via,
@@ -145,7 +145,7 @@ pub(crate) fn scrub_values(
     private: &HashMap<String, String>,
 ) -> HashMap<String, String> {
     let mut out = public_hydrate(env, files);
-    // § ec0ncyt0n.a@11t3t
+    // § ec0ncyt0n.a@qzq2a
     out.extend(
         private
             .iter()
@@ -209,7 +209,7 @@ async fn handle_provider_failure(
     } else {
         loader_error_box(e)
     };
-    // § t7kcndtra.b@caxjg
+    // § t7kcndtra.b@a77th
     let Some(mut keys) = keys.or_else(|| Keys::enter(ctx)) else {
         mb.line("")
             .line("The command did not run. `lade status` lists each provider and its timeout, `LADE_LOG=debug` logs each step.")
@@ -262,7 +262,7 @@ pub(super) fn merge_env_with_conflicts(
     for (key, value) in incoming {
         match env.get(&key) {
             Some(existing) if existing != &value => {
-                // § d5fjsqxna.d@7fam4
+                // § d5fjsqxna.d@2x16g
                 anyhow::bail!(
                     "conflicting env '{key}': a secret binding and a tunnel set different values"
                 );

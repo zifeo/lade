@@ -28,7 +28,7 @@ pub async fn handle_approve(
             std::process::exit(crate::exit_codes::FAILURE);
         }
     };
-    // § d17dh2dey.a@dp1y7
+    // § d17dh2dey.a@qcnes
     let Some(id) = ctx.ticket_id.as_deref().filter(|id| ticket::exists(id)) else {
         message_box::MessageBox::new()
             .error()
@@ -56,7 +56,7 @@ pub async fn handle_approve(
     // § end d17dh2dey.a
     // `lade set` stored the directory the line's leading `cd` segments
     // resolve to, not the shell's.
-    // § one d17dh2dey.b@x89t0
+    // § one d17dh2dey.b@1btx1
     if crate::pretool::run_dir(&current_dir, &pre.command).0 != pre.cwd {
         message_box::MessageBox::new()
             .error()
@@ -66,7 +66,7 @@ pub async fn handle_approve(
             .print_stderr();
         std::process::exit(crate::exit_codes::FAILURE);
     }
-    // § one d17dh2dey.c@7qvxq
+    // § one d17dh2dey.c@p7was
     if !prompt::verify_code(&pre.command, &code) {
         message_box::MessageBox::new()
             .error()
@@ -74,7 +74,7 @@ pub async fn handle_approve(
             .print_stderr();
         std::process::exit(crate::exit_codes::FAILURE);
     }
-    // § d17dh2dey.d@ez84e
+    // § d17dh2dey.d@5kqn7
     let opts = InjectCommand {
         no_mask: false,
         mask_format: DEFAULT_MASK_FORMAT.to_string(),

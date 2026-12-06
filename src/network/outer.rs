@@ -49,7 +49,7 @@ impl Outer {
 
     fn assemble(host: &str, port: u16) -> Result<Self, ClaimError> {
         let addrs = resolve(host, port)?;
-        // § ewd09vh5j.b@2edw1
+        // § ewd09vh5j.b@ysyd0
         for ip in PROBES {
             if !addrs.iter().any(|addr| addr.ip() == ip) {
                 probe(ip, port)?;

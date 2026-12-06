@@ -43,7 +43,7 @@ pub(super) fn unreadable(path: &Path, agent: Agent) -> Option<String> {
 
 /// One project dest: the git root. Home is never a dest.
 pub(super) fn project_dest(home: &Path, cwd: &Path) -> Option<PathBuf> {
-    // § rkpfgpx72.a@zycq8
+    // § rkpfgpx72.a@a1rxy
     let root = crate::catalog::git_root(cwd)?;
     if same_path(&root, home) {
         None
@@ -67,7 +67,7 @@ pub(super) fn canonical_project_path(agent: Agent, dest: &Path) -> PathBuf {
         Agent::Cursor => dest.join(".cursor").join("hooks.json"),
         // Claude reads it at the git root even from a subdirectory, and at
         // the main checkout's root from a linked worktree.
-        // § one dpgrarwms.a@tcxjx
+        // § one dpgrarwms.a@1n7d8
         Agent::Claude => main_checkout(dest)
             .join(".claude")
             .join("settings.local.json"),
@@ -82,7 +82,7 @@ pub(super) fn canonical_project_path(agent: Agent, dest: &Path) -> PathBuf {
 /// The main checkout of the linked worktree at `dest`, else `dest`. Only a
 /// linked worktree's gitdir has a `commondir`: a submodule's does not.
 pub(super) fn main_checkout(dest: &Path) -> PathBuf {
-    // § dpgrarwms.c@raz06
+    // § dpgrarwms.c@h53ss
     linked_main_checkout(dest).unwrap_or_else(|| dest.to_path_buf())
 }
 

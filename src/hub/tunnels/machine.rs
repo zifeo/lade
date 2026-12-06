@@ -48,14 +48,14 @@ impl Entry {
     }
 
     fn expired(&self, now: Duration) -> bool {
-        // § jfxr4rmae.c@ry1w3
+        // § jfxr4rmae.c@bbhrz
         if !self.leases.is_empty() {
             return false;
         }
         if matches!(self.phase, Phase::Failed(_)) {
             return true;
         }
-        // § one kd0fkaw1x.a@r3wj8
+        // § one kd0fkaw1x.a@y6e23
         if self.phase == Phase::Starting {
             return true;
         }
@@ -122,7 +122,7 @@ impl Machine {
         if let Some(id) = self.find(ask) {
             let entry = self.entries.get_mut(&id).expect("found entry");
             if matches!(entry.phase, Phase::Failed(_)) {
-                // § v29epeav2.e@py06b
+                // § v29epeav2.e@jc9kk
                 // A failed start holds no port; a new ask starts over.
                 let failed = self.entries.remove(&id).expect("found entry");
                 if !failed.leases.is_empty() {
@@ -133,24 +133,24 @@ impl Machine {
                 // needs now, instead of making it wait out the ttl.
                 let idle = entry.leases.is_empty() && matches!(entry.phase, Phase::Ready { .. });
                 if !idle {
-                    // § vpxx2dd6c.a@7zzjs
+                    // § vpxx2dd6c.a@v5zp4
                     return Open::Reply(TunnelRep::Conflict {
                         port: entry.port,
                         holder: Some((entry.key.clone(), entry.uri.clone())),
                     });
                 }
                 if ask.launch.is_some() {
-                    // § vpxx2dd6c.b@g6taj
+                    // § vpxx2dd6c.b@syg4j
                     self.entries.remove(&id);
                     yielded = Some(id);
                 }
             } else {
-                // § gab93p2gf.b@agq9j
+                // § gab93p2gf.b@7dy3z
                 if !entry.leases.iter().any(|lease| lease.id == ask.lease.id) {
                     entry.leases.push(ask.lease.clone());
                 }
                 entry.idle_since = None;
-                // § one cfan04ksd.a@r41rp
+                // § one cfan04ksd.a@fcqwa
                 entry.ttl_ms = capped(entry.ttl_ms.max(ask.ttl_ms), self.cap_ms);
                 return Open::Reply(entry.rep(id, true));
             }
@@ -165,7 +165,7 @@ impl Machine {
     }
 
     fn find(&self, ask: &TunnelAsk) -> Option<u64> {
-        // § gab93p2gf.a@r6z2x
+        // § gab93p2gf.a@kkeft
         self.entries
             .iter()
             .find(|(_, entry)| match ask.port {
@@ -181,7 +181,7 @@ impl Machine {
     pub(super) fn admit(&mut self, ask: &TunnelAsk, port: u16) -> u64 {
         let id = self.next_id;
         self.next_id += 1;
-        // § cfan04ksd.a@x3dtd
+        // § cfan04ksd.a@ggrj1
         self.entries.insert(
             id,
             Entry {
@@ -223,7 +223,7 @@ impl Machine {
     /// A ready tunnel's provider lost its port to another process: the
     /// tunnel fails, so no command reuses it. `false`: it was not ready.
     pub(super) fn lost(&mut self, id: u64, error: String) -> bool {
-        // § bkmpmswkm.e@f29am
+        // § bkmpmswkm.e@8ddbg
         match self.entries.get_mut(&id) {
             Some(entry) if matches!(entry.phase, Phase::Ready { .. }) => {
                 entry.phase = Phase::Failed(error);
@@ -235,7 +235,7 @@ impl Machine {
 
     /// A failure stays until its leases go, so every asker sees the error.
     pub(super) fn poll(&self, id: u64) -> TunnelRep {
-        // § v29epeav2.e@wttft
+        // § v29epeav2.e@xk7zs
         self.entries
             .get(&id)
             .or_else(|| self.failed.get(&id))
@@ -260,7 +260,7 @@ impl Machine {
     /// stop: failed ones, and idle ones past their ttl, at once without one.
     pub(super) fn expire(&mut self, now: Duration) -> Vec<u64> {
         for entry in self.entries.values_mut() {
-            // § gv81k6nf4.d@7arzr
+            // § gv81k6nf4.d@azst2
             if entry.leases.is_empty() {
                 entry.idle_since.get_or_insert(now);
             } else {
@@ -276,7 +276,7 @@ impl Machine {
         for id in &gone {
             self.entries.remove(id);
         }
-        // § v29epeav2.e@4n2rg
+        // § v29epeav2.e@0g7ax
         self.failed.retain(|_, entry| !entry.leases.is_empty());
         gone
     }
@@ -301,7 +301,7 @@ impl Machine {
     /// `max_cache` changed: every tunnel no command holds stops now, and the
     /// rest keep at most `cap_ms` once idle. Returns the tunnels to stop.
     pub(super) fn set_cap(&mut self, cap_ms: Option<u32>) -> Vec<u64> {
-        // § cfan04ksd.b@5vw11
+        // § cfan04ksd.b@3xgs1
         self.cap_ms = cap_ms;
         for entry in self.entries.values_mut() {
             entry.ttl_ms = capped(entry.ttl_ms, cap_ms);

@@ -169,7 +169,7 @@ impl Provider for Vault {
     }
 
     fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.a@a5cpv
+        // § j5kahfy4q.a@30ba0
         super::PROVIDER_TIMEOUT
     }
 
@@ -178,7 +178,7 @@ impl Provider for Vault {
     }
 
     fn transport(&self) -> Transport {
-        // § cbck003hy.a@ta649
+        // § cbck003hy.a@7grqp
         Transport::Sdk
     }
 

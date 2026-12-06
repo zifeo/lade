@@ -32,7 +32,7 @@ impl ChainStatus {
 }
 
 fn format_break(path: &str, b: &ChainBreak) -> String {
-    // § bqy4mdd5m.c@cqbwn
+    // § bqy4mdd5m.c@7n12b
     let seq = b.seq.map(|s| format!(" seq={s}")).unwrap_or_default();
     let where_ = match (&b.ts, &b.command) {
         (Some(ts), Some(cmd)) if !cmd.is_empty() => format!(" {ts} {cmd}"),
@@ -60,7 +60,7 @@ fn count_label(n: usize, noun: &str) -> String {
 pub(crate) const UNSEALED_PROBE: &str = "SELECT EXISTS(SELECT 1 FROM events WHERE seq IS NULL)";
 
 pub fn backfill(conn: &mut Connection) -> rusqlite::Result<()> {
-    // § eqyjmph9x.e@hd0rv
+    // § eqyjmph9x.e@vz75e
     let needs_seal: bool = conn.query_row(UNSEALED_PROBE, [], |row| row.get(0))?;
     if needs_seal {
         let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
@@ -120,13 +120,13 @@ pub fn prune_and_reseal(
     cutoff: &str,
     repo: Option<&str>,
 ) -> rusqlite::Result<usize> {
-    // § eqyjmph9x.c@xmm96
+    // § eqyjmph9x.c@6997v
     let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     let prev_epoch = read_head(&tx)?.map(|h| h.epoch).unwrap_or(1);
     tx.execute("DROP TRIGGER IF EXISTS events_no_delete", [])?;
-    // § eqyjmph9x.d@t232w
+    // § eqyjmph9x.d@a602e
     let kept = match repo {
-        // § one ck86fwnt7.b@xgb3c
+        // § one ck86fwnt7.b@ept1g
         // `IS`, not `=`: `NOT (... AND NULL)` is NULL, which drops a row of no repo.
         Some(repo) => load_events(
             &tx,
@@ -175,7 +175,7 @@ pub fn verify(conn: &Connection) -> rusqlite::Result<ChainStatus> {
 }
 
 fn verify_snapshot(conn: &Connection) -> rusqlite::Result<ChainStatus> {
-    // § bqy4mdd5m.c@9hzks
+    // § bqy4mdd5m.c@4p1wb
     let epoch = read_head(conn)?.map(|h| h.epoch).unwrap_or(0);
     let mut stmt = conn.prepare(&format!(
         "SELECT {EVENT_COLS}, seq, prev_hash, row_hash, seal_ver
@@ -203,7 +203,7 @@ fn verify_snapshot(conn: &Connection) -> rusqlite::Result<ChainStatus> {
                 if stored_prev != prev {
                     reasons.push("prev_hash does not match the previous row");
                 }
-                // § eqyjmph9x.f@wx5wg
+                // § eqyjmph9x.f@wh2ax
                 if seal(&stored_prev, &event, &seal_ver) != stored_hash {
                     reasons.push("row_hash does not match the sealed payload");
                 }

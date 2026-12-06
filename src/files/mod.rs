@@ -173,7 +173,7 @@ fn secret_progress_groups(
         }
     }
     for (key, source) in &plan.cancelled {
-        // § sn2x1h4v9.c@qf8mn
+        // § sn2x1h4v9.c@jah8d
         if plan.silent.contains(key) {
             continue;
         }
@@ -201,7 +201,7 @@ fn secret_progress_groups(
 }
 
 fn progress_binding_name(key: &str, overridden: bool, cached: bool) -> String {
-    // § one cj4kjwcp7.a@dbpky, sn2x1h4v9.c@e5dfj
+    // § one cj4kjwcp7.a@z24sd, sn2x1h4v9.c@httkv
     match (overridden, cached) {
         (true, true) => format!("{key} (o, c)"),
         (true, false) => format!("{key} (o)"),
@@ -216,7 +216,7 @@ enum FileFormat {
 }
 
 fn file_format(path: &Path) -> Result<FileFormat> {
-    // § fz8r6d2ka.a@1mweh
+    // § fz8r6d2ka.a@z51y3
     match path.extension().and_then(OsStr::to_str) {
         Some("json") => Ok(FileFormat::Json),
         Some("yaml" | "yml") => Ok(FileFormat::Yaml),
@@ -252,7 +252,7 @@ pub fn write_files(hydration: &HashMap<PathBuf, HashMap<String, String>>) -> Res
 
     let mut written = Vec::new();
     for (path, content) in files {
-        // § fz8r6d2ka.c@0cja4
+        // § fz8r6d2ka.c@1m88r
         if let Some(parent) = path
             .parent()
             .filter(|parent| !parent.as_os_str().is_empty())
@@ -264,7 +264,7 @@ pub fn write_files(hydration: &HashMap<PathBuf, HashMap<String, String>>) -> Res
                 path.display()
             ));
         }
-        // § fz8r6d2ka.b@b729n
+        // § fz8r6d2ka.b@ryxyd
         let mut file = match fs::OpenOptions::new()
             .write(true)
             .create_new(true)

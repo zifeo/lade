@@ -28,7 +28,7 @@ pub fn run_guard(args: &[OsString]) -> ! {
         );
         std::process::exit(2);
     };
-    // § n6qm5smv5.d@rwg71
+    // § n6qm5smv5.d@edrh5
     let mut child = match Command::new(program)
         .args(rest)
         .stdin(Stdio::null())
@@ -42,7 +42,7 @@ pub fn run_guard(args: &[OsString]) -> ! {
     };
     // § end n6qm5smv5.d
     std::thread::spawn(|| {
-        // § vdbmtzqtb.a@89gnr
+        // § vdbmtzqtb.a@exbqg
         let mut sink = [0u8; 64];
         while matches!(std::io::stdin().read(&mut sink), Ok(n) if n > 0) {}
         let _ = killpg(getpgrp(), Signal::SIGKILL);

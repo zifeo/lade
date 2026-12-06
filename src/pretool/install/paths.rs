@@ -21,7 +21,7 @@ pub(super) fn install_bin() -> String {
 }
 
 pub(super) fn install_bin_from(bin: &str) -> String {
-    // § rkpfgpx72.d@4gv79
+    // § rkpfgpx72.d@wk62f
     let path = Path::new(bin);
     match path.file_name().and_then(|name| name.to_str()) {
         Some("lade" | "lade.exe") if !is_cargo_build_bin(path) => bin.to_string(),
@@ -55,13 +55,13 @@ fn is_cargo_build_bin(path: &Path) -> bool {
 
 /// User-scope hook line. May pin an installed binary. Never a cargo target.
 pub(super) fn hook_command(agent: Agent) -> String {
-    // § j0my6hfhx.a@v4dv9
+    // § j0my6hfhx.a@nnftv
     format!("{} hook --harness {}", install_bin(), agent.slug())
 }
 
 /// Project files are the shared snapshot. Always the portable `lade` name.
 pub(super) fn project_hook_command(agent: Agent) -> String {
-    // § one j0my6hfhx.a@440nj, rkpfgpx72.d@gte0w
+    // § one j0my6hfhx.a@h1nc3, rkpfgpx72.d@8m4vm
     format!("lade hook --harness {}", agent.slug())
 }
 

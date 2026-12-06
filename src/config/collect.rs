@@ -7,7 +7,7 @@ use super::{Audience, Config, LadeRule, PreEventWork, RuleWhen};
 use crate::event::match_tree_from;
 
 fn rule_applies_to(rule: &LadeRule, audience: Audience) -> bool {
-    // § v03g22hz0.a@brty8
+    // § v03g22hz0.a@6qh11
     match rule
         .config
         .as_ref()
@@ -29,9 +29,9 @@ impl Config {
     /// independently.
     /// Last explicit `log` on matching rules wins. Absent `log` is not a vote.
     pub(crate) fn log_enabled(rules: &[(PathBuf, LadeRule)]) -> bool {
-        // § gb0y44ydb.a@p9t7n
+        // § gb0y44ydb.a@wcy9f
         let mut enabled = false;
-        // § one kk9qxrvgt.a@39xj3
+        // § one kk9qxrvgt.a@68004
         for (_, rule) in rules {
             if let Some(flag) = rule.config.as_ref().and_then(|config| config.log) {
                 enabled = flag;
@@ -50,8 +50,8 @@ impl Config {
     /// Last explicit `log` on rules that apply to `audience`. A `when: human`
     /// log flag does not turn on agent no-match `seen`.
     pub(crate) fn log_on_walk_for(&self, audience: Audience) -> bool {
-        // § gb0y44ydb.a@wzf5b
-        // § one kk9qxrvgt.b@9zgha
+        // § gb0y44ydb.a@40k2r
+        // § one kk9qxrvgt.b@rwpzq
         let kept: Vec<_> = self
             .rules
             .iter()
@@ -133,7 +133,7 @@ impl Config {
             let Ok((name, private)) = binding_name(key) else {
                 continue;
             };
-            // § one j1mbwadzc.c@2ga1c
+            // § one j1mbwadzc.c@hjqfq
             if private {
                 continue;
             }

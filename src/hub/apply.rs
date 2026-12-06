@@ -54,7 +54,7 @@ impl Cache {
     ) -> Self {
         // A hub with no memory guard caches nothing: no call, no spawn.
         if matches!(super::memory_guard(), super::MemoryGuard::Off { .. }) {
-            // § kgejwr97c.c@7s734
+            // § kgejwr97c.c@g6mpa
             return Self {
                 planned: Vec::new(),
             };
@@ -62,7 +62,7 @@ impl Cache {
         let user = saved_user.clone().unwrap_or_default();
         let scope = cwd.to_string_lossy().into_owned();
         // A window only adds bodies: none under any window, no hub call.
-        // § b0wwfx9g0.d@kdzhg
+        // § b0wwfx9g0.d@ddemk
         let any_window = RuleTtl::Window(chrono::Duration::hours(24));
         if plan(
             &scope,
@@ -88,11 +88,11 @@ impl Cache {
         let mut hit = CacheHit::empty();
         for body in &self.planned {
             let Some(values) = get_body(body) else {
-                // § e9ee1e4md.b@87n3k
+                // § e9ee1e4md.b@70x1h
                 continue;
             };
             for (name, value) in values {
-                // § je3g2tk0d.c@m4ada
+                // § je3g2tk0d.c@74d2x
                 if body.names.iter().any(|n| n == &name) {
                     hit.keys.insert(name.clone());
                     hit.values.insert(name, value);
@@ -106,7 +106,7 @@ impl Cache {
         // A Put restarts the row's clock, so a body any value of which the
         // hub served is not put again: its other names are fetched on each
         // command until the row expires.
-        // § hadg0brg4.a@cj944
+        // § hadg0brg4.a@475n9
         let pending = self
             .planned
             .iter()
@@ -172,20 +172,20 @@ impl EvalCache {
         ttl: &RuleTtl,
         saved_user: &Option<String>,
     ) -> anyhow::Result<Option<Self>> {
-        // § one y8w7xhrr1.a@m818y
+        // § one y8w7xhrr1.a@4ems4
         let Some(ttl_ms) = ttl.ttl_ms() else {
             return Ok(None);
         };
-        // § one y8w7xhrr1.b@btsdp
+        // § one y8w7xhrr1.b@ca21z
         if !uri_is_cacheable(uri, Some(ttl), None) {
-            // § xrjs58t2q.c@vk4ht
+            // § xrjs58t2q.c@wkcec
             anyhow::bail!("--ttl: this URI is never cached");
         }
         if matches!(super::memory_guard(), super::MemoryGuard::Off { .. }) {
-            // § kgejwr97c.c@xb39x
+            // § kgejwr97c.c@d24t1
             return Ok(None);
         }
-        // § y8w7xhrr1.d@tjfrb
+        // § y8w7xhrr1.d@72awz
         Ok(Some(Self {
             cwd: crate::hub::scope(cwd),
             uri: uri.to_string(),
@@ -195,7 +195,7 @@ impl EvalCache {
     }
 
     fn get(&self) -> Req {
-        // § y8w7xhrr1.c@csjxn
+        // § y8w7xhrr1.c@fyd90
         Req::Get {
             cwd: self.cwd.clone(),
             path: String::new(),
@@ -208,7 +208,7 @@ impl EvalCache {
 
     pub fn lookup(&self) -> Option<String> {
         let Rep::Hit { bindings } = rpc(self.get())? else {
-            // § e9ee1e4md.b@pysza
+            // § e9ee1e4md.b@tspks
             return None;
         };
         let (_, value) = bindings.into_iter().find(|(name, _)| name == &self.uri)?;
@@ -217,7 +217,7 @@ impl EvalCache {
 
     /// Waits for a cold hub: the user asked for this value to stay.
     pub fn store(&self, value: &str) {
-        // § one y8w7xhrr1.c@fsj84, y8w7xhrr1.e@adz7y
+        // § one y8w7xhrr1.c@5c2cm, y8w7xhrr1.e@6n25j
         let _ = rpc_within(
             Req::Put {
                 cwd: self.cwd.clone(),
@@ -252,7 +252,7 @@ fn plan(
     let mut owner: HashMap<String, usize> = HashMap::new();
     let mut bodies = Vec::new();
     for (dir, rule_pattern, rule) in patterned {
-        // § b0wwfx9g0.c@8dj1n
+        // § b0wwfx9g0.c@4rxc8
         let Some(ttl_ms) = body_put_ttl_ms(rule, session) else {
             for name in rule_secret_names(rule, saved_user) {
                 owner.remove(&name);
@@ -301,7 +301,7 @@ fn plan(
             names,
         });
     }
-    // § je3g2tk0d.c@mhddk
+    // § je3g2tk0d.c@yfv6t
     for (idx, body) in bodies.iter_mut().enumerate() {
         body.names.retain(|name| owner.get(name) == Some(&idx));
     }
