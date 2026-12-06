@@ -25,7 +25,7 @@ const SSH_VALUED: &str = "BbcDEeFIiJLlmOoPpQRSWw";
 // stdin, the background, a subsystem or stdio forward in place of the
 // command, a control command, or a printed config in place of a session.
 // Lade's own `-o` come first and win over the caller's.
-// § bhj0hmdfv.a@7n7aa
+// § bhj0hmdfv.a@zsvjm
 const SSH_REFUSED: &str = "tNnfsWOG";
 // § end bhj0hmdfv.a
 const SSH_REFUSED_OPTIONS: &[&str] = &[
@@ -66,7 +66,7 @@ const TSH_REFUSED: &[&str] = &[
 ];
 
 impl Transport {
-    // § bhj0hmdfv@rj8kn
+    // § bhj0hmdfv@khbb8
     pub(crate) fn parse(argv: &[String]) -> Result<Self> {
         match argv {
             [ssh, rest @ ..] if ssh == "ssh" => parse_ssh(rest).map(|destination| Self {
@@ -82,7 +82,7 @@ impl Transport {
                 })
             }
             [] => bail!("lade connect needs a transport after `--`: {ACCEPTED}."),
-            // § bhj0hmdfv.b@ahyek
+            // § bhj0hmdfv.b@dycax
             [program, ..] => bail!(
                 "lade connect runs over {ACCEPTED}, not `{program}`: they authenticate the host before the link carries anything."
             ),

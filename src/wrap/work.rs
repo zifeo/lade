@@ -29,7 +29,7 @@ impl ProviderWork {
 
     /// A secret or a tunnel to hand the command.
     pub(super) fn prepares_bindings(&self) -> bool {
-        // § bvttr6qk1.a@p37ya
+        // § bvttr6qk1.a@a8zn3
         !self.secrets.is_empty() || !self.network_bindings.is_empty()
     }
 
@@ -78,9 +78,9 @@ pub(super) fn rules_at<'l>(
     current_dir: &Path,
     command: &'l str,
 ) -> Result<(PathBuf, &'l str, Option<crate::config::Config>)> {
-    // § g6sqmp8tb.d@311ns
+    // § g6sqmp8tb.d@2epvf
     let (dir, matched) = crate::pretool::run_dir(current_dir, command);
-    // § one y4zs3xgg4.c@fx408
+    // § one y4zs3xgg4.c@yh6e9
     let moved = if dir == current_dir {
         None
     } else {
@@ -92,7 +92,7 @@ pub(super) fn rules_at<'l>(
 /// A ticket is one command's plan: a pending pre-exec ticket still in
 /// `LADE_T` must not hand its disclaimer or secrets to the next line.
 pub(super) fn ticket_ready(id: Option<&str>, command: &str) -> bool {
-    // § nv6nfbbs2.a@69yea
+    // § nv6nfbbs2.a@y0fv6
     id.filter(|id| ticket::exists(id))
         .and_then(|id| ticket::read(id).ok())
         .is_some_and(|pre| pre.command == command)
@@ -180,7 +180,7 @@ pub(super) async fn resolve_provider_work(
     use_ticket: bool,
     saved_user: &Option<String>,
 ) -> Result<Option<ProviderWork>> {
-    // § g6sqmp8tb.a@th638
+    // § g6sqmp8tb.a@858p1
     if use_ticket
         && let Some(id) = ticket_id
         && let Ok(pre) = ticket::read(id)

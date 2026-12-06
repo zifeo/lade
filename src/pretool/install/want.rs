@@ -22,7 +22,7 @@ pub(super) fn want(agent: Agent, scope: Scope, dest: &Path) -> Result<Want> {
     Ok(match (scope, agent) {
         (Scope::User, _) => Want::Command(hook_command(agent), scope),
         (Scope::Project, Agent::Claude) => match committed(dest)? {
-            // § dpgrarwms.b@d02pf
+            // § dpgrarwms.b@ryaw6
             Some(committed) => Want::Copy(committed),
             None => Want::Command(project_hook_command(agent), scope),
         },

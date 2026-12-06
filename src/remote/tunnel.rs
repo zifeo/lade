@@ -75,14 +75,14 @@ async fn open(
 /// Exits once the laptop tunnel or the link is gone, and the hub restarts
 /// it as it restarts any provider.
 pub(crate) async fn run(uri: &str, walk: &str, listen: &Path) -> Result<i32> {
-    // § aswq5qe7f@t5d41
+    // § aswq5qe7f@t3j61
     let Some(attached) = attached() else {
         bail!("This machine is not attached to a laptop: {uri} has no provider here.");
     };
     let (tunnel, mut control) = match open(&attached, walk, uri, false).await {
         Ok(opened) => opened,
         Err(e) => {
-            // § aswq5qe7f.b@e16fr
+            // § aswq5qe7f.b@wgw8w
             // The laptop already retried: a retry here would start a fresh,
             // silent log that the hub's budget ends with, losing this error.
             // Pending, this child's log is what the budget reports.

@@ -51,7 +51,7 @@ fn print_remote(out: &Printer, remote: &super::RemoteStatus) {
 fn print_lade(out: &Printer, report: &StatusReport) {
     let v = &report.version;
     out.heading(&format!("Lade {}", v.current));
-    // § rbzjhj8tk.d@60wfc
+    // § rbzjhj8tk.d@cr6mr
     let latest = match (&v.latest, v.update_available) {
         (Some(latest), true) => format!("{latest} (update available. run `lade upgrade`)"),
         (Some(latest), false) => format!("{latest} (up to date)"),
@@ -179,7 +179,7 @@ fn print_hub(out: &Printer, hub: &HubStatus, config: &GlobalConfigInfo) {
     out.blank();
     out.heading("Hub");
     let info = &hub.info;
-    // § rbzjhj8tk.a@rw89c
+    // § rbzjhj8tk.a@s26p6
     let state = match (info.state, info.pid) {
         (HubState::Down, _) => "down".to_string(),
         (HubState::Stale, _) => "stale".to_string(),
@@ -187,7 +187,7 @@ fn print_hub(out: &Printer, hub: &HubStatus, config: &GlobalConfigInfo) {
         (HubState::Up, None) => "up".to_string(),
     };
     // § end rbzjhj8tk.a
-    // § cfan04ksd.e@r79cx
+    // § cfan04ksd.e@64st4
     let mut max_cache = match (&config.max_cache_error, config.max_cache_ms) {
         (Some(err), _) => format!("invalid, cache off: {err}"),
         (None, None) => "none (`max_cache` in config caps every ttl)".to_string(),
@@ -345,7 +345,7 @@ fn print_project(out: &Printer, report: &StatusReport) {
 
 fn memory_line(guard: &crate::hub::MemoryGuard) -> String {
     use crate::hub::MemoryGuard;
-    // § rbzjhj8tk.b@vyav1
+    // § rbzjhj8tk.b@6fkp1
     match guard {
         MemoryGuard::HardenedRuntime => "cache on: hardened runtime, no debugger attaches".into(),
         MemoryGuard::NotDumpable => "cache on: hub not dumpable, no debugger attaches".into(),
@@ -355,7 +355,7 @@ fn memory_line(guard: &crate::hub::MemoryGuard) -> String {
 }
 
 pub(super) fn committed_flag(present: bool, blocking: bool, unreadable: bool) -> &'static str {
-    // § khcwz2ec3.d@0vaqx
+    // § khcwz2ec3.d@npce3
     match (unreadable, present, blocking) {
         (true, _, _) => "unreadable",
         (false, true, true) => "blocking",
@@ -365,7 +365,7 @@ pub(super) fn committed_flag(present: bool, blocking: bool, unreadable: bool) ->
 }
 
 pub(super) fn pretool_flag(installed: bool, current: bool, unreadable: bool) -> &'static str {
-    // § khcwz2ec3.d@h2vt0
+    // § khcwz2ec3.d@q0dbm
     match (unreadable, installed, current) {
         (true, _, _) => "unreadable",
         (false, true, true) => "current",

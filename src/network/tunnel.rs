@@ -68,7 +68,7 @@ impl Tunnel {
     /// Frees the local port now. A relayed provider stops later. Direct
     /// listens on that port, so it is stopped here.
     pub(crate) fn release_port(self) -> Provider {
-        // § ewd09vh5j.d@2z31q
+        // § ewd09vh5j.d@xm0v6
         match self.front {
             Front::Relay(relay) => {
                 drop(relay);
@@ -120,14 +120,14 @@ pub(crate) fn start_tunnel(
         let (inner, outer) = match listen_kind(&parsed.spec) {
             ListenKind::Printed => (Inner::Printed, Some(outer)),
             ListenKind::Unix => {
-                // § jfg5ews57.b@fgdet
+                // § jfg5ews57.b@bwshh
                 let file = SocketFile::create()?;
                 let endpoint = Endpoint::Unix(file.0.clone());
                 socket = Some(file);
                 (Inner::Fixed(endpoint), Some(outer))
             }
             ListenKind::Direct => {
-                // § jfg5ews57.c@nknzz
+                // § jfg5ews57.c@8sv6h
                 let host = outer.host.clone();
                 let port = outer.port;
                 (Inner::Direct(Direct::holding(outer, host, port)), None)
@@ -200,7 +200,7 @@ impl CommandTemplate {
     fn command(&self) -> Command {
         let mut command = match &self.guard {
             Some(guard) => {
-                // § vdbmtzqtb.a@w8kge
+                // § vdbmtzqtb.a@1nmwf
                 let mut command = Command::new(guard);
                 command.args([GUARD_VERB, "--"]).arg(&self.program);
                 command
@@ -208,7 +208,7 @@ impl CommandTemplate {
             None => Command::new(&self.program),
         };
         command.args(&self.args);
-        // § one n6qm5smv5.c@pxpty
+        // § one n6qm5smv5.c@c1r33
         if let Some(env) = &self.env {
             command.env_clear().envs(env.iter().map(|(k, v)| (k, v)));
         }

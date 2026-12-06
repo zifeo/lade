@@ -40,7 +40,7 @@ impl Policy {
     /// A retry that would start past the startup deadline could not listen
     /// in time, and its empty log would replace this child's error.
     pub(super) fn not_ready(&mut self, now: Duration) -> Step {
-        // § v29epeav2.c@abaqf
+        // § v29epeav2.c@yh7kb
         if !self.reported && now + self.backoff >= self.budget {
             return Step::Fail;
         }
@@ -49,7 +49,7 @@ impl Policy {
 
     /// True the first time: the caller hears the tunnel is up.
     pub(super) fn ready(&mut self) -> bool {
-        // § bkmpmswkm.a@ff7j9
+        // § bkmpmswkm.a@yn5dk
         self.backoff = INITIAL_RESTART_BACKOFF;
         !std::mem::replace(&mut self.reported, true)
     }
@@ -62,7 +62,7 @@ impl Policy {
     /// How long the next child may take to listen. A restart after
     /// readiness gets a full budget: the startup deadline is long gone.
     pub(super) fn listen_deadline(&self, now: Duration) -> Duration {
-        // § bkmpmswkm.b@y0f0k
+        // § bkmpmswkm.b@6fx4a
         if self.reported {
             now + self.budget
         } else {
@@ -77,7 +77,7 @@ impl Policy {
     }
 
     fn retry(&mut self) -> Duration {
-        // § bkmpmswkm.a@kxrsg
+        // § bkmpmswkm.a@037tk
         let delay = self.backoff;
         self.backoff = (self.backoff * 2).min(MAX_RESTART_BACKOFF);
         delay

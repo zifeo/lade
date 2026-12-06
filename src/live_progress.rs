@@ -93,7 +93,7 @@ fn start_guard(rich_tty: bool, clear_on_stop: bool) -> Guard {
 
 /// Whether progress redraws in place, and whether it prints a line per step.
 fn progress_mode(stderr_is_terminal: bool, harness: bool) -> (bool, bool) {
-    // § kgqztjzym.d@kh561
+    // § kgqztjzym.d@1rdfe
     (stderr_is_terminal && !harness, !harness)
 }
 

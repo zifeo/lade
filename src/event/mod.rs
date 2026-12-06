@@ -75,7 +75,7 @@ impl Kind {
             Kind::Seen => "seen",
             Kind::Access => "access",
             Kind::Denied => "denied",
-            // § one bvttr6qk1.f@fvrgs
+            // § one bvttr6qk1.f@vvv2g
             Kind::Remote => "remote",
         }
     }
@@ -133,7 +133,7 @@ pub fn match_tree_from(
     rules: &[(std::path::PathBuf, String, LadeRule)],
     saved_user: &Option<String>,
 ) -> Value {
-    // § j1mbwadzc.c@hvkdn
+    // § j1mbwadzc.c@dyw9v
     let mut winners = indexmap::IndexMap::<String, (PathBuf, String, String)>::new();
     for (file, pattern, rule) in rules {
         for (key, uri) in Config::public_bindings(rule, saved_user) {
@@ -143,13 +143,13 @@ pub fn match_tree_from(
     let mut grouped: indexmap::IndexMap<(PathBuf, String), Vec<Value>> = indexmap::IndexMap::new();
     for (key, (file, pattern, uri)) in winners {
         let family = crate::family::Family::of_uri(&uri);
-        // § one ezvgtge5j.a@dwtg1
+        // § one ezvgtge5j.a@7nhre
         let mut binding = json!({
             "key": key,
             "uri": uri,
             "family": family.token()
         });
-        // § j1mbwadzc.d@0sqsd
+        // § j1mbwadzc.d@e5r1e
         let implied = crate::mise::implied_package(&uri);
         let package = implied.or_else(|| {
             if family == crate::family::Family::Package && crate::mise::looks_like_spec(&uri) {
@@ -183,7 +183,7 @@ pub fn match_tree_from(
 
 /// Set `cached: true` on public bindings that came from the hub.
 pub fn mark_cached(matches: &mut Value, keys: &std::collections::HashSet<String>) {
-    // § cj4kjwcp7.b@myffz
+    // § cj4kjwcp7.b@jg7n2
     if keys.is_empty() {
         return;
     }
@@ -227,7 +227,7 @@ pub fn display_line(command: &str, argv: Option<&Value>) -> Option<String> {
 
 /// `prepared`: Lade applied a pin or hydrated a secret or tunnel for the command.
 pub fn logged_kind(prepared: bool) -> Kind {
-    // § bvttr6qk1.a@wn62s
+    // § bvttr6qk1.a@stwnp
     if prepared { Kind::Access } else { Kind::Seen }
 }
 

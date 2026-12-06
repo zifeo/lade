@@ -63,7 +63,7 @@ impl Provider for Infisical {
     }
 
     fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.a@28xag
+        // § j5kahfy4q.a@et3az
         super::PROVIDER_TIMEOUT
     }
 

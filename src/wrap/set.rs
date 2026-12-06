@@ -38,7 +38,7 @@ pub async fn handle_set(
     current_dir: PathBuf,
     notice: bool,
 ) -> Result<Option<VersionLedger>> {
-    // § gy20cgb72.e@7dhsd
+    // § gy20cgb72.e@5vhw3
     // A pending ticket is this shell's withheld line. Any other ticket in
     // `LADE_T` came down from an outer shell's command, which still runs.
     let pending = ctx
@@ -54,13 +54,13 @@ pub async fn handle_set(
         ..ctx.clone()
     };
     // § end gy20cgb72.e
-    // § one qmybbcmkx.a@dvqmp
+    // § one qmybbcmkx.a@d839s
     println!("{}", shell.unset(unset));
     let config = match config {
         Ok(config) => config,
         Err(error) => {
-            // § y4zs3xgg4.d@rw6bd
-            // § one y4zs3xgg4.f@7z5dh
+            // § y4zs3xgg4.d@e80kg
+            // § one y4zs3xgg4.f@5n35e
             crate::config::load_error_box(error)
                 .line("")
                 .line(OFF_WAY_OUT)
@@ -72,7 +72,7 @@ pub async fn handle_set(
     match set_env(ctx, config, shell, commands, current_dir, notice).await {
         Ok(slot) => Ok(slot),
         Err(error) => {
-            // § t7kcndtra.a@3sy46
+            // § t7kcndtra.a@csexq
             MessageBox::new()
                 .error()
                 .paragraph(error.to_string())
@@ -97,7 +97,7 @@ async fn set_env(
     let use_ticket = ticket_ready(ctx.ticket_id.as_deref(), &command);
     let saved_user = crate::config::saved_user().await?;
     let original_path = std::env::var("PATH").ok();
-    // § s6j22qtcr.b@kvtge
+    // § s6j22qtcr.b@6p7xw
     let mut keys = preexec_keys(ctx, Some(shell));
     let pins = tokio::select! {
         pins = apply_pins(
@@ -127,10 +127,10 @@ async fn set_env(
     let work = match work {
         Some(work) => work,
         None => {
-            // § mzce8bpjn.b@x5wgb
+            // § mzce8bpjn.b@1wr35
             emit_seen_if_walk_log(config, ctx, &command, &current_dir, &saved_user, None);
             if pins.is_empty() {
-                // § f18xcggkd.a@c4jmv
+                // § f18xcggkd.a@2tmvt
                 println!("{}", shell.set(HashMap::new()));
                 return Ok(None);
             }
@@ -152,7 +152,7 @@ async fn set_env(
         }
     };
     if !work.needs_providers() {
-        // § mzce8bpjn.b@w8m67
+        // § mzce8bpjn.b@xdagj
         event::emit_if(
             work.log,
             work_event(
@@ -168,7 +168,7 @@ async fn set_env(
             ),
         );
         if pins.is_empty() {
-            // § f18xcggkd.a@jt0ea
+            // § f18xcggkd.a@538eb
             println!("{}", shell.set(HashMap::new()));
             return Ok(None);
         }
@@ -189,7 +189,7 @@ async fn set_env(
     }
 
     let diary = Diary::open(work.log, &current_dir);
-    // § one bvttr6qk1.a@r0cse
+    // § one bvttr6qk1.a@fzeht
     let prepared = !pins.is_empty() || work.prepares_bindings();
     let mut pre = pre_event_from_work(
         &command,
@@ -202,7 +202,7 @@ async fn set_env(
     // Before the ticket: an error past its write would leave it behind.
     let patterned = config.collect_for_with_pattern(matched, ctx.audience)?;
     let id = write_ticket(ctx, &pre)?;
-    // § f18xcggkd.a@ravng
+    // § f18xcggkd.a@xe2b0
     let uses_hub = work.needs_inject() || !pins.is_empty();
     let slot = if uses_hub {
         put_first_t(&id, notice)
@@ -211,11 +211,11 @@ async fn set_env(
     };
     // § end f18xcggkd.a
 
-    // § betd87z6r.d@dpj5c
+    // § betd87z6r.d@s3dke
     if let Err(e) = prompt::resolve_disclaimers(ctx, &work.disclaimers, &command).await {
         if e.downcast_ref::<prompt::DisclaimerWithheld>().is_some() {
-            // § t7kcndtra.c@9cqsd
-            // § one bvttr6qk1.b@j0sda
+            // § t7kcndtra.c@0nz1e
+            // § one bvttr6qk1.b@f8594
             diary.write(|| {
                 work_event(
                     ctx,
@@ -240,7 +240,7 @@ async fn set_env(
             );
             super::refuse_preexec(shell, crate::exit_codes::DISCLAIMER_WITHHELD);
         }
-        // § gy20cgb72.c@wt13r
+        // § gy20cgb72.c@h40kh
         crate::hub::unlink_t(&id);
         let _ = ticket::unlink(&id);
         return Err(e);
@@ -249,7 +249,7 @@ async fn set_env(
     let tunnel_cwd = current_dir.clone();
     // A pending ticket from another directory still in `LADE_T`: its cache
     // body is another rule's.
-    // § nv6nfbbs2.b@x2f30
+    // § nv6nfbbs2.b@rxx53
     let same_rules = work
         .cwd
         .as_ref()
@@ -280,15 +280,15 @@ async fn set_env(
     // § end betd87z6r.d
     else {
         // The human chose to run it without Lade: the shell gets nothing.
-        // § one ntr20kvnb.b@bqp2k, kk9qxrvgt@h9shp
+        // § one ntr20kvnb.b@v4m2e, kk9qxrvgt@e615c
         return Ok(slot);
     };
     let started = std::time::Instant::now();
     let refused = show_loader_warnings(ctx, &warnings).await;
     super::log_phase("warnings", started);
     if refused {
-        // § gy20cgb72.c@85ngr
-        // § one fz8r6d2ka.d@fyfwq
+        // § gy20cgb72.c@720h8
+        // § one fz8r6d2ka.d@7wg76
         let _ = remove_files(&mut files.keys());
         crate::hub::unlink_t(&id);
         let _ = ticket::unlink(&id);
@@ -305,9 +305,9 @@ async fn set_env(
         }
         super::log_phase("ticket", started);
         let mut matches = work.matches;
-        // § cj4kjwcp7.b@kqpxy
+        // § cj4kjwcp7.b@qbstn
         event::mark_cached(&mut matches, &cached);
-        // § mzce8bpjn.b@k4b03
+        // § mzce8bpjn.b@war6p
         diary.write(|| {
             work_event(
                 ctx,
@@ -325,7 +325,7 @@ async fn set_env(
         let line = stamp_preexec(shell, env, &id, original_path)?;
         // § end mzce8bpjn.b
         // The shell gets LADE_T from this line, so `lade unset` can release.
-        // § gv81k6nf4.b@f4jtz
+        // § gv81k6nf4.b@600t1
         detached.hand_to_shell(&id)?;
         Ok(line)
         // § end gv81k6nf4.b
@@ -337,8 +337,8 @@ async fn set_env(
         }
         // No LADE_T reaches the shell, so `lade unset` never runs for it.
         Err(e) => {
-            // § gy20cgb72.c@jc7w1
-            // § one fz8r6d2ka.d@52cyw
+            // § gy20cgb72.c@1xas8
+            // § one fz8r6d2ka.d@akv9z
             let _ = remove_files(&mut files.keys());
             crate::hub::unlink_t(&id);
             let _ = ticket::unlink(&id);
@@ -351,7 +351,7 @@ async fn set_env(
 /// pending ticket's hub copy is left to the hub's expiry: readers read the
 /// file, and a line with no hub work must not connect to drop it.
 fn write_ticket(ctx: &InvocationContext, pre: &ticket::PreEvent) -> Result<String> {
-    // § f18xcggkd.a@3chxx
+    // § f18xcggkd.a@fqejm
     let id = ticket::write(pre)?;
     if let Some(pending) = ctx.ticket_id.as_deref() {
         let _ = ticket::unlink(pending);
@@ -360,7 +360,7 @@ fn write_ticket(ctx: &InvocationContext, pre: &ticket::PreEvent) -> Result<Strin
 }
 
 fn put_first_t(id: &str, notice: bool) -> Option<VersionLedger> {
-    // § jpm1fzdj4.a@c0s33
+    // § jpm1fzdj4.a@04sye
     if notice {
         return crate::hub::put_t_notice(id);
     }
@@ -390,7 +390,7 @@ fn stamp_preexec(
     ticket_id: &str,
     original_path: Option<String>,
 ) -> Result<String> {
-    // § jfxr4rmae.b@mh293
+    // § jfxr4rmae.b@ce8va
     env.insert(crate::preexec::LADE_T.to_string(), ticket_id.to_string());
     let mut previous = env
         .keys()

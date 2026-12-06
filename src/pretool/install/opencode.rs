@@ -73,7 +73,7 @@ impl OpenCodeApi {
 }
 
 fn detect() -> Result<OpenCodeApi> {
-    // § heg7hfveq.a@t598m
+    // § heg7hfveq.a@cf4bw
     let output = std::process::Command::new("opencode")
         .arg("--version")
         .output()
@@ -142,7 +142,7 @@ fn pin(snapshot: &str, bin: &str) -> String {
 /// One of our snapshots, current or released, whatever binary it pins.
 /// Refresh leaves any other content alone: it was edited by hand.
 pub(super) fn is_pristine(content: &str) -> bool {
-    // § khcwz2ec3.b@tb5gd
+    // § khcwz2ec3.b@fe6rf
     let Some(api) = OpenCodeApi::of(content) else {
         return false;
     };

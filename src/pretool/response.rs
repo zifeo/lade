@@ -26,7 +26,7 @@ pub(super) fn format_allow_verb(platform: &Platform) -> String {
 }
 
 pub(super) fn format_modify(platform: &Platform, tool_input: &Value, new_command: &str) -> String {
-    // § j0my6hfhx.c@sb6xb
+    // § j0my6hfhx.c@ws6k3
     let mut updated = tool_input.clone();
     updated["command"] = json!(new_command);
 
@@ -45,7 +45,7 @@ pub(super) fn format_modify(platform: &Platform, tool_input: &Value, new_command
 }
 
 pub(super) fn allow(platform: Option<Platform>) -> String {
-    // § f7eb9ymg0.b@tygcd
+    // § f7eb9ymg0.b@1835d
     match platform {
         Some(platform) => format_allow(&platform),
         None => String::new(),
@@ -53,7 +53,7 @@ pub(super) fn allow(platform: Option<Platform>) -> String {
 }
 
 pub(super) fn allow_verb(platform: Option<Platform>) -> String {
-    // § f7eb9ymg0.b@2gpqt
+    // § f7eb9ymg0.b@qheyw
     match platform {
         Some(platform) => format_allow_verb(&platform),
         None => "{}".to_string(),
@@ -61,7 +61,7 @@ pub(super) fn allow_verb(platform: Option<Platform>) -> String {
 }
 
 pub(super) fn modify(platform: Option<Platform>, tool_input: &Value, new_command: &str) -> String {
-    // § f7eb9ymg0.b@tj9q3
+    // § f7eb9ymg0.b@7ate5
     match platform {
         Some(platform) => format_modify(&platform, tool_input, new_command),
         None => format_modify(&Platform::ClaudeCode, tool_input, new_command),
@@ -76,7 +76,7 @@ pub(super) fn deny(
     failing: &str,
     reason: &str,
 ) -> String {
-    // § j0my6hfhx.d@x1g27
+    // § j0my6hfhx.d@y85ye
     match platform.unwrap_or(Platform::ClaudeCode) {
         Platform::ClaudeCode | Platform::Codex => hook_specific(json!({
             "permissionDecision": "deny",

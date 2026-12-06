@@ -14,7 +14,7 @@ use crate::ticket;
 /// pending one, its withheld line. A ticket of another command came down
 /// from an outer shell, whose command still runs and still needs it.
 fn own_ticket<'a>(ctx: &'a InvocationContext, command: &str) -> Option<&'a str> {
-    // § gy20cgb72.e@em8gv
+    // § gy20cgb72.e@wpntj
     ctx.ticket_id
         .as_deref()
         .filter(|id| ticket::is_id(id))
@@ -23,7 +23,7 @@ fn own_ticket<'a>(ctx: &'a InvocationContext, command: &str) -> Option<&'a str> 
 
 /// The `.file` outputs the ticket records, which Lade wrote for this line.
 fn ticket_output_files(id: Option<&str>) -> HashMap<PathBuf, ()> {
-    // § fz8r6d2ka.e@0kzpe
+    // § fz8r6d2ka.e@qak3a
     let Some(pre) = id.and_then(|id| ticket::read(id).ok()) else {
         return HashMap::new();
     };
@@ -77,7 +77,7 @@ pub fn handle_unset(ctx: &InvocationContext, shell: &Shell, commands: Vec<String
     let command = commands.join(" ");
     let id = own_ticket(ctx, &command);
     let files = ticket_output_files(id);
-    // § jfxr4rmae.b@q2sx9
+    // § jfxr4rmae.b@99zen
     // A nested shell inherits the outer line's snapshot: when its own
     // `lade set` failed before it printed, that snapshot is still there.
     let restore = match std::env::var(crate::preexec::LADE_RESTORE) {
@@ -89,7 +89,7 @@ pub fn handle_unset(ctx: &InvocationContext, shell: &Shell, commands: Vec<String
         },
     };
     // § end jfxr4rmae.b
-    // § qmybbcmkx.b@sf4d6
+    // § qmybbcmkx.b@fnd3b
     let smashed = matches!(restore, Some(Err(())));
     if smashed {
         message_box::MessageBox::new()
@@ -104,19 +104,19 @@ pub fn handle_unset(ctx: &InvocationContext, shell: &Shell, commands: Vec<String
     });
     // § end qmybbcmkx.b
     if let Some(id) = id {
-        // § gy20cgb72.b@b9qk1
+        // § gy20cgb72.b@w7zjt
         stop_legacy_providers(id);
         crate::hub::tunnel_release(id);
-        // § one f18xcggkd.b@8ttn5
+        // § one f18xcggkd.b@kc85t
         // silcrow:follow
         crate::hub::unlink_t(id);
         let _ = ticket::unlink(id);
     }
-    // § one fz8r6d2ka.d@n6sgn
+    // § one fz8r6d2ka.d@44nfx
     // The restore line still goes out: the shell must lose the values even
     // when a file stays.
     let removed = remove_files(&mut files.keys());
-    // § jfxr4rmae.b@41vnb
+    // § jfxr4rmae.b@p2979
     // An inherited config belongs to the outer line, whose pins still run.
     let own_mise_config = match &restore {
         Some(Ok(payload)) => payload.env.contains_key(crate::mise::LADE_MISE_CONFIG),
@@ -144,7 +144,7 @@ pub fn handle_unset(ctx: &InvocationContext, shell: &Shell, commands: Vec<String
         .join(";");
     println!("{line}");
     removed?;
-    // § one qmybbcmkx.b@xhf9t
+    // § one qmybbcmkx.b@5b1tn
     if smashed {
         std::process::exit(crate::exit_codes::FAILURE);
     }

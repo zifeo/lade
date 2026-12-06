@@ -17,7 +17,7 @@ const VERBS: &[&str] = &[
 /// and sh exec the last command of a `-c` line in place of themselves
 /// (Codex runs `zsh -lc '<rewrite>'`). A command after Lade keeps the
 /// harness shell; `&& true` keeps Lade's exit status, fish included.
-// § one bwgf7z8q5.a@9b5ef
+// § one bwgf7z8q5.a@52zza
 const REWRITE_TAIL: &str = " && true";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,7 +39,7 @@ impl Class {
 }
 
 pub(super) fn classify(command: &str) -> Class {
-    // § hk9h1sqyt.b@2j39q
+    // § hk9h1sqyt.b@eee2k
     let mut current = command.trim().to_string();
     for _ in 0..8 {
         match classify_once(&current) {
@@ -73,7 +73,7 @@ fn classify_once(command: &str) -> Class {
         let Some((tok, after)) = split_token(rest) else {
             return Class::Empty;
         };
-        // § ac9463jhq.a@pdw8e
+        // § ac9463jhq.a@44cj4
         if tok == "--pretool" {
             pretool = true;
             rest = after.trim_start();
@@ -152,7 +152,7 @@ fn is_verb(tok: &str) -> bool {
 }
 
 pub(super) fn sanitize_env_prefix(prefix: &str) -> String {
-    // § hk9h1sqyt.c@5ac80
+    // § hk9h1sqyt.c@cf1t4
     prefix
         .split_whitespace()
         .filter(|assign| {
@@ -173,7 +173,7 @@ pub(super) fn join_prefix(prefix: &str, command: &str) -> String {
 }
 
 pub(super) fn wrap_ticket(bin: &str, id: &str, inner: &str) -> String {
-    // § g6sqmp8tb.b@wqx14
+    // § g6sqmp8tb.b@70x4p
     format!(
         "{} --pretool={} '{}'{REWRITE_TAIL}",
         bin,
@@ -183,7 +183,7 @@ pub(super) fn wrap_ticket(bin: &str, id: &str, inner: &str) -> String {
 }
 
 pub(super) fn wrap_idless(bin: &str, inner: &str) -> String {
-    // § g6sqmp8tb.b@0vdst
+    // § g6sqmp8tb.b@b8sk3
     format!(
         "{} --pretool -- '{}'{REWRITE_TAIL}",
         bin,

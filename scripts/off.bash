@@ -1,11 +1,11 @@
 # The line that evaluates this code went through the hook: restore the
 # shell now, since the after-hook is gone once it ends.
-# § one jfxr4rmae.b@94z7j
+# § one jfxr4rmae.b@rq4kz
 if declare -F precmd_lade >/dev/null; then
     precmd_lade
 fi
 # ${arr[@]/name/} is replace, not delete, and leaves empty slots.
-# § vqrcg1d6p.b@pctz3
+# § vqrcg1d6p.b@r09eb
 __lade_keep=()
 for __f in "${preexec_functions[@]}"; do
     [ "$__f" = "preexec_lade" ] || __lade_keep+=("$__f")

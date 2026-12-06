@@ -4,7 +4,7 @@ use sha2::{Digest, Sha256};
 
 /// SHA-256 of every yaml on the CWD→HOME walk. Comments change the hash.
 pub fn hash_yaml_files(files: &[impl AsRef<Path>]) -> [u8; 32] {
-    // § je3g2tk0d.b@vd3pd
+    // § je3g2tk0d.b@rdynh
     let read = files
         .iter()
         .map(|file| {

@@ -83,7 +83,7 @@ impl PreEventWork {
     /// Secrets, tunnels, or a disclaimer. `log` / `when` / `silent` alone
     /// do not need a wrap.
     pub(crate) fn needs_inject(&self) -> bool {
-        // § hk9h1sqyt.a@dbbbq
+        // § hk9h1sqyt.a@e8y7n
         !self.secrets.is_empty() || !self.network.is_empty() || !self.disclaimers.is_empty()
     }
 }
@@ -141,7 +141,7 @@ impl Config {
 /// = one invocation) should resolve it once and pass it down rather than
 /// calling this repeatedly.
 pub(crate) async fn saved_user() -> Result<Option<String>> {
-    // § dcrxp986s.b@9r0ap
+    // § dcrxp986s.b@0vwpc
     // silcrow:follow
     GlobalConfig::resolved_user()
 }

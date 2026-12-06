@@ -67,7 +67,7 @@ pub fn detect(
         other => other,
     };
     let audience = audience_of(via);
-    // § kgqztjzym.c@jwz05
+    // § kgqztjzym.c@1zvwb
     let can_prompt = matches!(command, Command::Inject(_) | Command::Approve { .. })
         && stdin_is_terminal
         && stderr_is_terminal
@@ -83,11 +83,11 @@ pub fn detect(
 
 fn audience_of(via: Via) -> Audience {
     match via {
-        // § kgqztjzym.a@5chnd
+        // § kgqztjzym.a@8e41r
         Via::Pretool | Via::Mcp => Audience::Agent,
         Via::Preexec | Via::Organic => Audience::Human,
         Via::Unknown => {
-            // § kgqztjzym.b@e6ckv
+            // § kgqztjzym.b@jrm0j
             if agent_signal().is_some() {
                 Audience::Agent
             } else {
@@ -100,7 +100,7 @@ fn audience_of(via: Via) -> Audience {
 /// The audience of a command line clap refused: the same signals as
 /// [`detect`], read from the subcommand clap still recognised.
 pub fn of_unparsed(argv: &[std::ffi::OsString]) -> Audience {
-    // § kgqztjzym.a@ngwpf
+    // § kgqztjzym.a@hndb0
     let matches = <crate::args::Args as clap::CommandFactory>::command()
         .ignore_errors(true)
         .try_get_matches_from(argv)
@@ -119,7 +119,7 @@ pub fn of_unparsed(argv: &[std::ffi::OsString]) -> Audience {
 }
 
 fn via(command: &Command, pretool: bool) -> Via {
-    // § kgqztjzym.a@fjy0y
+    // § kgqztjzym.a@z9q3m
     if pretool {
         return Via::Pretool;
     }
@@ -138,7 +138,7 @@ fn via(command: &Command, pretool: bool) -> Via {
 /// Cursor / Codex / OpenCode / Copilot signals.
 /// `CURSOR_VERSION` is ignored: Cursor sets it in human terminals too.
 pub(crate) fn agent_signal() -> Option<String> {
-    // § kgqztjzym.b@f2xwg
+    // § kgqztjzym.b@tyqhe
     if let Some(name) = nonempty("AI_AGENT") {
         return Some(name);
     }

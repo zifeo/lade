@@ -118,7 +118,7 @@ impl Provider for Bitwarden {
     }
 
     fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.a@r58h9
+        // § j5kahfy4q.a@ydr02
         super::PROVIDER_TIMEOUT
     }
 

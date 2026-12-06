@@ -19,7 +19,7 @@ impl Choice {
 }
 
 pub(super) fn decide(snap: &Snapshot, key: &str, spec: Spec, yaml: bool) -> Choice {
-    // § ba4zs2twj.d@75bbg
+    // § ba4zs2twj.d@02r11
     if yaml {
         return Choice::Pin(spec);
     }

@@ -41,7 +41,7 @@ pub(super) async fn pin_command(
     );
     let resolve_version = || {
         if lock_ok {
-            // § byd2nhybz.e@d390v
+            // § byd2nhybz.e@0m1ef
             found
                 .as_ref()
                 .map(|(_, slot)| slot.version.clone())
@@ -59,7 +59,7 @@ pub(super) async fn pin_command(
         return activate(bin_dir, &spec, &installs, cwd, &lookup_version, false).await;
     }
     if !allow_install {
-        // § rtcp7pj7e.b@ehng1
+        // § rtcp7pj7e.b@jrc7m
         return Err(Error::box_lines([
             format!("locked {key} is missing."),
             String::new(),
@@ -68,7 +68,7 @@ pub(super) async fn pin_command(
         ]));
     }
     ensure::require_for_inject().await?;
-    // § rtcp7pj7e.a@c17pc
+    // § rtcp7pj7e.a@qg2we
     let installed_version = if let (true, Some((path, slot))) = (lock_ok, found.as_ref()) {
         let locked_spec = spec::at_version(&spec, &slot.version);
         if lock::is_generated(path) {
@@ -107,7 +107,7 @@ fn rewrite_floating_yaml(
     spec: &spec::Spec,
     resolved: &str,
 ) -> Result<(), Error> {
-    // § h01jcjwrv.c@4zq2s
+    // § h01jcjwrv.c@dzk9g
     if !spec::version_is_floating(&spec.version) || resolved == spec.version {
         return Ok(());
     }
@@ -141,7 +141,7 @@ async fn activate(
     resolved: &str,
     capture_env: bool,
 ) -> Result<Outcome, Error> {
-    // § aq3qybz6p.a@htnwj
+    // § aq3qybz6p.a@8ya63
     let env_spec = spec_for_env(spec, resolved);
     let extra = match env::load(&env_spec) {
         Some(map) => map,

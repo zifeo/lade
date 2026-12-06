@@ -73,7 +73,7 @@ else
 fi
 
 if [ "${PLATFORM:-x}" = "x" ]; then
-  # § mqnfssecp.b@6yzn2
+  # § mqnfssecp.b@v9faa
   case "$(uname -s | tr '[:upper:]' '[:lower:]')" in
   "linux")
     case "$MACHINE" in
@@ -122,7 +122,7 @@ EOF
 fi
 
 printf "Detected version: %s\n" "$VERSION"
-# § tp05szjjy.a@wra3a
+# § tp05szjjy.a@p70g3
 ASSET="$NAME-v$VERSION-$PLATFORM"
 DOWNLOAD_URL="$RELEASE_URL/download/v$VERSION/$ASSET.$EXT"
 # § end tp05szjjy.a
@@ -149,7 +149,7 @@ fi
 SHA_STATUS=$(http_status "$DOWNLOAD_URL.sha256" "$TMP_DIR/$ASSET.$EXT.sha256")
 case "$SHA_STATUS" in
 2??)
-  # § tp05szjjy.b@8jkxk
+  # § tp05szjjy.b@waqb1
   EXPECTED_SHA=$(cut -d' ' -f1 "$TMP_DIR/$ASSET.$EXT.sha256")
   if command -v sha256sum >/dev/null 2>&1; then
     ACTUAL_SHA=$(sha256sum "$TMP_DIR/$ASSET.$EXT" | cut -d' ' -f1)
@@ -183,11 +183,11 @@ EOF
   fi
   ;;
 404)
-  # § tp05szjjy.e@p32vw
+  # § tp05szjjy.e@74cwm
   printf "Warning: no checksum published (%s is missing), installing %s unverified\n" "$ASSET.$EXT.sha256" "$ASSET.$EXT" >&2
   ;;
 *)
-  # § tp05szjjy.b@e35y9
+  # § tp05szjjy.b@hd7bz
   cat >&2 <<EOF
 
 /!\\ Could not download $ASSET.$EXT.sha256 (HTTP $SHA_STATUS) /!\\
@@ -210,7 +210,7 @@ fi
 
 # need_confirm returns 0 only for interactive human terminals.
 need_confirm() {
-  # § tp05szjjy.d@wz6nx
+  # § tp05szjjy.d@6rnw3
   case "${ASSUME_YES:-}" in 1 | true) return 1 ;; esac
   # CI=false or CI=0 is not CI, as Lade itself reads it.
   case "$(printf '%s' "${CI:-}" | tr '[:upper:]' '[:lower:]')" in
@@ -222,7 +222,7 @@ need_confirm() {
 }
 
 install_extracted() {
-  # § tp05szjjy.c@7qw7q
+  # § tp05szjjy.c@erhza
   dest_dir="$1"
   run="${2-}"
   $run mv "$TMP_DIR/$EXE" "$dest_dir"
@@ -261,7 +261,7 @@ rm -r "$TMP_DIR"
 PATH_MARKER="lade-path-do-not-edit"
 
 OUT_DIR=$(realpath "$OUT_DIR")
-# § tp05szjjy.c@8qd01
+# § tp05szjjy.c@w08q4
 case ":$PATH:" in
 *":$OUT_DIR:"*) ;;
 *)

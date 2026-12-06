@@ -21,7 +21,7 @@ use crate::provider_progress::ProviderProgressSink;
 pub(super) const HUB_POLL: Duration = Duration::from_millis(50);
 // Past the supervisor's 60 s startup budget, so its error wins.
 pub(crate) const HUB_START_TIMEOUT: Duration = Duration::from_secs(70);
-// § one v29epeav2.d@gqe26
+// § one v29epeav2.d@h2srd
 const _: () =
     assert!(HUB_START_TIMEOUT.as_millis() > crate::network::process::STARTUP_TIMEOUT.as_millis());
 /// Past the remote supervisor's budget for a tunnel through the laptop.
@@ -46,7 +46,7 @@ struct Opened {
     ask: TunnelAsk,
 }
 
-// § one vpxx2dd6c.c@59zxq
+// § one vpxx2dd6c.c@b75wa
 const PORT_WAIT: Duration = Duration::from_secs(PORT_WAIT_MINUTES * 60);
 const PORT_POLL: Duration = Duration::from_millis(500);
 
@@ -75,7 +75,7 @@ pub(super) fn acquire_binding(
     };
     show(pending.clone());
     let ttl_ms = tunnel_ttl_ms(binding.ttl.as_ref(), session.as_ref());
-    // § r14dqggh2@n9f0x
+    // § r14dqggh2@a6amt
     let outcome = via_hub(
         &binding, &parsed, port, &pending, ttl_ms, &lease, stop, &show, PORT_WAIT,
     )
@@ -142,7 +142,7 @@ fn via_hub(
     } else {
         HUB_START_TIMEOUT
     };
-    // § gab93p2gf.a@rtg91
+    // § gab93p2gf.a@wzy38
     let mut ask = TunnelAsk {
         key: binding.key.clone(),
         uri: binding.uri.clone(),
@@ -166,7 +166,7 @@ fn via_hub(
                 }
                 rep = crate::hub::tunnel_open(ask.clone())?;
             }
-            // § one vpxx2dd6c.c@mfph6, ewd09vh5j.c@g43fh
+            // § one vpxx2dd6c.c@7qwfa, ewd09vh5j.c@fecee
             TunnelRep::Conflict {
                 port,
                 holder: Some((ref key, ref uri)),
@@ -201,7 +201,7 @@ fn via_hub(
 /// Its key is its own and `local=` is dropped, so it never takes a port or
 /// a tunnel of the laptop's own commands. Returns the laptop port.
 pub(crate) fn open_for_remote(host: &str, uri: &str, lease: Lease) -> Result<u16> {
-    // § aswq5qe7f.c@n5z17
+    // § aswq5qe7f.c@5n1nc
     use sha2::Digest;
     let mut url = url::Url::parse(uri)?;
     let query = url
@@ -248,7 +248,7 @@ fn launch_for(
             link_walk,
         });
     }
-    // § n6qm5smv5.a@92fcf
+    // § n6qm5smv5.a@typ0n
     match &parsed.spec {
         crate::network::types::ProviderSpec::TshKubeCluster {
             teleport_proxy,
@@ -258,7 +258,7 @@ fn launch_for(
         spec => ensure_provider_preflight(spec)?,
     }
     // § end n6qm5smv5.a
-    // § n6qm5smv5.c@vhnc8
+    // § n6qm5smv5.c@8qxc6
     Ok(TunnelLaunch {
         context: kube_context(&parsed.spec)?,
         env,
@@ -283,7 +283,7 @@ fn settle(
             } => return Ok((port, pid, reused)),
             TunnelRep::Starting { id, .. } => {
                 if started.elapsed() >= timeout {
-                    // § v29epeav2.d@pgcfr
+                    // § v29epeav2.d@mkemh
                     bail!("the Lade hub did not start {pending} in time");
                 }
                 if stop.sleep(HUB_POLL) {
@@ -303,7 +303,7 @@ fn settle(
             }
             TunnelRep::Failed { error } => bail!("{error}"),
             TunnelRep::Conflict { port, holder } => {
-                // § ewd09vh5j.c@jcb5h
+                // § ewd09vh5j.c@6j3t3
                 return Err(port_held(
                     port,
                     pending,

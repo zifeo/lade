@@ -41,7 +41,7 @@ pub fn preexec_installed(shell: &Shell) -> (PathBuf, bool) {
 /// Whether the profile holds Lade's line. A missing profile holds none; one
 /// Lade cannot read gives no answer, so setup writes no second hook.
 fn profile_hooked(path: &std::path::Path) -> Result<bool> {
-    // § h528pmcm2.a@50m9n
+    // § h528pmcm2.a@tq7bn
     match std::fs::read_to_string(path) {
         Ok(content) => Ok(content.contains(MARKER)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
@@ -54,7 +54,7 @@ fn profile_hooked(path: &std::path::Path) -> Result<bool> {
 
 impl Shell {
     pub fn on(&self) -> Result<String> {
-        // § mqnfssecp.a@x1nf9
+        // § mqnfssecp.a@n2w8p
         let body = match self {
             Shell::Bash => format!(
                 "{}\n{}",
@@ -92,7 +92,7 @@ impl Shell {
 const DETECTABLE: [Shell; 3] = [Shell::Bash, Shell::Zsh, Shell::Fish];
 
 pub fn present_shells() -> Vec<Shell> {
-    // § mqnfssecp.a@mfpcs
+    // § mqnfssecp.a@k99mg
     DETECTABLE
         .into_iter()
         .filter(|shell| profile_config_file(shell).is_file())
@@ -137,7 +137,7 @@ pub enum SetupShell {
 }
 
 pub fn ci_job() -> bool {
-    // § h528pmcm2.a@z89c9
+    // § h528pmcm2.a@cpjgg
     std::env::var("CI")
         .map(|value| {
             let value = value.trim();
@@ -154,7 +154,7 @@ pub(crate) enum BootstrapDecision {
 }
 
 pub(crate) fn bootstrap_decision(this_wrapped: bool, any_wrapped: bool) -> BootstrapDecision {
-    // § h528pmcm2.a@pewzp
+    // § h528pmcm2.a@fp3f7
     if this_wrapped {
         return BootstrapDecision::Current;
     }
@@ -200,7 +200,7 @@ pub(crate) fn reload_after_upgrade_lines(
 /// A profile with Lade's line answers for the machine, whatever another
 /// profile reads; with none, one Lade cannot read leaves no answer.
 fn any_profile_wrapped() -> Result<bool> {
-    // § h528pmcm2.a@85wd0
+    // § h528pmcm2.a@1wdqg
     let mut unread = None;
     for shell in DETECTABLE {
         match profile_hooked(&profile_config_file(&shell)) {
@@ -216,7 +216,7 @@ fn any_profile_wrapped() -> Result<bool> {
 /// never write. A missing wrap is `lade hook enable --shell`.
 pub fn maybe_bootstrap_setup_shell() -> Result<SetupShell> {
     // A CI step's parent may be no shell Lade knows.
-    // § h528pmcm2.a@k77mj
+    // § h528pmcm2.a@64bfq
     if ci_job() {
         return Ok(SetupShell::SkippedCi);
     }

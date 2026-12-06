@@ -17,7 +17,7 @@ const TICKET_TTL: Duration = Duration::from_secs(3600);
 /// (macOS `CLOCK_UPTIME_RAW`, Linux `CLOCK_MONOTONIC`), so a `ttl:` would
 /// outlive a closed lid.
 pub(super) fn now() -> Duration {
-    // § hadg0brg4.b@2krrt
+    // § hadg0brg4.b@0d2wq
     #[cfg(target_os = "linux")]
     const CLOCK: libc::clockid_t = libc::CLOCK_BOOTTIME;
     #[cfg(not(target_os = "linux"))]
@@ -47,7 +47,7 @@ pub(super) fn since(at: Duration) -> Duration {
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 struct SecretKey {
-    // § je3g2tk0d.a@m9gs6
+    // § je3g2tk0d.a@97f8q
     cwd: String,
     path: String,
     rule: String,
@@ -70,7 +70,7 @@ impl Drop for SecretRow {
 }
 
 fn wipe(row: &mut SecretRow) {
-    // § d3r0zsk5r.a@8ymbd
+    // § d3r0zsk5r.a@8p9dp
     for (_, value) in &mut row.bindings {
         zeroize::Zeroize::zeroize(value);
     }
@@ -79,7 +79,7 @@ fn wipe(row: &mut SecretRow) {
 /// Takes the `drop` names out of `row`, each value zeroed before it goes.
 /// Returns the removed buffers, already zeroed.
 fn forget_in_row(row: &mut SecretRow, drop: &HashSet<String>) -> Vec<Vec<u8>> {
-    // § d3r0zsk5r.b@dvvvy
+    // § d3r0zsk5r.b@1egqk
     let (removed, kept) = std::mem::take(&mut row.bindings)
         .into_iter()
         .partition::<Vec<_>, _>(|(name, _)| drop.contains(name));
@@ -132,7 +132,7 @@ impl Tables {
     /// Any `max_cache` change, up or down, drops every cached secret and
     /// every tunnel no command holds: a raised cap never extends old rows.
     fn refresh_cap(&mut self) {
-        // § cfan04ksd.b@6kf57
+        // § cfan04ksd.b@2trv0
         if let Some(cap_ms) = self.cap.take_change() {
             self.secrets.clear();
             self.tunnels.set_cap(cap_ms);
@@ -145,7 +145,7 @@ impl Tables {
         self.secrets.retain(|_, row| {
             at.saturating_sub(row.inserted) < Duration::from_millis(u64::from(row.ttl_ms))
         });
-        // § one spzvjnk1e.b@ahycb
+        // § one spzvjnk1e.b@sa6q5
         self.tickets
             .retain(|_, row| at.saturating_sub(row.inserted) < TICKET_TTL);
         self.tunnels.tick(at);
@@ -155,7 +155,7 @@ impl Tables {
     // Windows never expire on their own: they are a `lade ttl set`
     // the user asked for, so they keep the hub alive.
     pub(super) fn is_empty(&mut self) -> bool {
-        // § cbz2he75h.a@kxjs1
+        // § cbz2he75h.a@gvgj8
         self.prune();
         self.secrets.is_empty()
             && self.tickets.is_empty()
@@ -165,21 +165,21 @@ impl Tables {
     }
 
     fn evict_secrets_if_full(&mut self) {
-        // § gn0zrhfpq@mx133
+        // § gn0zrhfpq@w2cyb
         evict_oldest(&mut self.secrets, SECRET_CAP, |row: &SecretRow| {
             row.inserted
         });
     }
 
     fn evict_tickets_if_full(&mut self) {
-        // § spzvjnk1e.b@tdcta
+        // § spzvjnk1e.b@7kdv5
         evict_oldest(&mut self.tickets, TICKET_CAP, |row: &TicketRow| {
             row.inserted
         });
     }
 
     pub(super) fn handle(&mut self, req: Req) -> Rep {
-        // § one hadg0brg4.c@nkd7e
+        // § one hadg0brg4.c@ma9ke
         self.prune();
         match req {
             Req::Get {
@@ -190,7 +190,7 @@ impl Tables {
                 walk,
                 user,
             } => {
-                // § hadg0brg4.a@eeh65
+                // § hadg0brg4.a@3spq6
                 let key = SecretKey {
                     cwd,
                     path,
@@ -217,10 +217,10 @@ impl Tables {
                 bindings,
             } => {
                 if self.unguarded.is_some() {
-                    // § kgejwr97c.a@m0pss
+                    // § kgejwr97c.a@kta8t
                     return Rep::Ok;
                 }
-                // § one cfan04ksd.a@8ae19
+                // § one cfan04ksd.a@mz955
                 let Some(ttl_ms) = capped(Some(ttl_ms), self.cap.cap_ms()) else {
                     return Rep::Ok;
                 };
@@ -265,7 +265,7 @@ impl Tables {
                 }
             }
             Req::UnlinkT { t } => {
-                // § spzvjnk1e.b@2rzaf
+                // § spzvjnk1e.b@96g7z
                 self.tickets.remove(&t);
                 Rep::Ok
             }
@@ -278,7 +278,7 @@ impl Tables {
             },
             Req::Quit => Rep::Ok,
             Req::List => {
-                // § f1t0s88fs.a@rkb9z
+                // § f1t0s88fs.a@8p5as
                 let mut rows = Vec::new();
                 for (key, row) in &self.secrets {
                     let left = ttl_left_ms(row);
@@ -309,10 +309,10 @@ impl Tables {
                 }
             }
             Req::Forget { names } => {
-                // § wszszmyqk.b@a6ms1
+                // § wszszmyqk.b@7gcx2
                 self.tunnels.forget(&names);
                 let drop: HashSet<String> = names.into_iter().collect();
-                // § one d3r0zsk5r.b@kkrfk
+                // § one d3r0zsk5r.b@zb28m
                 for row in self.secrets.values_mut() {
                     forget_in_row(row, &drop);
                 }
@@ -326,7 +326,7 @@ impl Tables {
                         self.windows.insert(scope.clone(), raw);
                         if let Ok(crate::config::RuleTtl::Window(duration)) = parsed {
                             let ttl_ms = crate::config::duration_to_ttl_ms(duration);
-                            // § cfan04ksd.a@15ecg
+                            // § cfan04ksd.a@eqb3p
                             match capped(Some(ttl_ms), self.cap.cap_ms()) {
                                 Some(ttl_ms) => {
                                     restamp_scope(&mut self.secrets, &self.windows, &scope, ttl_ms)
@@ -336,7 +336,7 @@ impl Tables {
                         }
                     }
                     None => {
-                        // § zdyc7ggsy.d@p09xc
+                        // § zdyc7ggsy.d@157nt
                         self.windows.remove(&scope);
                     }
                 }
@@ -379,7 +379,7 @@ fn restamp_scope(
     ttl_ms: u32,
 ) {
     let at = now();
-    // § one zdyc7ggsy.c@3qavn, y8w7xhrr1.d@pnzq9
+    // § one zdyc7ggsy.c@yzepa, y8w7xhrr1.d@xkv9y
     for (key, row) in secrets.iter_mut() {
         let governs = window_for(windows, &key.cwd).is_some_and(|(nearest, _)| nearest == scope);
         if governs && key.when != EVAL_WHEN {
@@ -393,7 +393,7 @@ fn window_for<'a>(
     windows: &'a HashMap<String, String>,
     cwd: &str,
 ) -> Option<(&'a String, &'a String)> {
-    // § zdyc7ggsy.b@gwprf
+    // § zdyc7ggsy.b@vwb6m
     windows
         .iter()
         .filter(|(scope, _)| path_related(cwd, scope))

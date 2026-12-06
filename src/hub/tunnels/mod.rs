@@ -57,7 +57,7 @@ pub(super) struct Tunnels {
 /// mid-start and leave its provider behind.
 impl Drop for Tunnels {
     fn drop(&mut self) {
-        // § vdbmtzqtb.d@fvjqn
+        // § vdbmtzqtb.d@515d4
         for start in self.starting.values() {
             start.stop.stop();
         }
@@ -79,7 +79,7 @@ impl Tunnels {
         match self.machine.open(&ask) {
             Open::Reply(rep) => rep,
             Open::Claim { launch, yielded } => {
-                // § vpxx2dd6c.b@7dg5f
+                // § vpxx2dd6c.b@4pgyr
                 self.stop(yielded.into_iter().collect());
                 self.claim_and_start(&ask, launch)
             }
@@ -90,7 +90,7 @@ impl Tunnels {
         let outer = match Outer::claim(&ask.host, ask.port) {
             Ok(outer) => outer,
             Err(ClaimError::InUse { port }) => {
-                // § ewd09vh5j.c@zac65
+                // § ewd09vh5j.c@3vmf4
                 // The machine forgot a cancelled start at once, but its
                 // thread frees the port only when it ends: wait for it.
                 let holder = self
@@ -107,7 +107,7 @@ impl Tunnels {
                 };
             }
         };
-        // § ewd09vh5j.a@h7mje
+        // § ewd09vh5j.a@rwyxz
         let port = outer.port;
         let id = self.machine.admit(ask, port);
         let request = request_for(&ask.key, &ask.uri, launch);
@@ -163,7 +163,7 @@ impl Tunnels {
                 }
             }
         }
-        // § bkmpmswkm.e@v3sd7
+        // § bkmpmswkm.e@ghg34
         let lost = self
             .running
             .iter()
@@ -188,7 +188,7 @@ impl Tunnels {
             // The port is free for the next ask at once. The provider stops
             // off the request loop, which a client gives 20 ms.
             if let Some(tunnel) = self.running.remove(&id) {
-                // § ewd09vh5j.d@zayzz
+                // § ewd09vh5j.d@epbb9
                 let provider = tunnel.release_port();
                 self.stopping.push(Stopping {
                     thread: std::thread::spawn(move || drop(provider)),
@@ -215,7 +215,7 @@ impl Tunnels {
             .last_check
             .is_none_or(|at| now.saturating_sub(at) >= LEASE_CHECK)
         {
-            // § gv81k6nf4.c@tfgj6
+            // § gv81k6nf4.c@jrdy0
             self.last_check = Some(now);
             self.machine
                 .drop_dead_leases(|lease| process_started(lease.pid) == Some(lease.started));

@@ -33,7 +33,7 @@ async fn bindings_from_rules(
     let mut bindings = HashMap::<String, Binding>::new();
     for (cwd, rule) in rules {
         let output = rule.config.as_ref().and_then(|config| config.file.clone());
-        // § zk7sjvann.a@qkjew
+        // § zk7sjvann.a@2dhqg
         let extra_env = if let Some(uri) = rule
             .config
             .as_ref()
@@ -89,7 +89,7 @@ async fn bindings_from_ticket(
     let mut op_tokens = HashMap::<(PathBuf, String), String>::new();
     let mut bindings = HashMap::<String, Binding>::new();
     for secret in secrets {
-        // § one zk7sjvann.b@3ezgj, zk7sjvann.a@4mydj
+        // § one zk7sjvann.b@7ndnk, zk7sjvann.a@rs9x9
         let extra_env = if seed.contains_key(&secret.key) {
             HashMap::new()
         } else if let Some(uri) = secret.op_sa.as_deref() {
@@ -108,7 +108,7 @@ async fn bindings_from_ticket(
         if let Some(existing) = bindings.get(&secret.key)
             && existing.private != secret.private
         {
-            // § dyat01nyj.a@7mvtr
+            // § dyat01nyj.a@adhfw
             bail!(
                 "binding '{}' is declared both public and private",
                 secret.key
@@ -145,7 +145,7 @@ async fn hydrate_bindings(
     seed: &HashMap<String, String>,
     mut on_group: impl FnMut(&HashSet<String>),
 ) -> Result<Hydrated> {
-    // § v3rjmav3z@k53hg
+    // § v3rjmav3z@n10gy
     let templates = bindings
         .iter()
         .map(|(name, binding)| (name.clone(), Template::parse(&binding.source)))
@@ -157,7 +157,7 @@ async fn hydrate_bindings(
     let mut maskable = FxHashSet::default();
     let mut warnings = Vec::new();
     let mut ready = Vec::new();
-    // § v3rjmav3z.a@2dh50
+    // § v3rjmav3z.a@r4s8r
     let served = |name: &str| bindings.contains_key(name) && seed.contains_key(name);
     for name in dag.initial_ready() {
         if !served(&name) {
@@ -170,7 +170,7 @@ async fn hydrate_bindings(
         };
         values.insert(name.clone(), value.clone());
         sources.insert(name.clone(), binding.source.clone());
-        // § qq076qjq2.a@sysb8
+        // § qq076qjq2.a@z37jg
         maskable.insert(name.clone());
         for dependent in dag.dependents(name) {
             let degree = degrees.get_mut(dependent).expect("planned dependent");
@@ -189,7 +189,7 @@ async fn hydrate_bindings(
         let mut groups =
             BTreeMap::<(PathBuf, Vec<(String, String)>, bool), HashMap<String, String>>::new();
         for name in &batch {
-            // § v3rjmav3z.c@cbh1p
+            // § v3rjmav3z.c@wx3hn
             let binding = bindings.get(name).expect("planned binding");
             let template = dag.template(name).expect("planned template");
             let shell_source = is_shell_uri(&binding.source);
@@ -225,14 +225,14 @@ async fn hydrate_bindings(
             });
         }
         // The first group that fails ends the hydrate with nothing returned.
-        // § d5fjsqxna.a@6mbdv
+        // § d5fjsqxna.a@ppkd6
         let (configured, (resolved, group_maskable, group_warnings)) = running
             .next()
             .await
             .expect("a planned DAG must have an active group")?;
         on_group(&configured.keys().cloned().collect());
         for (name, value) in resolved {
-            // § qq076qjq2.a@t44z7
+            // § qq076qjq2.a@876wn
             let source = configured.get(&name).expect("configured source").clone();
             if group_maskable.contains(&source)
                 || dag
@@ -268,9 +268,9 @@ async fn hydrate_bindings(
     let mut private = HashMap::new();
     for (name, binding) in bindings {
         let value = values.remove(&name).expect("resolved binding");
-        // § dyat01nyj@fsv9h
+        // § dyat01nyj@0013m
         if binding.private {
-            // § qq076qjq2.b@e91vt
+            // § qq076qjq2.b@5kksp
             private.insert(name, value);
             continue;
         }
@@ -291,7 +291,7 @@ pub(crate) async fn hydrate_bodies(
     rules: &[(PathBuf, LadeRule)],
     saved_user: &Option<String>,
 ) -> Result<Hydrated> {
-    // § w8e03rv88.c@wjdz5
+    // § w8e03rv88.c@bky4v
     // Plans first, so a binding or reference error fails before a
     // service-account token is fetched.
     super::plan::secrets_from_rules(rules, saved_user)?;

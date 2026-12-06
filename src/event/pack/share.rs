@@ -23,7 +23,7 @@ pub fn share(
     repo: Option<&str>,
     output: Option<&Path>,
 ) -> Result<()> {
-    // § abp3kwm4w.a@r8r35
+    // § abp3kwm4w.a@tsttj
     let rows = query_live(since, until, limit, audience, kind, repo)?;
     let home = home_dir();
     let redacted: Vec<Event> = rows
@@ -75,7 +75,7 @@ pub fn share(
 }
 
 fn write_snapshot_db(events: &[Event], path: &Path) -> Result<Option<String>> {
-    // § abp3kwm4w.d@w1ffd
+    // § abp3kwm4w.d@bm7qm
     let _ = fs::remove_file(path);
     let mut conn = Connection::open(path)?;
     conn.execute_batch("PRAGMA journal_mode=OFF")?;
@@ -108,11 +108,11 @@ fn write_tar_gz(out: &Path, manifest: &Path, events_db: &Path) -> Result<()> {
 }
 
 pub(super) fn redact_for_share(event: &Event, home: &Path) -> Option<Event> {
-    // § one abp3kwm4w.c@axjhx
+    // § one abp3kwm4w.c@7c5qy
     if event.command.is_empty() && event.via.as_deref() != Some("mcp") {
         return None;
     }
-    // § abp3kwm4w.b@5f15b
+    // § abp3kwm4w.b@emaq6
     let home = home.to_string_lossy();
     let places = Places {
         repo: event.repo.as_deref(),

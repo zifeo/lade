@@ -15,7 +15,7 @@ mod tests;
 
 #[derive(Serialize)]
 struct VersionInfo {
-    // § rbzjhj8tk.e@a199p
+    // § rbzjhj8tk.e@ftvvn
     current: String,
     latest: Option<String>,
     update_available: bool,
@@ -52,7 +52,7 @@ struct PreexecHooks {
 
 #[derive(Serialize)]
 struct HooksInfo {
-    // § fmn2jmqxb.b@hw4k5
+    // § fmn2jmqxb.b@wqvpk
     /// `None` when no shell started Lade.
     preexec: Option<PreexecHooks>,
     pretool: crate::pretool::install::PretoolStatus,
@@ -165,7 +165,7 @@ struct LinkStatus {
 
 #[derive(Serialize)]
 struct StatusReport {
-    // § fmn2jmqxb.a@8ders
+    // § fmn2jmqxb.a@738zx
     version: VersionInfo,
     age_plugin: AgePluginInfo,
     global_config: GlobalConfigInfo,
@@ -188,7 +188,7 @@ pub async fn run(opts: StatusCommand) -> Result<()> {
     } else {
         print::print_human(&report);
     }
-    // § vk7cw8j73.b@a988f
+    // § vk7cw8j73.b@ms8ks
     if report.ok {
         return Ok(());
     }

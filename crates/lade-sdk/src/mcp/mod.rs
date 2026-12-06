@@ -39,7 +39,7 @@ fn header_map(headers: &HashMap<String, String>) -> Result<HeaderMap> {
                 | "mcp-protocol-version"
                 | "last-event-id"
         ) {
-            // § aeffh6p49.c@nm5n7
+            // § aeffh6p49.c@6wfw0
             // The configuration author is trusted to choose arbitrary service
             // headers. These names are different: reqwest or MCP owns their
             // value for framing, routing, or per-request session state, so
@@ -94,7 +94,7 @@ async fn answer_transport_failure<W>(
 where
     W: AsyncWrite + Unpin,
 {
-    // § hkqw5dexk.c@xsx43
+    // § hkqw5dexk.c@v08fb
     match request_id {
         Some(id) => write_transport_error(output, id).await,
         None => {
@@ -123,7 +123,7 @@ async fn write_message<W>(
 where
     W: AsyncWrite + Unpin,
 {
-    // § aeffh6p49.a@nfjg9
+    // § aeffh6p49.a@tdk0x
     let parsed = serde_json::from_str::<serde_json::Value>(message)?;
     if protocol_version.is_none() {
         *protocol_version = parsed
@@ -200,7 +200,7 @@ where
     R: AsyncRead + Unpin,
     W: AsyncWrite + Unpin,
 {
-    // § aeffh6p49.b@hxtgr
+    // § aeffh6p49.b@bw8en
     if !is_allowed_http_url(&config.url) {
         bail!("MCP HTTP URLs must use https unless they target a loopback address");
     }
@@ -211,7 +211,7 @@ where
         bail!("MCP HTTP URL must not contain credentials or a fragment");
     }
     let headers = header_map(&config.headers)?;
-    // § hkqw5dexk.c@che3n
+    // § hkqw5dexk.c@wa3b3
     let client = Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .retry(reqwest::retry::never())
@@ -252,7 +252,7 @@ where
             let response = match request.send().await {
                 Ok(response) => response,
                 Err(error) => {
-                    // § hkqw5dexk.c@0veq0
+                    // § hkqw5dexk.c@vev42
                     answer_transport_failure(&mut output, request_id, &error).await?;
                     continue;
                 }

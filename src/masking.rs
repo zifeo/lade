@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use rustc_hash::FxHashSet;
 
 fn should_mask(key: &str, sources: &HashMap<String, String>, maskable: &FxHashSet<String>) -> bool {
-    // § qq076qjq2.a@r022e
+    // § qq076qjq2.a@dv445
     maskable.contains(key)
         || sources
             .get(key)
@@ -21,7 +21,7 @@ pub fn secrets_for_redaction(
     sources: &HashMap<String, String>,
     maskable: &FxHashSet<String>,
 ) -> HashMap<String, String> {
-    // § qq076qjq2.b@8j6ka
+    // § qq076qjq2.b@p4c9z
     let mut redact = HashMap::new();
     for (key, value) in env
         .iter()

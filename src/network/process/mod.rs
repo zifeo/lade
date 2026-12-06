@@ -29,7 +29,7 @@ const READINESS_POLL_INTERVAL: Duration = Duration::from_millis(30);
 pub(crate) fn configure_child_process(command: &mut Command) {
     #[cfg(target_family = "unix")]
     {
-        // § n6qm5smv5.d@j2dtt
+        // § n6qm5smv5.d@3d08d
         use std::os::unix::process::CommandExt;
         #[cfg(target_os = "macos")]
         let mut fds = cloexec::OpenFds::new();

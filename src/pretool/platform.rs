@@ -3,7 +3,7 @@ use std::env;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) enum Platform {
-    // § mqnfssecp.c@7gf6d
+    // § mqnfssecp.c@29rwx
     Cursor,
     ClaudeCode,
     Codex,
@@ -25,7 +25,7 @@ impl Platform {
 }
 
 pub(super) fn parse_harness(raw: &str) -> Option<Platform> {
-    // § mqnfssecp.c@xk7fx
+    // § mqnfssecp.c@g6hpt
     match raw.trim().to_ascii_lowercase().as_str() {
         "cursor" => Some(Platform::Cursor),
         "claude" | "claude-code" | "claudecode" => Some(Platform::ClaudeCode),
@@ -37,8 +37,8 @@ pub(super) fn parse_harness(raw: &str) -> Option<Platform> {
 
 /// Flag first. Unknown flag values are ignored. Detection never fails the hook.
 pub(super) fn resolve_platform(harness: Option<&str>, input: &Value) -> Option<Platform> {
-    // § f7eb9ymg0.b@p8gfj
-    // § one j0my6hfhx.a@8rvek
+    // § f7eb9ymg0.b@376yh
+    // § one j0my6hfhx.a@qs59f
     if let Some(platform) = harness.and_then(parse_harness) {
         return Some(platform);
     }
@@ -47,7 +47,7 @@ pub(super) fn resolve_platform(harness: Option<&str>, input: &Value) -> Option<P
 }
 
 pub(super) fn collect_agent(platform: Option<Platform>, input: &Value) -> Value {
-    // § j1mbwadzc.e@vfy5j
+    // § j1mbwadzc.e@7azpk
     let mut obj = serde_json::Map::new();
     if let Some(platform) = platform {
         obj.insert("harness".to_string(), serde_json::json!(platform.slug()));
@@ -96,13 +96,13 @@ fn session_from(input: &Value) -> Option<String> {
 /// none. `CURSOR_VERSION` is last: Cursor also sets it in other hosts'
 /// terminals.
 pub(super) fn detect_platform(input: &Value) -> Option<Platform> {
-    // § j0my6hfhx.b@fpne7
+    // § j0my6hfhx.b@sjpmc
     payload_platform(input).or_else(env_platform)
 }
 
 /// `turn_id` is Codex-specific. `model` is not: Cursor now sends it too.
 fn payload_platform(input: &Value) -> Option<Platform> {
-    // § mqnfssecp.c@zz553
+    // § mqnfssecp.c@eppk0
     if is_opencode_payload(input) {
         return Some(Platform::OpenCode);
     }
@@ -118,7 +118,7 @@ fn payload_platform(input: &Value) -> Option<Platform> {
 }
 
 fn env_platform() -> Option<Platform> {
-    // § mqnfssecp.c@jjqv7
+    // § mqnfssecp.c@tbhqa
     let set = |key: &str| env::var(key).is_ok();
     if CODEX_ENV.iter().any(|key| set(key)) {
         Some(Platform::Codex)
@@ -167,7 +167,7 @@ fn is_env_assignment(token: &str) -> bool {
 /// spaces (`d=$(getconf X)`), so splitting on them would cut a word in two
 /// and break the line: it stays inside the wrap instead.
 pub(super) fn split_plain_env_prefix(command: &str) -> (String, String) {
-    // § hk9h1sqyt.c@8mjyp
+    // § hk9h1sqyt.c@6e2ra
     let (prefix, rest) = split_prefix(command, |token| {
         is_env_assignment(token) && !token.contains(NOT_PLAIN_VALUE)
     });

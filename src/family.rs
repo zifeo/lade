@@ -16,7 +16,7 @@ impl Family {
     }
 
     pub fn parse(raw: &str) -> Option<Self> {
-        // § mwtcwjcr2.a@thqgn
+        // § mwtcwjcr2.a@1j4v9
         match raw {
             "secret" | "env" => Some(Family::Secret),
             "tunnel" | "net" | "network" | "fwd" => Some(Family::Tunnel),
@@ -27,13 +27,13 @@ impl Family {
 
     pub fn of_uri(uri: &str) -> Self {
         if crate::mise::looks_like_spec(uri) || is_package_uri(uri) {
-            // § q3jn8hjmk.f@7aav6
+            // § q3jn8hjmk.f@p20ep
             return Family::Package;
         }
         if let Some((scheme, _)) = uri.split_once("://")
             && lade_sdk::network::is_network_scheme(scheme)
         {
-            // § q3jn8hjmk.e@79mf0
+            // § q3jn8hjmk.e@rrxhr
             return Family::Tunnel;
         }
         Family::Secret

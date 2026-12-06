@@ -58,12 +58,12 @@ pub(crate) fn write_scoped(
     let agent =
         Agent::from_slug(harness).with_context(|| format!("unknown harness '{harness}'"))?;
     let dest = match (scope, project_dest(home, cwd)) {
-        // § rkpfgpx72.a@s99dh
+        // § rkpfgpx72.a@vx7tn
         (Scope::Project, None) => bail!("not a git repo, pre-tool skipped"),
         (_, Some(dest)) => dest,
         (Scope::User, None) => cwd.to_path_buf(),
     };
-    // § rkpfgpx72.c@sa8ba
+    // § rkpfgpx72.c@aw0fr
     let path = hook_path(agent, scope, home, &dest);
     if !install {
         return remove_hook(agent, &path, home, scope, &dest);
@@ -94,7 +94,7 @@ pub(crate) fn write_scoped(
 /// A missing config reads as empty; any other read error fails, so an
 /// unreadable file is never taken for one without a hook.
 pub(super) fn read_config(path: &Path) -> Result<String> {
-    // § e3ntx7tnt.b@f0g2m
+    // § e3ntx7tnt.b@3f3p0
     match fs::read_to_string(path) {
         Ok(content) => Ok(content),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
@@ -111,7 +111,7 @@ pub(super) fn updated_hook(
     api: impl Fn() -> Result<OpenCodeApi>,
 ) -> Result<Option<String>> {
     let updated = match (agent, want) {
-        // § one heg7hfveq.a@56s6y
+        // § one heg7hfveq.a@psx64
         (Agent::OpenCode, Want::Command(command, _)) => plugin(api()?, command),
         _ if want.is_current(agent, existing)? => return Ok(None),
         _ => want.merged(agent, existing)?,
@@ -120,7 +120,7 @@ pub(super) fn updated_hook(
 }
 
 pub(super) fn write_hook(agent: Agent, path: &Path, want: &Want) -> Result<WriteOutcome> {
-    // § one e3ntx7tnt.b@zeyde
+    // § one e3ntx7tnt.b@7b36w
     let existing = read_config(path)?;
     let Some(updated) = updated_hook(agent, &existing, want, OpenCodeApi::installed)? else {
         return Ok(WriteOutcome {
@@ -150,7 +150,7 @@ fn leftover_for(
     scope: Scope,
     dest: &Path,
 ) -> Result<Option<(PathBuf, String)>> {
-    // § dpgrarwms.a@0mpc0
+    // § dpgrarwms.a@9sxk9
     match scope {
         Scope::User => leftover_json_hook(agent, home),
         Scope::Project => worktree_copy(agent, dest),
@@ -161,7 +161,7 @@ fn leftover_for(
 /// `dest`, where 0.20 wrote it. A session started in a subdirectory never
 /// reads it, so it can only drift from the copy in the main checkout.
 fn worktree_copy(agent: Agent, dest: &Path) -> Result<Option<(PathBuf, String)>> {
-    // § dpgrarwms.c@as748
+    // § dpgrarwms.c@cjma7
     let path = dest.join(".claude").join("settings.local.json");
     if agent != Agent::Claude || path == canonical_project_path(agent, dest) {
         return Ok(None);
@@ -180,7 +180,7 @@ pub(super) fn strip_worktree_copy(agent: Agent, dest: &Path) -> Result<()> {
 }
 
 fn refuse_if_other_plane(agent: Agent, scope: Scope, home: &Path, dest: &Path) -> Result<()> {
-    // § rkpfgpx72.b@d4sd0
+    // § rkpfgpx72.b@h3yfx
     let other = match scope {
         Scope::User => Scope::Project,
         Scope::Project => Scope::User,
@@ -219,7 +219,7 @@ fn remove_hook(
     scope: Scope,
     dest: &Path,
 ) -> Result<String> {
-    // § one e3ntx7tnt.b@sjrfe
+    // § one e3ntx7tnt.b@jtq09
     let existing = read_config(path)?;
     let legacy = leftover_for(agent, home, scope, dest)?;
     let kept = match (scope, agent) {
@@ -280,7 +280,7 @@ pub fn teardown() -> Result<PretoolReport> {
 }
 
 pub(super) fn teardown_at(home: &Path, cwd: &Path) -> Result<PretoolReport> {
-    // § ep7nzy2xg.a@dep9e
+    // § ep7nzy2xg.a@q52n8
     let Some(dest) = project_dest(home, cwd) else {
         return Ok(PretoolReport {
             where_line: "not a git repo, pre-tool skipped".to_string(),
@@ -294,7 +294,7 @@ pub(super) fn uninstall_plane(scope: Scope, home: &Path, dest: &Path) -> Result<
     let mut rows = Vec::new();
     for agent in AGENTS {
         let path = hook_path(agent, scope, home, dest);
-        // § one e3ntx7tnt.b@5rcjt
+        // § one e3ntx7tnt.b@6cm66
         let existing = read_config(&path)?;
         let legacy = leftover_for(agent, home, scope, dest)?;
         if agent.has_hook(&existing)? || legacy.is_some() {
@@ -329,14 +329,14 @@ pub(super) fn uninstall_plane(scope: Scope, home: &Path, dest: &Path) -> Result<
 /// or the user did not ask for, and never touches an OpenCode plugin edited
 /// by hand. Errors are ignored: `health` reports what is left.
 pub(crate) fn refresh_at(home: &Path, cwd: &Path, agents: &[Agent]) {
-    // § khcwz2ec3.a@10a3e
+    // § khcwz2ec3.a@kzhdc
     for &agent in agents {
         let home_path = agent.config_path(home);
         let home_installed = hook_state(&home_path, agent, None).0;
         if let Ok(want) = want(agent, Scope::User, home) {
             refresh_path(agent, &home_path, &want);
         }
-        // § one rkpfgpx72.b@t5wvc
+        // § one rkpfgpx72.b@hhm8n
         if home_installed {
             continue;
         }
@@ -349,7 +349,7 @@ pub(crate) fn refresh_at(home: &Path, cwd: &Path, agents: &[Agent]) {
         let path = canonical_project_path(agent, &dest);
         match want {
             Want::Copy(_) => {
-                // § dpgrarwms.d@ab489
+                // § dpgrarwms.d@d6rv7
                 let _ = write_hook(agent, &path, &want);
                 let _ = strip_worktree_copy(agent, &dest);
             }
@@ -359,11 +359,11 @@ pub(crate) fn refresh_at(home: &Path, cwd: &Path, agents: &[Agent]) {
 }
 
 pub(super) fn refresh_path(agent: Agent, path: &Path, want: &Want) {
-    // § khcwz2ec3.a@7ytte
+    // § khcwz2ec3.a@t3btf
     let Ok(existing) = fs::read_to_string(path) else {
         return;
     };
-    // § khcwz2ec3.b@07mgs
+    // § khcwz2ec3.b@6brnx
     match agent.has_hook(&existing) {
         Ok(true) => {}
         _ => return,

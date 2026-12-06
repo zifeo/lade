@@ -12,7 +12,7 @@ pub fn is_plugin_argv0(argv0: &std::ffi::OsStr) -> bool {
 }
 
 pub fn find_lade() -> Result<PathBuf, String> {
-    // § mcf6rtczf.b@cwsea
+    // § mcf6rtczf.b@p3z3w
     if let Some(explicit) = std::env::var_os("LADE_BIN") {
         let path = PathBuf::from(explicit);
         if path.is_file() {

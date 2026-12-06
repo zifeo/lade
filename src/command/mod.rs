@@ -77,7 +77,7 @@ pub(crate) async fn run_standalone(
                 return Ok(None);
             }
             setup::require_lade_yaml()?;
-            // § ep7nzy2xg.a@jhxpj
+            // § ep7nzy2xg.a@x8tak
             let tool = pretool::install::teardown()?;
             crate::mise::run_lifecycle_commands("teardown").await?;
             crate::packages::run("teardown").await?;
@@ -86,17 +86,17 @@ pub(crate) async fn run_standalone(
             Ok(None)
         }
         Command::Add(opts) => {
-            // § qp8tmdhae@dnzd4
+            // § qp8tmdhae@kmecv
             add::run_add(opts, ctx)?;
             setup::run_setup(ctx, &[], crate::mise::PinMode::Locked).await?;
             Ok(None)
         }
         Command::Remove(opts) => {
-            // § qp8tmdhae@fkza3
+            // § qp8tmdhae@rqhe1
             add::run_remove(opts, ctx)?;
             Ok(None)
         }
-        // § one bvr6wk206.c@dwfmz
+        // § one bvr6wk206.c@xr8n2
         Command::Upgrade(opts) => upgrade::perform(opts).await.map(|()| None),
         Command::Eval {
             uri,
@@ -109,7 +109,7 @@ pub(crate) async fn run_standalone(
             if access_command.as_ref().is_some_and(|name| name.is_empty()) {
                 anyhow::bail!("--access-command cannot be empty");
             }
-            // § y8w7xhrr1.a@ywb9f
+            // § y8w7xhrr1.a@an6x8
             let ttl = ttl
                 .map(|raw| {
                     crate::config::RuleTtl::parse(&raw).map_err(|e| anyhow::anyhow!("--ttl: {e}"))
@@ -127,7 +127,7 @@ pub(crate) async fn run_standalone(
                 ttl.as_ref(),
             )
             .await?;
-            // § one xrjs58t2q.a@5p9wm
+            // § one xrjs58t2q.a@1a38t
             println!("{value}");
             Ok(None)
         }
@@ -210,7 +210,7 @@ pub(crate) async fn run_standalone(
                 use tokio::signal::unix::{SignalKind, signal};
                 // Killed outright, the hub would leave its tunnels'
                 // providers running.
-                // § vdbmtzqtb.d@kg9pt
+                // § vdbmtzqtb.d@v3e28
                 let mut term = signal(SignalKind::terminate())?;
                 let mut interrupt = signal(SignalKind::interrupt())?;
                 crate::hub::serve(async move {
@@ -299,7 +299,7 @@ pub(crate) async fn run_unloaded(
     current_dir: std::path::PathBuf,
     preexec_shell: Option<Shell>,
 ) -> Result<()> {
-    // § y4zs3xgg4.d@7hzv5
+    // § y4zs3xgg4.d@xqhpv
     match command {
         Command::Set(EvalCommand { commands }) => {
             let Some(shell) = preexec_shell else {
@@ -329,7 +329,7 @@ pub(crate) async fn run_unloaded(
 fn hook_input() -> Result<String> {
     let mut bytes = Vec::new();
     std::io::stdin().read_to_end(&mut bytes)?;
-    // § one f7eb9ymg0.a@wrwgg
+    // § one f7eb9ymg0.a@5nc3b
     // A payload that is not UTF-8 cannot be JSON: hand it on as unread, so
     // the hook allows the tool call with its warning instead of failing.
     let input = String::from_utf8(bytes).unwrap_or_default();
@@ -347,10 +347,10 @@ fn run_shell(ctx: &InvocationContext) -> Result<Shell> {
         Err(e) => e,
     };
     if ctx.via != Via::Pretool {
-        // § dpky46ff1.a@j5rde
+        // § dpky46ff1.a@508sh
         return Ok(Shell::Sh);
     }
-    // § dpky46ff1.d@scbhw
+    // § dpky46ff1.d@5ks86
     MessageBox::new()
         .error()
         .line("A pre-tool command runs in the shell that started Lade.")
@@ -375,10 +375,10 @@ fn hook_scope(global: bool) -> pretool::install::Scope {
 /// the dedicated [`exit_codes::DISCLAIMER_WITHHELD`] code, leaving every other
 /// result untouched so genuine errors still bubble up to `main`.
 fn map_disclaimer_exit(result: Result<Option<i32>>) -> Result<Option<i32>> {
-    // § betd87z6r.b@s991m
+    // § betd87z6r.b@c6y20
     match result {
         Err(e) if e.downcast_ref::<prompt::DisclaimerWithheld>().is_some() => {
-            // § tk1e8j9nf.a@fd85v
+            // § tk1e8j9nf.a@4hztn
             Ok(Some(exit_codes::DISCLAIMER_WITHHELD))
         }
         other => other,

@@ -37,7 +37,7 @@ impl Diary {
 
     /// `row` is built only when the diary is on.
     pub fn write(self, row: impl FnOnce() -> Emit) {
-        // § mzce8bpjn.c@ct6fr
+        // § mzce8bpjn.c@r50ze
         let Some(opening) = self.0 else {
             return;
         };
@@ -61,7 +61,7 @@ impl Diary {
 }
 
 pub fn emit(e: Emit) {
-    // § mzce8bpjn.c@antkc
+    // § mzce8bpjn.c@8mf0j
     if let Err(err) = emit_inner(e) {
         log::debug!("lade event write failed: {err}");
     }
@@ -86,7 +86,7 @@ pub fn emit_verb(log: bool, hook: Option<&str>, tool_use_id: Option<&str>, e: Em
     if !log {
         return;
     }
-    // § mzce8bpjn.c@vmaj9
+    // § mzce8bpjn.c@5s8sw
     if let Err(err) = emit_verb_inner(hook, tool_use_id, e) {
         log::debug!("lade event write failed: {err}");
     }
@@ -98,7 +98,7 @@ fn emit_verb_inner(hook: Option<&str>, tool_use_id: Option<&str>, e: Emit) -> ru
         return Ok(());
     };
     let mut conn = super::open()?;
-    // § one eqyjmph9x.b@wpy05
+    // § one eqyjmph9x.b@9y3rn
     let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     // Both hooks of one MCP call land seconds apart. Bounded by `ts`, the
     // lookup reads a few recent rows through `events_ts`, not the whole
@@ -231,7 +231,7 @@ fn event_from_emit(e: Emit) -> Event {
 
 fn event_with(e: Emit, (repo, git_commit): (Option<String>, Option<String>)) -> Event {
     let redacted = scrub::redact_command(&e.command, e.hydrated.as_ref());
-    // § j1mbwadzc.a@eycxq
+    // § j1mbwadzc.a@mdrvs
     let (command, argv) = if e.argv.is_none() {
         scrub::peel_command(&redacted.command)
     } else {
@@ -245,7 +245,7 @@ fn event_with(e: Emit, (repo, git_commit): (Option<String>, Option<String>)) -> 
         kind: e.kind.as_str().to_string(),
         via: Some(
             match e.via {
-                // § j1mbwadzc.b@crdf1
+                // § j1mbwadzc.b@rz06v
                 Via::Preexec => "preexec",
                 Via::Pretool => "pretool",
                 Via::Mcp => Via::MCP,
@@ -273,7 +273,7 @@ fn emit_inner(e: Emit) -> rusqlite::Result<()> {
 }
 
 fn insert(conn: &mut rusqlite::Connection, event: &Event) -> rusqlite::Result<()> {
-    // § eqyjmph9x.b@c0rvg
+    // § eqyjmph9x.b@46jm1
     let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     chain::insert_sealed(&tx, event)?;
     tx.commit()

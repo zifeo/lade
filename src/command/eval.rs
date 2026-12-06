@@ -21,22 +21,22 @@ pub async fn resolve_uri(
     audience: Audience,
     ttl: Option<&RuleTtl>,
 ) -> Result<String> {
-    // § xrjs58t2q.b@fzz60
+    // § xrjs58t2q.b@vsp4k
     let started = Instant::now();
     let user = crate::config::saved_user().await?;
     let cache = match ttl {
         Some(ttl) => EvalCache::open(cwd, &uri, ttl, &user)?,
         None => None,
     };
-    // § one xrjs58t2q.c@x9n0g
+    // § one xrjs58t2q.c@11yy9
     if crate::family::Family::of_uri(&uri) != crate::family::Family::Secret {
         anyhow::bail!(
             "lade eval resolves a secret URI, and {uri} names a tunnel or a package. Bind it in a lade.yaml rule and run the command with lade --."
         );
     }
-    // § gb0y44ydb.b@kd4jh
+    // § gb0y44ydb.b@zsxs0
     if let Some(value) = cache.as_ref().and_then(EvalCache::lookup) {
-        // § hadg0brg4.a@0dqen
+        // § hadg0brg4.a@bn9fg
         emit_fetch(command, &uri, cwd, via, audience, started, true, &user);
         return Ok(value);
     }
@@ -60,7 +60,7 @@ fn emit_fetch(
     cached: bool,
     user: &Option<String>,
 ) {
-    // § one cj4kjwcp7.b@634r1, ezvgtge5j.a@1dqty
+    // § one cj4kjwcp7.b@kp2q2, ezvgtge5j.a@8z4tz
     let binding = if cached {
         json!({ "uri": uri, "cached": true })
     } else {

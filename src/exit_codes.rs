@@ -12,7 +12,7 @@
 //! own exit code is propagated unchanged. Any non-zero code lade does not
 //! itself produce therefore originates from the wrapped command.
 
-// § tk1e8j9nf.a@vzg1w
+// § tk1e8j9nf.a@hgs7q
 /// Generic, correctable failure: config parse error, secret loader error, or an
 /// `anyhow` error bubbling out of `main`.
 pub const FAILURE: i32 = 1;
@@ -23,7 +23,7 @@ pub const FAILURE: i32 = 1;
 /// (`3-125` range).
 pub const DISCLAIMER_WITHHELD: i32 = 3;
 
-// § tk1e8j9nf.c@104sh
+// § tk1e8j9nf.c@684z8
 /// This machine is attached to a laptop and the link is down, the laptop did
 /// not answer in time, or its providers failed. Run `lade connect` again on
 /// the laptop, or `lade detach` here.

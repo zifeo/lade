@@ -48,15 +48,15 @@ mod vault;
 
 pub(crate) use support::*;
 
-// § one j5kahfy4q.a@qh38a
+// § one j5kahfy4q.a@800wf
 /// A provider is logged in or not: it answers within this or fails.
 pub const PROVIDER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
-// § one j5kahfy4q.b@qmg3h
+// § one j5kahfy4q.b@wpktn
 /// For a provider that can wait on a human: Touch ID, a hardware key touch.
 pub const HUMAN_PROVIDER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
 pub(crate) fn provider_timeout_error(name: &str, limit: std::time::Duration) -> anyhow::Error {
-    // § j5kahfy4q.c@v4zra
+    // § j5kahfy4q.c@np50p
     anyhow::anyhow!(
         "{name} did not answer within {}s. Check that it is unlocked and logged in.",
         limit.as_secs()
@@ -83,7 +83,7 @@ pub trait Provider: Sync {
     fn install_url(&self) -> &'static str;
 
     fn transport(&self) -> Transport {
-        // § cbck003hy.a@bd3nk
+        // § cbck003hy.a@j05jr
         Transport::Cli
     }
 
@@ -107,7 +107,7 @@ pub trait Provider: Sync {
 
     /// Whether resolved values from this provider should be masked in subprocess output.
     fn masks_in_output(&self) -> bool {
-        // § qq076qjq2.a@gdhdr
+        // § qq076qjq2.a@q6y3w
         true
     }
 
@@ -208,9 +208,9 @@ impl Providers {
             return upstream.add(value);
         }
         match self.by_scheme.get_mut(scheme) {
-            // § one q3jn8hjmk.a@7x68v
+            // § one q3jn8hjmk.a@w01dq
             Some(p) => p.add(value),
-            // § one q3jn8hjmk.b@amr7n
+            // § one q3jn8hjmk.b@71k7x
             None => self.fallback.add(value),
         }
     }
@@ -230,9 +230,9 @@ impl Providers {
             .filter(|p| p.has_work())
             .collect();
 
-        // § d5fjsqxna.a@bn40c
+        // § d5fjsqxna.a@1v7qs
         let results = try_join_all(active.iter().map(|p| async move {
-            // § j5kahfy4q.c@gh99m
+            // § j5kahfy4q.c@hcer7
             let started = std::time::Instant::now();
             let hydration =
                 tokio::time::timeout(p.timeout(), p.resolve(cwd, extra_env, warnings)).await;
@@ -253,7 +253,7 @@ impl Providers {
         let mut maskable_sources = FxHashSet::default();
 
         for (masks, hydration) in results {
-            // § qq076qjq2.a@z90xm
+            // § qq076qjq2.a@pk9zt
             if masks {
                 maskable_sources.extend(hydration.keys().cloned());
             }

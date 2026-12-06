@@ -48,7 +48,7 @@ pub fn run_add(opts: AddCommand, ctx: &InvocationContext) -> Result<()> {
         }
         None => bail!("pass --uri"),
     };
-    // § one q3jn8hjmk.d@jhfmy
+    // § one q3jn8hjmk.d@wht58
     if family == Family::Secret && crate::family::is_raw_secret(&uri) {
         warn_raw();
     }
@@ -99,7 +99,7 @@ pub fn run_remove(opts: RemoveCommand, ctx: &InvocationContext) -> Result<()> {
     };
     let path = yaml::nearest_yaml()?.with_context(|| "no lade.yaml on the walk")?;
     let Some(uri) = yaml::drop_binding(&path, &rule, &key)? else {
-        // § qp8tmdhae.d@y0yrp
+        // § qp8tmdhae.d@d0x72
         bail!("no `{key}` on `{rule}` in {}", path.display());
     };
     let mut report = Report::new()

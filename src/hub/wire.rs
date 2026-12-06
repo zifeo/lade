@@ -288,7 +288,7 @@ pub(crate) fn encode_req_ver(value: &Req, ver: &str) -> Option<Vec<u8>> {
 }
 
 fn wrap_archive(archive: impl AsRef<[u8]>) -> Option<Vec<u8>> {
-    // § dd89rj943.a@9gqss
+    // § dd89rj943.a@knf2h
     let archive = archive.as_ref();
     let n = u32::try_from(archive.len()).ok()?;
     if n == 0 || n > MAX_BODY {
@@ -307,7 +307,7 @@ pub enum InReq {
 }
 
 pub fn decode_in_req(frame: &[u8]) -> Option<InReq> {
-    // § dd89rj943.b@xnzvc
+    // § dd89rj943.b@6b9az
     let body = archive_body(frame)?;
     let env = rkyv::from_bytes::<WireReq, rkyv::rancor::Error>(body).ok()?;
     if env.ver != BIN_VER {
@@ -318,7 +318,7 @@ pub fn decode_in_req(frame: &[u8]) -> Option<InReq> {
 }
 
 pub fn decode_rep(frame: &[u8]) -> Option<Rep> {
-    // § dd89rj943.b@rh80d
+    // § dd89rj943.b@9f9we
     let body = archive_body(frame)?;
     let env = rkyv::from_bytes::<WireRep, rkyv::rancor::Error>(body).ok()?;
     if env.ver != BIN_VER {
@@ -329,7 +329,7 @@ pub fn decode_rep(frame: &[u8]) -> Option<Rep> {
 }
 
 pub fn header_len(header: &[u8; 8]) -> Option<u32> {
-    // § dd89rj943.a@gaett
+    // § dd89rj943.a@ps5px
     if header[0..4] != MAGIC[..] {
         return None;
     }

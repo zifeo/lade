@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 /// What a match rewrite starts: the `lade` the harness shell finds on its
 /// `PATH`, whichever binary ran the hook. A harness may exec the hook by
 /// its resolved absolute path, and that path is not the name to keep.
-// § one yjys1hgbd@mgrsj
+// § one yjys1hgbd@47fac
 pub(crate) const REWRITE_BIN: &str = "lade";
 
 /// Bin name for a hook line `lade hook enable` writes and the upgrade hint.

@@ -15,7 +15,7 @@ pub enum SignalAction {
 #[cfg(unix)]
 pub fn signal_action(signal: nix::sys::signal::Signal) -> SignalAction {
     use nix::sys::signal::Signal::*;
-    // § fe8gp3s51.a@n4bnj
+    // § fe8gp3s51.a@mg3je
     match signal {
         SIGHUP => SignalAction::Ignore,
         SIGINT | SIGTERM | SIGQUIT => SignalAction::Stop,
@@ -148,7 +148,7 @@ mod unix {
         }
         let pid = CHILD_PID.load(Ordering::Acquire);
         if pid > 0 {
-            // § fe8gp3s51.a@1ryfy
+            // § fe8gp3s51.a@3t6wd
             let pid = Pid::from_raw(pid);
             if KILL_GROUP.load(Ordering::Acquire) {
                 let _ = killpg(pid, signal);

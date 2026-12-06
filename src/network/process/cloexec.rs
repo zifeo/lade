@@ -29,7 +29,7 @@ impl OpenFds {
             return Err(io::Error::other("open fds overflow the list"));
         }
         unsafe { self.0.set_len(count) };
-        // § one ewd09vh5j.d@69xns
+        // § one ewd09vh5j.d@436vb
         for info in &self.0 {
             if info.proc_fd > 2 {
                 unsafe { libc::fcntl(info.proc_fd, libc::F_SETFD, libc::FD_CLOEXEC) };

@@ -51,7 +51,7 @@ pub fn start_provider_progress(rich_tty: bool) -> ProviderProgressRenderer {
                         order.push(event.id.clone());
                     }
                     // An agent needs no news that a secret loaded.
-                    // § kgqztjzym.d@7kwk3
+                    // § kgqztjzym.d@q2w2e
                     if !rich_tty && !crate::message_box::terse() {
                         let message = match &event.kind {
                             ProviderProgressKind::Connecting => {
@@ -108,7 +108,7 @@ static DRAWN: Mutex<usize> = Mutex::new(0);
 /// Never while a provider holds the terminal: no frame over its prompt.
 fn draw(order: &[String], states: &HashMap<String, (String, LiveKind)>, frame: &str) {
     if lade_sdk::terminal_lent() {
-        // § j9zpdd26a.c@1p3ck
+        // § j9zpdd26a.c@4d034
         return;
     }
     if let Ok(mut drawn) = DRAWN.lock() {

@@ -37,7 +37,7 @@ pub fn memory_guard() -> MemoryGuard {
     }
     #[cfg(target_os = "macos")]
     {
-        // § kgejwr97c.b@6b9tk
+        // § kgejwr97c.b@2e0zc
         if own_status().is_some_and(|flags| flags & CS_RUNTIME != 0) {
             return MemoryGuard::HardenedRuntime;
         }
@@ -57,7 +57,7 @@ pub fn memory_guard() -> MemoryGuard {
     // The hub sets it itself at start: no signature, no privilege.
     #[cfg(target_os = "linux")]
     {
-        // § kgejwr97c.a@ncvat
+        // § kgejwr97c.a@291k9
         MemoryGuard::NotDumpable
     }
     #[cfg(not(any(target_os = "macos", target_os = "linux")))]
@@ -102,7 +102,7 @@ impl std::fmt::Display for Unguarded {
 /// `/proc/<pid>/mem` from another process of this user. An error: the hub
 /// must cache no secret.
 pub(super) fn lock_memory() -> Result<(), Unguarded> {
-    // § kgejwr97c.d@d45d8
+    // § kgejwr97c.d@1wxn3
     let none = libc::rlimit {
         rlim_cur: 0,
         rlim_max: 0,
@@ -113,7 +113,7 @@ pub(super) fn lock_memory() -> Result<(), Unguarded> {
     // § end kgejwr97c.d
     #[cfg(target_os = "linux")]
     {
-        // § kgejwr97c.a@7tac6
+        // § kgejwr97c.a@q7mzr
         const WHAT: &str = "make itself not dumpable";
         if unsafe { libc::prctl(libc::PR_SET_DUMPABLE, 0, 0, 0, 0) } != 0 {
             return Err(Unguarded::last(WHAT));
@@ -179,7 +179,7 @@ pub(super) fn own_cdhash() -> Option<[u8; 20]> {
 /// connect fails the call.
 #[cfg(target_os = "macos")]
 pub(super) fn peer_cdhash(stream: &impl std::os::fd::AsRawFd) -> Option<[u8; 20]> {
-    // § e1s6kxps0.b@2n2ny
+    // § e1s6kxps0.b@mangy
     const SOL_LOCAL: libc::c_int = 0;
     const LOCAL_PEERTOKEN: libc::c_int = 0x006;
     let mut token: AuditToken = [0; 8];

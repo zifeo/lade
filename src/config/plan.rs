@@ -13,7 +13,7 @@ use crate::ticket::TicketSecret;
 /// A public binding and a `.NAME` of one name cannot both apply, whatever
 /// the family of the public one.
 fn declare(held: &mut HashMap<String, bool>, name: &str, private: bool) -> Result<()> {
-    // § dyat01nyj.a@6h9aq
+    // § dyat01nyj.a@b16n9
     if held
         .insert(name.to_string(), private)
         .is_some_and(|was| was != private)
@@ -31,15 +31,15 @@ pub(super) fn secrets_from_rules(
     let mut held = HashMap::<String, bool>::new();
     for (cwd, rule) in rules {
         let output = rule.config.as_ref().and_then(|config| config.file.clone());
-        // § zk7sjvann.b@qqnmc
-        // § one zk7sjvann.a@vnkxf
+        // § zk7sjvann.b@xq06m
+        // § one zk7sjvann.a@k1f4z
         let rule_op_sa = rule
             .config
             .as_ref()
             .and_then(|config| config.onepassword_service_account.as_ref())
             .and_then(|secret| resolve_lade_secret(secret, saved_user));
         for entry in body_entries(rule, saved_user) {
-            // § sn2x1h4v9.b@gbdjh
+            // § sn2x1h4v9.b@d1xe6
             match entry {
                 ResolvedEntry::Unset { key } => {
                     let name = replacing_name(&key, true)?;
@@ -58,7 +58,7 @@ pub(super) fn secrets_from_rules(
                     key
                 ),
                 ResolvedEntry::Secret { key, value } => {
-                    // § ps6s9115k.a@9qkz7
+                    // § ps6s9115k.a@x3hrq
                     let (name, private) = binding_name(&key)?;
                     check_env_name(&name, output.is_some())?;
                     let ticket = TicketSecret {
@@ -77,7 +77,7 @@ pub(super) fn secrets_from_rules(
     }
     let mut secrets = bindings.into_values().collect::<Vec<_>>();
     secrets.sort_by(|a, b| a.key.cmp(&b.key));
-    // § v3rjmav3z.b@495dc
+    // § v3rjmav3z.b@4gf4w
     Dag::new(
         secrets
             .iter()
@@ -107,7 +107,7 @@ impl Config {
         for (_, rule) in rules {
             let silent = rule.config.as_ref().is_some_and(|config| config.silent);
             for entry in body_entries(rule, saved_user) {
-                // § sn2x1h4v9.c@n2n20
+                // § sn2x1h4v9.c@8e10p
                 match entry {
                     ResolvedEntry::Secret { key, value } => {
                         let replaced_other = not_secrets.remove(&key);

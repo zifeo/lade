@@ -8,7 +8,7 @@ use crate::mise;
 
 pub async fn run(verb: &str) -> Result<()> {
     let cwd = std::env::current_dir()?;
-    // § vwj3wvrzs.d@hajwx
+    // § vwj3wvrzs.d@g9cqt
     let Some(git) = crate::catalog::git_root(&cwd) else {
         return Ok(());
     };
@@ -16,7 +16,7 @@ pub async fn run(verb: &str) -> Result<()> {
     let saved = crate::global_config::GlobalConfig::resolved_user()?;
     let mut ran = Vec::new();
     for (key, uri) in config.package_uris(&saved) {
-        // § vwj3wvrzs.b@k1e2h
+        // § vwj3wvrzs.b@qryq0
         let Some((cli, reference)) = parse_package(&uri) else {
             continue;
         };
@@ -83,7 +83,7 @@ fn teardown_args(cli: &str, reference: &str) -> Vec<String> {
 }
 
 async fn run_package_cli(repo: &Path, cli: &str, args: &[String]) -> Result<()> {
-    // § vwj3wvrzs.e@ys1sp
+    // § vwj3wvrzs.e@m0z5c
     if args.is_empty() {
         return Ok(());
     }

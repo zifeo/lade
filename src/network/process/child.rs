@@ -33,7 +33,7 @@ pub(super) struct ChildForward {
 }
 
 pub(super) fn spawn_forward(mut command: Command, inner: &Inner) -> Result<ChildForward> {
-    // § vdbmtzqtb.a@4bn9j
+    // § vdbmtzqtb.a@0z81p
     configure_child_process(&mut command);
     let mut child = command
         .stdin(Stdio::piped())
@@ -107,7 +107,7 @@ pub(super) fn wait_forward_ready(
     }
     loop {
         if let Some(status) = child.child.try_wait()? {
-            // § v29epeav2.c@92kwj
+            // § v29epeav2.c@xatma
             // Read its log to the end first: the readers may lag behind.
             stop_child(&mut child.child);
             child.join_readers();
@@ -119,7 +119,7 @@ pub(super) fn wait_forward_ready(
         if let Some(endpoint) = child.endpoint(inner)
             && endpoint.connect(Duration::from_millis(200)).is_ok()
         {
-            // § v29epeav2.a@64bcq
+            // § v29epeav2.a@dmenc
             return Ok(endpoint);
         }
         if Instant::now() >= deadline {
@@ -147,7 +147,7 @@ fn wait_direct_ready(
             // kubefwd exits at once when it cannot bind: a retry would
             // only fail the same way while the tunnel still reads as ready.
             if port_listen(direct.port, child.child.id()) == PortListen::Stranger {
-                // § v29epeav2.b@fvvk7
+                // § v29epeav2.b@p3c5x
                 bail!("{STRANGER_LISTEN} on {}:{}", direct.host, direct.port);
             }
             bail!(
@@ -158,7 +158,7 @@ fn wait_direct_ready(
         match port_listen(direct.port, child.child.id()) {
             PortListen::Ours => return Ok(direct.endpoint()),
             PortListen::Stranger => {
-                // § v29epeav2.b@qbtmn
+                // § v29epeav2.b@hn1hp
                 bail!("{STRANGER_LISTEN} on {}:{}", direct.host, direct.port);
             }
             PortListen::Vacant => {}
@@ -178,7 +178,7 @@ fn wait_direct_ready(
 /// The whole group: a member left alive (an exec credential plugin, a
 /// ProxyCommand) would hold the log pipes open and hang the readers.
 pub(super) fn stop_child(child: &mut Child) {
-    // § vdbmtzqtb.b@ayrwg
+    // § vdbmtzqtb.b@77ax9
     if let Ok(pid) = i32::try_from(child.id()) {
         let _ = killpg(Pid::from_raw(pid), Signal::SIGKILL);
     }

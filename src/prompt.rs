@@ -37,7 +37,7 @@ fn current_window() -> u64 {
 }
 
 fn code_for_window(command: &str, window: u64) -> String {
-    // § zgydw7q2s.a@cw4r6
+    // § zgydw7q2s.a@wqmwt
     let mut hasher = Sha256::new();
     hasher.update(command.as_bytes());
     hasher.update(b"\n");
@@ -54,14 +54,14 @@ pub fn approval_code(command: &str) -> String {
 /// Whether `candidate` is a valid approval code for `command`. The current and
 /// previous window are accepted so a code copied near a boundary still works.
 pub fn verify_code(command: &str, candidate: &str) -> bool {
-    // § zgydw7q2s.b@tccdc
+    // § zgydw7q2s.b@ve955
     let w = current_window();
     candidate == code_for_window(command, w)
         || candidate == code_for_window(command, w.saturating_sub(1))
 }
 
 pub fn is_approved(command: &str) -> bool {
-    // § betd87z6r@psfhg
+    // § betd87z6r@wxbhn
     if let Ok(val) = std::env::var(LADE_APPROVE)
         && verify_code(command, &val)
     {
@@ -91,11 +91,11 @@ pub async fn resolve_disclaimers(
             .paragraphs(disclaimers.iter().map(|d| format!("> {d}")))
             .line("");
         // The code would let an agent approve on its own: only a human may.
-        // § b5862tcfn@hmvp1
+        // § b5862tcfn@fns7c
         mb = if ctx.audience == crate::config::Audience::Agent {
             mb.line("Only a human can approve it: ask them to run this command in their terminal.")
         } else {
-            // § betd87z6r.c@0dvfk
+            // § betd87z6r.c@a9x6n
             mb.line(format!(
                 "To approve, re-run the command prefixed with LADE_APPROVE={code}, or run `lade approve {code}`."
             ))
@@ -108,7 +108,7 @@ pub async fn resolve_disclaimers(
 }
 
 pub async fn confirm_disclaimers(disclaimers: &[String]) -> Result<()> {
-    // § betd87z6r.a@j4e5g
+    // § betd87z6r.a@qwgqw
     if disclaimers.is_empty() {
         return Ok(());
     }

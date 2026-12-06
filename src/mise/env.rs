@@ -30,7 +30,7 @@ pub fn sidecar_path(spec: &Spec) -> PathBuf {
 pub fn load(spec: &Spec) -> Option<HashMap<String, String>> {
     let bytes = std::fs::read(sidecar_path(spec)).ok()?;
     let parsed: Sidecar = serde_json::from_slice(&bytes).ok()?;
-    // § fvghrwpwb.c@vczbb
+    // § fvghrwpwb.c@c68q5
     if parsed.v != SIDECAR_V || !tool_matches(spec, &parsed.tool) {
         return None;
     }
@@ -75,7 +75,7 @@ pub async fn refresh(
 }
 
 fn take_this_tool(bytes: &[u8], spec: &Spec) -> Result<HashMap<String, String>, Error> {
-    // § fvghrwpwb.c@86n1h
+    // § fvghrwpwb.c@v2qm1
     let value: serde_json::Value =
         serde_json::from_slice(bytes).map_err(|e| Error::env(e.to_string()))?;
     let object = value

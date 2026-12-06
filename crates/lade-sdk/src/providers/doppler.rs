@@ -37,7 +37,7 @@ impl Provider for Doppler {
     }
 
     fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.a@z14fn
+        // § j5kahfy4q.a@hjyrb
         super::PROVIDER_TIMEOUT
     }
 

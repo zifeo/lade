@@ -20,7 +20,7 @@ impl Redactor {
     /// variable name. Omit `{}` for a static replacement (e.g. `"REDACTED"`).
     /// Returns `None` when there are no non-empty secrets to mask.
     pub fn new(secrets: &HashMap<String, String>, format: &str) -> Option<Self> {
-        // § bjcpdnsd2.c@r60w3
+        // § bjcpdnsd2.c@sw2yg
         let mut by_value: FxHashMap<&str, &str> = FxHashMap::default();
         let mut names: Vec<&str> = secrets.keys().map(String::as_str).collect();
         names.sort_unstable();
@@ -35,7 +35,7 @@ impl Redactor {
             return None;
         }
 
-        // § bjcpdnsd2.a@ym6a2
+        // § bjcpdnsd2.a@pedar
         // Longer patterns first so LeftmostLongest picks the longer one when
         // a shorter secret is a prefix of a longer one.
         let mut pairs: Vec<(&str, &str)> = by_value.into_iter().collect();
@@ -50,7 +50,7 @@ impl Redactor {
 
         let mut patterns: Vec<Vec<u8>> = Vec::with_capacity(pairs.len());
         let mut replacements: Vec<Vec<u8>> = Vec::with_capacity(pairs.len());
-        // § one bjcpdnsd2.b@hame0
+        // § one bjcpdnsd2.b@t7r5s
         for (value, name) in pairs {
             patterns.push(value.as_bytes().to_vec());
             replacements.push(format.replace("{}", name).into_bytes());
@@ -70,7 +70,7 @@ impl Redactor {
     }
 
     pub fn stream<R: Read, W: Write>(&self, mut reader: R, mut writer: W) -> io::Result<()> {
-        // § bjcpdnsd2.d@0ykr3
+        // § bjcpdnsd2.d@4t29p
         let mut buf: Vec<u8> = Vec::new();
         let mut chunk = vec![0u8; CHUNK];
 
@@ -89,7 +89,7 @@ impl Redactor {
             let safe_end = buf.len().saturating_sub(self.carry_len);
             let mut pos = 0usize;
 
-            // § bjcpdnsd2.e@zczp9
+            // § bjcpdnsd2.e@gkf4g
             for mat in self.ac.find_iter(&buf) {
                 if mat.start() >= safe_end {
                     break;
@@ -114,7 +114,7 @@ impl Redactor {
     }
 
     fn replace_into(&self, data: &[u8], writer: &mut impl Write) -> io::Result<()> {
-        // § bjcpdnsd2.e@7vhg3
+        // § bjcpdnsd2.e@789qb
         let mut pos = 0;
         for mat in self.ac.find_iter(data) {
             writer.write_all(&data[pos..mat.start()])?;

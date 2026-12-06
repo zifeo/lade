@@ -60,7 +60,7 @@ pub(crate) async fn run_cli(
     install_url: &str,
     cwd: Option<&Path>,
 ) -> Result<std::process::Output> {
-    // § j9zpdd26a.a@thg66
+    // § j9zpdd26a.a@56h3t
     let (child, group, _terminal) = spawn_cli(cli_command(cmd, extra_env, cwd), name, install_url)?;
     let output = child
         .wait_with_output()
@@ -85,7 +85,7 @@ fn spawn_cli(
 }
 
 fn cli_command(cmd: &[&str], extra_env: &HashMap<String, String>, cwd: Option<&Path>) -> Command {
-    // § j5kahfy4q.e@a2skq
+    // § j5kahfy4q.e@m5ep7
     let mut c = Command::new(cmd[0]);
     c.args(&cmd[1..])
         .envs(extra_env.iter())
@@ -104,7 +104,7 @@ fn cli_command(cmd: &[&str], extra_env: &HashMap<String, String>, cwd: Option<&P
 }
 
 fn spawn_error(e: std::io::Error, name: &str, install_url: &str) -> anyhow::Error {
-    // § cbck003hy.b@mk3y2
+    // § cbck003hy.b@jkv9c
     match e.kind() {
         std::io::ErrorKind::NotFound => anyhow!(
             "{name} CLI not found. Make sure the binary is in your PATH or install it from {install_url}."
@@ -132,7 +132,7 @@ impl GroupKill {
 
 impl Drop for GroupKill {
     fn drop(&mut self) {
-        // § j5kahfy4q.e@vp6pz
+        // § j5kahfy4q.e@0psks
         if let Some(pgid) = self.0 {
             // SAFETY: killpg only sends a signal to the group the child leads.
             unsafe { libc::killpg(pgid, libc::SIGKILL) };
@@ -161,7 +161,7 @@ pub(crate) fn output_within(
     limit: Duration,
     on_spawn: impl FnOnce(std::io::Error) -> anyhow::Error,
 ) -> Result<std::process::Output> {
-    // § j5kahfy4q.d@a3n8m
+    // § j5kahfy4q.d@82z9j
     use std::os::unix::process::CommandExt;
     let deadline = Instant::now() + limit;
     let mut child = cmd
@@ -173,7 +173,7 @@ pub(crate) fn output_within(
         .map_err(on_spawn)?;
     let group = GroupKill::of(Some(child.id()));
     // A lookup can ask too, as `op item list` asks for the account password.
-    // § one j9zpdd26a.a@t4mgn
+    // § one j9zpdd26a.a@38d9m
     let terminal = super::terminal::Lease::take(Some(child.id()));
     // Drain both pipes on threads so a chatty child cannot block on a full pipe.
     let (tx, rx) = std::sync::mpsc::channel();
@@ -231,7 +231,7 @@ pub(crate) fn search_cli_ok(
     let mut cmd = std::process::Command::new(bin);
     cmd.args(args).envs(extra_env);
     let output = output_within(cmd, bin, provider.timeout(), |e| {
-        // § cbck003hy.b@35ezt
+        // § cbck003hy.b@m5y1n
         // silcrow:follow
         spawn_error(e, provider.name(), provider.install_url())
     })?;
@@ -250,7 +250,7 @@ pub(crate) async fn run_cli_stdin(
     install_url: &str,
     cwd: Option<&Path>,
 ) -> Result<std::process::Output> {
-    // § j9zpdd26a.a@hjd06
+    // § j9zpdd26a.a@cpyrt
     let mut c = cli_command(cmd, extra_env, cwd);
     c.stdin(Stdio::piped());
     let (mut process, group, _terminal) = spawn_cli(c, name, install_url)?;

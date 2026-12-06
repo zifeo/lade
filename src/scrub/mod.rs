@@ -20,7 +20,7 @@ pub struct Redacted {
 pub fn redact_command(raw: &str, hydrated: Option<&HashMap<String, String>>) -> Redacted {
     let mut command = strip_env_prefix(raw).to_string();
     if let Some(values) = hydrated {
-        // § ec0ncyt0n.a@wf5xe
+        // § ec0ncyt0n.a@5a4ca
         command = replace_known_values(&command, values);
         if values
             .values()
@@ -39,7 +39,7 @@ pub fn redact_command(raw: &str, hydrated: Option<&HashMap<String, String>>) -> 
 /// The line after its leading `NAME=value` words. A value may be quoted
 /// and hold blanks: a word ends at the first blank outside quotes.
 fn strip_env_prefix(raw: &str) -> &str {
-    // § ec0ncyt0n.b@77f2j
+    // § ec0ncyt0n.b@qa23j
     let mut rest = raw.trim_start();
     loop {
         let end = shell_word_end(rest);
@@ -134,7 +134,7 @@ pub fn redact_argv(
         return None;
     }
     if let Some(values) = hydrated {
-        // § ec0ncyt0n.a@fmx1k
+        // § ec0ncyt0n.a@yfs64
         replace_known_in_json(&mut value, values);
         if json_contains_hydrate(&value, values) {
             return None;

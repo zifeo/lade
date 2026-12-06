@@ -86,7 +86,7 @@ pub fn scan(start: &Path) -> Snapshot {
         dirs_visited += 1;
         let at_home = at_user_home(&path);
         // HOME mise is not a write plane unless this scan started at HOME (~/lade.yaml).
-        // § one a45aqmr7m.b@ff6h8
+        // § one a45aqmr7m.b@0te0b
         let counts = !at_home || start_is_home;
 
         push_if_file(&mut yaml_files, path.join("lade.yaml"));
@@ -95,17 +95,17 @@ pub fn scan(start: &Path) -> Snapshot {
         let git = path.join(".git");
         // People git-init HOME; that is never project_git_root.
         if project_git_root.is_none() && !at_home && (git.is_dir() || git.is_file()) {
-            // § a45aqmr7m.c@87k5v
+            // § a45aqmr7m.c@wx0s2
             project_git_root = Some(path.clone());
         }
 
         push_if_file(&mut lade_locks, path.join("lade.lock"));
         // Above the git root a mise file is not the repo's, whatever git says of it.
-        // § one a45aqmr7m.a@d54hz
+        // § one a45aqmr7m.a@2ggz1
         let in_repo = project_git_root.as_ref().is_none_or(|root| *root == path);
 
         if counts && in_repo {
-            // § a45aqmr7m.a@hhjss
+            // § a45aqmr7m.a@qy3x1
             let mise_lock = path.join("mise.lock");
             if mise_lock.is_file() {
                 locks.push(Hit {
@@ -153,7 +153,7 @@ pub fn scan(start: &Path) -> Snapshot {
 /// names the plane directory, and the other plane file in that directory
 /// joins it, tracked or not, since setup writes it there.
 fn nearest_committed(locks: Vec<Hit>, tomls: Vec<Hit>) -> (Option<Hit>, Option<Hit>) {
-    // § a45aqmr7m.f@qn3cc
+    // § a45aqmr7m.f@y759v
     let mut lock = None;
     let mut rest_locks = Vec::new();
     for hit in locks {
@@ -228,7 +228,7 @@ fn ask_git_untracked(hit: &Hit) -> bool {
 }
 
 fn leftover_of(lade_locks: Vec<PathBuf>, plane: &Plane) -> Vec<PathBuf> {
-    // § a45aqmr7m.d@rrb1s
+    // § a45aqmr7m.d@86ccg
     match plane {
         Plane::Lade { lock } => lade_locks.into_iter().filter(|path| path != lock).collect(),
         Plane::Mise { .. } | Plane::None => lade_locks,
@@ -242,7 +242,7 @@ fn decide(
 ) -> (Plane, bool) {
     match (nearest_lock, nearest_toml) {
         (None, None) => {
-            // § a45aqmr7m.c@y7mxc
+            // § a45aqmr7m.c@27r1e
             let plane = match project_git_root {
                 Some(git) => Plane::Lade {
                     lock: git.join("lade.lock"),
@@ -291,7 +291,7 @@ fn decide(
             false,
         ),
         (Some(lock), Some(toml)) if lock.order < toml.order => {
-            // § a45aqmr7m.e@z6rvp
+            // § a45aqmr7m.e@0kemy
             let toml_write = lock.dir.join("mise.toml");
             (
                 Plane::Mise {
@@ -306,7 +306,7 @@ fn decide(
             )
         }
         (Some(lock), Some(toml)) => {
-            // § a45aqmr7m.e@9jsx9
+            // § a45aqmr7m.e@kcs36
             let lock_write = toml.dir.join("mise.lock");
             (
                 Plane::Mise {

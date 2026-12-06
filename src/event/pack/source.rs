@@ -32,7 +32,7 @@ struct ExpandedSources {
 }
 
 fn expand_sources(sources: &[String], cwd: &Path) -> Result<ExpandedSources> {
-    // § c370d77w5.a@07m25
+    // § c370d77w5.a@xztgb
     let mut paths = Vec::new();
     let mut temp_dirs = Vec::new();
     for source in sources {
@@ -77,13 +77,13 @@ pub fn verify_sources(sources: &[String]) -> Result<Vec<(PathBuf, ChainStatus)>>
     let expanded = expand_sources(sources, &cwd)?;
     let mut out = Vec::new();
     for path in &expanded.paths {
-        // § c370d77w5.b@5r5pp
+        // § c370d77w5.b@c2515
         let conn = Connection::open_with_flags(
             path,
             OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
         )?;
         // § end c370d77w5.b
-        // § bqy4mdd5m.d@e7w45
+        // § bqy4mdd5m.d@fadjq
         if !attached_has_column(&conn, "main", "row_hash") {
             out.push((path.clone(), unsigned_pack()));
             continue;
@@ -183,11 +183,11 @@ pub(super) fn query_attached(
     kind: Option<&str>,
     repo: Option<&str>,
 ) -> Result<Vec<Event>> {
-    // § c370d77w5.a@4tk6p
+    // § c370d77w5.a@t7zzv
     if paths.is_empty() {
         return Ok(Vec::new());
     }
-    // § one c370d77w5.b@fjq62
+    // § one c370d77w5.b@y865k
     let conn = attach_read_only(paths)?;
     let union = paths
         .iter()
@@ -219,7 +219,7 @@ pub(super) fn query_attached(
     if kind.is_some() {
         sql.push_str(" AND kind = ?");
     }
-    // § one c370d77w5.c@0a4cv
+    // § one c370d77w5.c@6883q
     if repo.is_some() {
         sql.push_str(" AND (repo = ? OR repo = ?)");
     }
@@ -245,7 +245,7 @@ pub(super) fn query_attached(
         stmt.raw_bind_parameter(idx, k)?;
         idx += 1;
     }
-    // § c370d77w5.c@563q8
+    // § c370d77w5.c@08cpd
     if let Some(r) = repo {
         stmt.raw_bind_parameter(idx, r)?;
         idx += 1;

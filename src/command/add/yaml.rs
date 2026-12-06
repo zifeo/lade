@@ -18,7 +18,7 @@ pub fn nearest_yaml() -> Result<Option<PathBuf>> {
 }
 
 pub fn target_yaml(tty: bool) -> Result<PathBuf> {
-    // § qp8tmdhae.a@t6vmh
+    // § qp8tmdhae.a@rff53
     let found = crate::config::yaml_files_on_walk(&std::env::current_dir()?)?;
     match found.as_slice() {
         [] => Ok(std::env::current_dir()?.join("lade.yaml")),
@@ -77,7 +77,7 @@ pub fn upsert_binding(path: &Path, rule: &str, key: &str, uri: &str) -> Result<(
         .with_context(|| cannot_edit(path))?;
     let text = doc.render();
     check_edit(path, &text, &file)?;
-    // § qp8tmdhae.c@x7dyx
+    // § qp8tmdhae.c@fpt83
     LadeFile::from_text(&text, path)?.check_patterns()?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
@@ -94,14 +94,14 @@ pub fn drop_binding(path: &Path, rule: &str, key: &str) -> Result<Option<String>
         };
         let rule_key = Value::String(rule.to_string());
         let Some(entry) = map.get_mut(&rule_key) else {
-            // § qp8tmdhae.d@6mk0k
+            // § qp8tmdhae.d@0zs3k
             return Ok(None);
         };
         let Some(rule_map) = entry.as_mapping_mut() else {
             bail!("rule `{rule}` is not a mapping");
         };
         let Some(removed) = rule_map.remove(Value::String(key.to_string())) else {
-            // § qp8tmdhae.d@bypfr
+            // § qp8tmdhae.d@82xwe
             return Ok(None);
         };
         let drop_rule = rule_map.is_empty();
@@ -181,7 +181,7 @@ fn load_file(path: &Path) -> Result<YamlFile> {
     let raw = fs::read_to_string(path)?;
     let (req, mapping) = crate::config::parse_lade_yaml(&raw)?;
     if let Some(req_str) = req.as_deref() {
-        // § bvr6wk206.b@39sst
+        // § bvr6wk206.b@jhgkf
         // silcrow:follow
         crate::config::require_lade_version(req_str, path)?;
     }
@@ -204,9 +204,9 @@ fn cannot_edit(path: &Path) -> String {
 
 /// `text` must read back as the file `file` now models, the version pin included.
 fn check_edit(path: &Path, text: &str, file: &YamlFile) -> Result<()> {
-    // § qp8tmdhae.f@2svsr
+    // § qp8tmdhae.f@7g8f0
     let (req, root) = crate::config::parse_lade_yaml(text).with_context(|| cannot_edit(path))?;
-    // § one qp8tmdhae.b@gz37w
+    // § one qp8tmdhae.b@2tp3a
     if req != file.req {
         bail!(
             "{} The line edit would change the version pin.",

@@ -23,7 +23,7 @@ pub struct HookLocation {
 /// The Lade hook in the repo's committed `.claude/settings.json`.
 #[derive(Debug, Serialize)]
 pub struct CommittedHook {
-    // § dpgrarwms.e@wg9xq
+    // § dpgrarwms.e@g5b9n
     pub path: std::path::PathBuf,
     pub present: bool,
     /// `"onFailure": "block"`: a missing or failing Lade blocks the command.
@@ -35,7 +35,7 @@ pub struct CommittedHook {
 
 #[derive(Debug, Serialize)]
 pub struct PretoolAgentStatus {
-    // § one fmn2jmqxb.c@ey3cc
+    // § one fmn2jmqxb.c@rhz03
     pub global: HookLocation,
     /// `current`: the snapshot, or a copy of the committed hook when there is one.
     pub project: HookLocation,
@@ -46,7 +46,7 @@ pub struct PretoolAgentStatus {
 
 #[derive(Debug, Serialize)]
 pub struct PretoolStatus {
-    // § khcwz2ec3.d@6qm0b
+    // § khcwz2ec3.d@f84yf
     pub cursor: PretoolAgentStatus,
     pub claude: PretoolAgentStatus,
     pub codex: PretoolAgentStatus,
@@ -68,7 +68,7 @@ pub(super) fn inspect_at(home: &Path, cwd: &Path) -> Result<PretoolStatus> {
 }
 
 fn inspect_agent(agent: Agent, home: &Path, cwd: &Path) -> Result<PretoolAgentStatus> {
-    // § khcwz2ec3.d@52w6w
+    // § khcwz2ec3.d@x12yy
     let expected = hook_command(agent);
     let global_path = agent.config_path(home);
     let (global_installed, global_current) = hook_state(
