@@ -30,7 +30,7 @@ the same pattern: the second refetches. It does not fail.
 
 | Binding on that body | Default | Opt-in |
 |---|---|---|
-| Vault / `op` / cloud / file / sops / age | 5m | `ttl: off` disables. `ttl: 1h` … `ttl: 24h` (max) |
+| Vault / `op` / cloud / file / sops / age / vals (`ref+`) | 5m | `ttl: off` disables. `ttl: 1h` … `ttl: 24h` (max) |
 | `sh` / `bash` / `zsh` / `fish` | off | that body writes `ttl:` (same max) |
 | This cwd (hub window) | yaml / 5m | `lade ttl set 2h` marks this cwd. Ancestors and children share it. `ttl: off` on the body still wins. Shell URIs opt in. `lade ttl unset` clears this cwd. |
 | Tunnel | off | `ttl:` on the body or a `lade ttl set` window. Counts from the last command that used it |
