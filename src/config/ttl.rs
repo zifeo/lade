@@ -91,6 +91,11 @@ mod tests {
     fn vault_defaults_to_five_minutes() {
         assert_eq!(body_put_ttl_ms(&rule_with_ttl(None), None), Some(300_000));
         assert!(uri_is_cacheable("op://v/i/f", None, None));
+        assert!(uri_is_cacheable(
+            "ref+awsssm://app/db#/password",
+            None,
+            None
+        ));
         assert!(uri_is_cacheable("file:///tmp/x?query=.a", None, None));
         assert!(!uri_is_cacheable("sh://echo hi", None, None));
         assert!(!uri_is_cacheable("raw://x", None, None));

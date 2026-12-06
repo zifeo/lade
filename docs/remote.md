@@ -35,6 +35,7 @@ Both hubs stay off the data path: a hub serves one connection at a time with a 5
 | Tunnels: `kubectl`, `tsh`, `ssh` | The laptop runs the tunnel. The remote binds the port and carries each connection over the link |
 | `kubefwd` | Remote: it binds its own addresses on the machine where the command runs |
 | `file://`, `sops://` | Remote: they read a file of the remote |
+| vals references (`ref+<backend>://`) | Remote: vals runs there, with the remote's backend credentials |
 | Shell sources (`sh://`, `bash://`, `zsh://`, `fish://`) | Remote: code of the remote |
 | Raw values and templates | Remote, composed from the values once they arrive. A ref templated on a value of the remote, a `file://` or another body's binding for instance, is rendered by the remote: the laptop resolves the ref it receives when the template yields it |
 | Packages (`mise://`) | Remote: binaries for the remote |
