@@ -25,12 +25,36 @@ pub(super) fn format_allow_verb(platform: &Platform) -> String {
     }
 }
 
-pub(super) fn format_modify(platform: &Platform, tool_input: &Value, new_command: &str) -> String {
-    // § j0my6hfhx.c@ws6k3
+/// A wrap hides the command behind `lade … && true`, and the harness
+/// reviews and prompts on that line, not the one Claude or the model wrote:
+/// "Allow `lade`, `true`?" says nothing about what runs. Both fields are
+/// documented for these two harnesses; the other envelopes have no place
+/// for them. A rewrite that only peels a Lade vehicle back to its inner
+/// command starts no wrap and says nothing about one.
+const WRAP_REASON: &str = "Lade wraps this command for the access its lade.yml binds. The line after `lade` runs \
+     unchanged; `&& true` only keeps the harness shell as Lade's parent and its exit status.";
+const WRAP_CONTEXT: &str =
+    "Lade wrapped this command for its secrets, tunnels and pins; run it as shown.";
+
+/// `wrapped`: the new line is a Lade wrap, not a peeled vehicle.
+pub(super) fn format_modify(
+    platform: &Platform,
+    tool_input: &Value,
+    new_command: &str,
+    wrapped: bool,
+) -> String {
+    // § j0my6hfhx.c@mdnnr
     let mut updated = tool_input.clone();
     updated["command"] = json!(new_command);
 
     match platform {
+        // § one j0my6hfhx.e@28xky
+        Platform::ClaudeCode | Platform::Codex if wrapped => hook_specific(json!({
+            "permissionDecision": "allow",
+            "updatedInput": updated,
+            "permissionDecisionReason": WRAP_REASON,
+            "additionalContext": WRAP_CONTEXT,
+        })),
         Platform::ClaudeCode | Platform::Codex => hook_specific(json!({
             "permissionDecision": "allow",
             "updatedInput": updated
@@ -61,10 +85,23 @@ pub(super) fn allow_verb(platform: Option<Platform>) -> String {
 }
 
 pub(super) fn modify(platform: Option<Platform>, tool_input: &Value, new_command: &str) -> String {
-    // § f7eb9ymg0.b@7ate5
+    // § f7eb9ymg0.b@atn35
     match platform {
-        Some(platform) => format_modify(&platform, tool_input, new_command),
-        None => format_modify(&Platform::ClaudeCode, tool_input, new_command),
+        Some(platform) => format_modify(&platform, tool_input, new_command, true),
+        None => format_modify(&Platform::ClaudeCode, tool_input, new_command, true),
+    }
+}
+
+/// The rewrite of a peeled Lade vehicle: the inner line runs bare, so no
+/// wrap words belong in the answer.
+pub(super) fn modify_unwrapped(
+    platform: Option<Platform>,
+    tool_input: &Value,
+    new_command: &str,
+) -> String {
+    match platform {
+        Some(platform) => format_modify(&platform, tool_input, new_command, false),
+        None => format_modify(&Platform::ClaudeCode, tool_input, new_command, false),
     }
 }
 
@@ -76,7 +113,7 @@ pub(super) fn deny(
     failing: &str,
     reason: &str,
 ) -> String {
-    // § j0my6hfhx.d@y85ye
+    // § j0my6hfhx.d@qvb38
     match platform.unwrap_or(Platform::ClaudeCode) {
         Platform::ClaudeCode | Platform::Codex => hook_specific(json!({
             "permissionDecision": "deny",
@@ -88,6 +125,6 @@ pub(super) fn deny(
             "agent_message": reason
         })
         .to_string(),
-        Platform::OpenCode => format_modify(&Platform::OpenCode, tool_input, failing),
+        Platform::OpenCode => format_modify(&Platform::OpenCode, tool_input, failing, false),
     }
 }

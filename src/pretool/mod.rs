@@ -54,7 +54,7 @@ use verb::{hook_event, is_post_event, is_verb, normalize, verb_agent, verb_args}
 
 use bin::REWRITE_BIN;
 pub(crate) use bin::invoked_lade_bin;
-use response::{allow, allow_verb, modify};
+use response::{allow, allow_verb, modify, modify_unwrapped};
 
 pub fn handle(
     config: &Config,
@@ -143,7 +143,7 @@ pub fn handle(
     // § end g6sqmp8tb.d
 
     if raw_prefix.is_empty() && cwd::is_shell_move(&command) {
-        // § hk9h1sqyt.d@x5km6
+        // § hk9h1sqyt.d@50rpn
         // Wrapped, a move would move only Lade's child, so it runs as sent
         // even when its rules cannot be planned; only its row is lost then.
         match (
@@ -171,7 +171,7 @@ pub fn handle(
         return Ok(wrap_to_fail());
     };
     if patterned.is_empty() {
-        // § kk9qxrvgt@21bgs
+        // § kk9qxrvgt@vnnzk
         emit_seen_pretool(
             config.log_on_walk_for(audience),
             audience,
@@ -206,7 +206,7 @@ pub fn handle(
         patterned.iter().map(|(_, _, rule)| rule),
         &saved_user,
     ) {
-        // § hk9h1sqyt.a@68zpc
+        // § hk9h1sqyt.a@44zyh
         emit_seen_pretool(work.log, audience, &command, work.matches, agent, &dir);
         return Ok(done(platform, &tool_input, &prefix, &command, from_vehicle));
     }
@@ -304,7 +304,7 @@ fn refuse_unloaded(
     if lade_line {
         return allow(platform);
     }
-    // § y4zs3xgg4.d@2kcn8
+    // § y4zs3xgg4.d@wpn8x
     let error = format!("{error:#}");
     // § one y4zs3xgg4.f@whcf2
     let reason = format!(
@@ -451,7 +451,8 @@ fn done(
     rewrite_to_inner: bool,
 ) -> String {
     if rewrite_to_inner {
-        modify(platform, tool_input, &join_prefix(prefix, inner))
+        // A peeled Lade vehicle: the line runs bare, no wrap starts.
+        modify_unwrapped(platform, tool_input, &join_prefix(prefix, inner))
     } else {
         allow(platform)
     }

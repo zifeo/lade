@@ -16,6 +16,7 @@ Release notes are also published on [GitHub Releases](https://github.com/zifeo/l
 
 ### Changed
 
+- **A rewrite says what it is**: the pre-tool rewrite that starts a wrap now answers Claude Code and Codex with a `permissionDecisionReason` and an `additionalContext` naming the Lade wrap, so the harness's reviewer and model see that `lade` wraps the command they asked for instead of an unknown binary. Cursor and OpenCode answers are unchanged.
 - **`mise` in a Lade repo**: in a repo with `lade.lock`, a `mise` command reads the repo's pins at their locked versions above your own global and project mise configs, `mise.local.toml` and `conf.d` included, instead of a config that hid every other one. `mise use -g` writes your global config again. `mise use`, `mise unuse` (`rm`, `remove`) and `mise lock` without `-g`, and `mise upgrade --bump`, are refused there and name `lade add package` and `lade update`. In a repo with `mise.toml` or `mise.lock`, or one with no `lade.lock` yet, `mise` runs as it is.
 - **Release age**: `lade setup` and `lade update` resolve a version only among the releases your mise `minimum_release_age` admits in the repo, `minimum_release_age_excludes` included, and a value you export applies as it is. A mise that cannot report its settings there, or reports them in another shape, fails the resolve.
 - **A command a signal ends**: Lade exits 128 plus the signal's number, as a shell reports it (143 for SIGTERM, 130 for SIGINT), instead of 1. This holds on `lade --` and for a `lade mcp` stdio server alike.
