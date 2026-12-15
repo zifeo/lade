@@ -70,6 +70,80 @@ fn test_match_wraps_codex() {
 }
 
 #[test]
+fn a_claude_or_codex_rewrite_names_the_wrap_to_the_reviewer() {
+    for (harness, event) in [("claude", "PreToolUse"), ("codex", "PreToolUse")] {
+        with_ticket_tmpdir(|| {
+            let (config, _dir) = test_config("^echo");
+            let input = format!(
+                r#"{{"hook_event_name":"{event}","tool_name":"Bash","tool_input":{{"command":"echo hello"}}}}"#
+            );
+            let result = handle(&config, &input, Audience::Agent, Some(harness)).unwrap();
+            let reply: serde_json::Value = serde_json::from_str(&result).unwrap();
+            let hook_output = reply["hookSpecificOutput"].as_object().unwrap();
+            assert_eq!(hook_output["permissionDecision"], "allow", "{result}");
+            let reason = hook_output["permissionDecisionReason"]
+                .as_str()
+                .unwrap_or_default();
+            assert!(reason.contains("Lade"), "{harness}: {reason}");
+            assert!(reason.contains("lade"), "{harness}: {reason}");
+            let context = hook_output["additionalContext"]
+                .as_str()
+                .unwrap_or_default();
+            assert!(context.contains("Lade"), "{harness}: {context}");
+        });
+    }
+}
+
+#[test]
+fn a_peeled_vehicle_rewrite_carries_no_wrap_words() {
+    for harness in ["claude", "codex"] {
+        with_ticket_tmpdir(|| {
+            let dir = tempdir().unwrap();
+            std::fs::write(
+                dir.path().join("lade.yml"),
+                "\"^echo\":\n  \".\":\n    log: true\n",
+            )
+            .unwrap();
+            let config = LadeFile::build(dir.path().to_path_buf()).unwrap();
+            let input = r#"{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"lade inject -- echo hello"}}"#;
+            let result = handle(&config, input, Audience::Agent, Some(harness)).unwrap();
+            assert!(result.contains("\"updatedInput\""), "{harness}: {result}");
+            assert!(
+                result.contains("\"command\":\"echo hello\""),
+                "{harness}: {result}"
+            );
+            assert!(
+                !result.contains("permissionDecisionReason"),
+                "{harness}: {result}"
+            );
+            assert!(!result.contains("additionalContext"), "{harness}: {result}");
+        });
+    }
+}
+
+#[test]
+fn a_cursor_or_opencode_rewrite_carries_no_claude_fields() {
+    with_cursor_env(|| {
+        with_ticket_tmpdir(|| {
+            let (config, _dir) = test_config("^echo");
+            let cursor = r#"{"hook_event_name":"preToolUse","tool_name":"Shell","tool_input":{"command":"echo hello"}}"#;
+            let result = handle(&config, cursor, Audience::Agent, Some("cursor")).unwrap();
+            assert!(result.contains("updated_input"), "{result}");
+            assert!(!result.contains("permissionDecisionReason"), "{result}");
+            assert!(!result.contains("additionalContext"), "{result}");
+        });
+    });
+    with_ticket_tmpdir(|| {
+        let (config, _dir) = test_config("^echo");
+        let opencode = r#"{"hook_source":"opencode-plugin","command":"echo hello"}"#;
+        let result = handle(&config, opencode, Audience::Agent, Some("opencode")).unwrap();
+        assert!(result.contains("--pretool"), "{result}");
+        assert!(!result.contains("permissionDecisionReason"), "{result}");
+        assert!(!result.contains("additionalContext"), "{result}");
+    });
+}
+
+#[test]
 fn test_log_only_dot_does_not_wrap() {
     with_cursor_env(|| {
         with_ticket_tmpdir(|| {
