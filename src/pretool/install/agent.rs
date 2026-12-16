@@ -22,7 +22,14 @@ fn env_path(key: &str) -> Option<PathBuf> {
 }
 
 fn codex_home(home: &Path) -> PathBuf {
-    env_path("CODEX_HOME").unwrap_or_else(|| home.join(".codex"))
+    let env = env_path("CODEX_HOME");
+    // A unit test passes its own temp home, and the CODEX_HOME it inherited
+    // from a harness is the developer's real Codex config: an inherited one
+    // once took a test's invalid `hooks.json`. In a test, only a Codex home
+    // inside the test's home counts.
+    #[cfg(test)]
+    let env = env.filter(|path| path.starts_with(home));
+    env.unwrap_or_else(|| home.join(".codex"))
 }
 
 impl Agent {

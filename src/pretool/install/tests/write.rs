@@ -371,11 +371,23 @@ fn write_scoped_project_and_uninstall_round_trip() {
 #[test]
 fn codex_user_path_honors_codex_home() {
     let home = tempfile::tempdir().unwrap();
-    let alt = tempfile::tempdir().unwrap();
-    temp_env::with_var("CODEX_HOME", Some(alt.path().to_str().unwrap()), || {
+    let alt = home.path().join("codex-account");
+    temp_env::with_var("CODEX_HOME", Some(&alt), || {
         assert_eq!(
             Agent::Codex.config_path(home.path()),
-            alt.path().join("hooks.json")
+            alt.join("hooks.json")
+        );
+    });
+}
+
+#[test]
+fn a_test_never_reaches_the_codex_home_it_inherited() {
+    let home = tempfile::tempdir().unwrap();
+    let developer = tempfile::tempdir().unwrap();
+    temp_env::with_var("CODEX_HOME", Some(developer.path()), || {
+        assert_eq!(
+            Agent::Codex.config_path(home.path()),
+            home.path().join(".codex").join("hooks.json")
         );
     });
 }
