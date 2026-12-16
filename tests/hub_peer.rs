@@ -28,22 +28,35 @@ fn hub_sockets(home: &Path) -> Vec<PathBuf> {
 
 /// `exe` with the test Lade env. A debug client would start the hub from
 /// `CARGO_BIN_EXE_lade` if the environment held it.
-///
+fn lade_cmd(exe: &Path, home: &Path, dir: &Path, args: &[&str]) -> Command {
+    let mut cmd = common::with_lade_env(Command::new(exe), home);
+    cmd.env_remove("CARGO_BIN_EXE_lade")
+        .current_dir(dir)
+        .args(args);
+    cmd
+}
+
 /// A copy just written can be busy for an instant on Linux: another test
 /// thread that forks meanwhile holds its write fd until that child execs.
+fn is_busy(error: &std::io::Error) -> bool {
+    error.kind() == std::io::ErrorKind::ExecutableFileBusy
+}
+
 fn run(exe: &Path, home: &Path, dir: &Path, args: &[&str]) -> std::process::Output {
     for _ in 0..50 {
-        let mut cmd = common::with_lade_env(Command::new(exe), home);
-        match cmd
-            .env_remove("CARGO_BIN_EXE_lade")
-            .current_dir(dir)
-            .args(args)
-            .output()
-        {
-            Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy => {
-                std::thread::sleep(Duration::from_millis(20));
-            }
+        match lade_cmd(exe, home, dir, args).output() {
+            Err(e) if is_busy(&e) => std::thread::sleep(Duration::from_millis(20)),
             out => return out.unwrap(),
+        }
+    }
+    panic!("{} stayed busy", exe.display())
+}
+
+fn spawn_lade(exe: &Path, home: &Path, dir: &Path, args: &[&str]) -> std::process::Child {
+    for _ in 0..50 {
+        match lade_cmd(exe, home, dir, args).spawn() {
+            Err(e) if is_busy(&e) => std::thread::sleep(Duration::from_millis(20)),
+            child => return child.unwrap(),
         }
     }
     panic!("{} stayed busy", exe.display())
@@ -153,14 +166,7 @@ fn concurrent_starts_leave_one_hub() {
     // A file of its own, so no other test's hub matches its command line.
     let lade = copy_of_lade(home.path(), "lade");
     let starts = (0..10)
-        .map(|_| {
-            let mut cmd = common::with_lade_env(Command::new(&lade), home.path());
-            cmd.env_remove("CARGO_BIN_EXE_lade")
-                .current_dir(dir.path())
-                .args(["ttl", "set", "1h"])
-                .spawn()
-                .unwrap()
-        })
+        .map(|_| spawn_lade(&lade, home.path(), dir.path(), &["ttl", "set", "1h"]))
         .collect::<Vec<_>>();
     let statuses = starts
         .into_iter()
