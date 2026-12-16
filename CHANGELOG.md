@@ -14,6 +14,8 @@ Release notes are also published on [GitHub Releases](https://github.com/zifeo/l
 
 - **vals provider**: a `ref+<backend>://<path>` value resolves as a [vals](https://github.com/helmfile/vals) reference (`awsssm`, `tfstate`, `k8s`, KMS, …) through the vals CLI, one call per hydrate, so a reference copied from the vals documentation or a helmfile works as it is. On an attached remote, it resolves on the remote. A map, a list, a number or a boolean becomes its JSON text, and null fails. Setup pins the vals CLI.
 
+- **Beta pre-releases**: a version such as `0.20.3-beta.1` ships as a GitHub pre-release with every binary, and never becomes the latest release or the image's `latest` tag. Install one by naming it: `VERSION=0.20.3-beta.1` for the installer, `version: 0.20.3-beta.1` for the Action, or `lade upgrade --version 0.20.3-beta.1`.
+
 ### Changed
 
 - **A rewrite says what it is**: the pre-tool rewrite that starts a wrap now answers Claude Code and Codex with a `permissionDecisionReason` and an `additionalContext` naming the Lade wrap, so the harness's reviewer and model see that `lade` wraps the command they asked for instead of an unknown binary. Cursor and OpenCode answers are unchanged.
@@ -56,6 +58,7 @@ Release notes are also published on [GitHub Releases](https://github.com/zifeo/l
 
 ### Fixed
 
+- **A tunnel's port on macOS** ([#253](https://github.com/zifeo/lade/pull/253)): a provider forked while a tunnel opened its listener kept that listener across its exec and held the port after the tunnel was released. A provider now closes every inherited descriptor above stdio at exec.
 - **`mise prune` and Lade's installs**: Lade keeps one mise config per lock that names each tool of the lock at its locked version, written by `lade setup` and `lade update` and loaded again by the hub when it checks for a release, so `mise prune` and mise's prune after `mise upgrade` keep them. A config whose lock is gone is deleted.
 - **A ranged pin and `mise`**: a `mise` command in a Lade repo got the yaml range, which mise 2026.12 refuses ("forbidden character '>'"). It now gets the locked version, and fails and names `lade setup` when the lock holds none.
 - **`mise install` writing `lade.lock`**: the lock beside Lade's mise config was a link to the repo's lock, which `mise install` updates. It is now a copy.

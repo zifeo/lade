@@ -11,6 +11,8 @@ jobs:
     if: github.ref_type == 'tag'
     permissions:
       contents: write
+    outputs:
+      prerelease: ${{ steps.version.outputs.prerelease }}
 
     steps:
       - uses: actions/checkout@v7
@@ -18,7 +20,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ runner.os }}
+      # § one nm2040nrz@pbyms
       - name: Check version
+        id: version
         run: |
           VERSION=$(cargo run -- --version | cut -d' ' -f2)
           # shellcheck disable=SC2193
@@ -27,12 +31,19 @@ jobs:
             exit 1
           fi
           echo "Releasing v$VERSION"
+          if [[ "$VERSION" == *-* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: taiki-e/install-action@v2
         with:
           tool: parse-changelog@0.6.16
+      # § one nm2040nrz.c@zdmpe
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
           tag="$GITHUB_REF_NAME"
           version="${tag#v}"
@@ -40,11 +51,17 @@ jobs:
             echo "Release $tag already exists. Leaving title and notes unchanged."
             exit 0
           fi
-          parse-changelog CHANGELOG.md "$version" > release-notes.md
+          section="$version"
+          flags=(--latest=false)
+          if [[ "$PRERELEASE" == true ]]; then
+            section=Unreleased
+            flags+=(--prerelease)
+          fi
+          parse-changelog CHANGELOG.md "$section" > release-notes.md
           gh release create "$tag" \
             --title "$tag" \
             --notes-file release-notes.md \
-            --latest=false
+            "${flags[@]}"
 
   crates:
     needs:
@@ -147,9 +164,11 @@ jobs:
 
   mark-latest:
     needs:
+      - check-bump
       - binaries
     runs-on: ubuntu-24.04
-    if: github.ref_type == 'tag'
+    # § one nm2040nrz.a@6yn0n
+    if: github.ref_type == 'tag' && needs.check-bump.outputs.prerelease == 'false'
     permissions:
       contents: write
     steps:

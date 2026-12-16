@@ -33,3 +33,15 @@ The Action and the image carry markers: the install step of `action.yml` puts `O
 - (d) The installer proceeds straight to the install when `CI` is set to anything but empty, `0` or `false`, when `ASSUME_YES` is `1` or `true`, or when stdin is not a terminal.
 
 - (e) Only a 404 on the `.sha256` installs, through the installer and `lade upgrade`, and only with a warning that names the missing checksum.
+
+## Pre-releases
+
+A change sometimes needs a real machine before it ships, such as a server reached over SSH where Lade is installed from the release assets and no checkout builds it. The owner asked for "une pré-release propre avec une bêta" (owner answer, 2026-12-16). The installer, the Action left at `latest`, `lade upgrade` and the hub's release check all follow GitHub's latest release (`installer.sh`, `get_latest_version`; `action.yml`; `fetch_latest_tag`), so a beta marked latest would reach every user. A version with a pre-release suffix, `0.20.3-beta.1` for example, is a beta. The installer installs one when `VERSION` names it, the Action when its `version` input does, and `lade upgrade` with `--version`. Its notes are the changelog's `Unreleased` section, since a beta ships what the changelog still lists there and no section carries its version. Like a release, a beta still publishes its crates and opens the bump to the next version.
+
+**§ <a id="nm2040nrz">nm2040nrz</a> The release build ships a version with a pre-release suffix as a GitHub pre-release, which only an install naming its version reaches.**
+
+- (a) The release build marks only a version without a pre-release suffix as the latest release.
+
+- (b) The image tags `latest` only for a version without a pre-release suffix.
+
+- (c) The notes of a pre-release are the changelog's `Unreleased` section.
