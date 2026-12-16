@@ -20,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # § one nm2040nrz@gkfhc
       - name: Resolve version
         id: version
         run: |
@@ -29,6 +30,10 @@ jobs:
             VERSION="${GITHUB_REF_NAME#v}"
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          case "$VERSION" in
+            *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
 
       - name: Wait for release assets
         run: |
@@ -70,10 +75,11 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/zifeo/lade
+          # § one nm2040nrz.b@8bbqd
           tags: |
             type=semver,pattern={{version}},value=${{ steps.version.outputs.version }}
             type=semver,pattern={{major}}.{{minor}},value=${{ steps.version.outputs.version }}
-            type=raw,value=latest
+            type=raw,value=latest,enable=${{ steps.version.outputs.prerelease == 'false' }}
 
       - name: Build and push
         uses: docker/build-push-action@v7
