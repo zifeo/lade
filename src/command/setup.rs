@@ -3,7 +3,7 @@ use anyhow::Result;
 use super::upgrade;
 use crate::context::InvocationContext;
 use crate::exit_codes;
-use crate::message_box::Report;
+use crate::message_box::{MessageBox, Report};
 use crate::pretool;
 
 pub(crate) async fn run_setup(
@@ -16,7 +16,7 @@ pub(crate) async fn run_setup(
     let cwd = std::env::current_dir()?;
     let snap = crate::mise::scan(&cwd);
     if snap.project_git_root.is_none() {
-        // § h528pmcm2.b@6cfqs
+        // § h528pmcm2.b@cqcy3
         let home_plane = snap.is_mise() && crate::config::at_user_home(&cwd);
         let skipped = if home_plane {
             "Pre-tool hooks are skipped. Packages extend the mise files in your home folder."
@@ -62,6 +62,7 @@ pub(crate) async fn run_setup(
         crate::mise::run_lifecycle_commands("setup").await?;
         crate::packages::run("setup").await?;
     }
+    warn_missing_secret_clis(&config.all_secret_sources(&saved));
     pretool::install::print_preexec(&shell);
     match pretool::install::plan(false, slugs)? {
         None => {
@@ -85,8 +86,37 @@ pub(crate) async fn run_setup(
     Ok(())
 }
 
+/// A provider CLI Lade cannot lock, because no registry publishes it, is the
+/// user's to install.
+fn warn_missing_secret_clis(sources: &[String]) {
+    // § dtm8bv40t.f@mmqpp
+    let schemes = crate::compat::known_schemes(sources.iter().map(String::as_str));
+    for scheme in schemes {
+        if lade_sdk::upstream::routes(&scheme) {
+            continue;
+        }
+        let Some(spec) = lade_sdk::compat::spec_for(&scheme).filter(|spec| spec.mise.is_none())
+        else {
+            continue;
+        };
+        let found = std::env::var_os("PATH").is_some_and(|path| {
+            std::env::split_paths(&path).any(|dir| dir.join(spec.bin).is_file())
+        });
+        if !found {
+            MessageBox::new()
+                .warning()
+                .line(format!(
+                    "`{}` is not on your PATH, and lade.yaml has {scheme}:// values.",
+                    spec.bin
+                ))
+                .line("Lade cannot install it. Install it yourself, then run the command again.")
+                .print_stderr();
+        }
+    }
+}
+
 pub(crate) fn require_lade_yaml() -> Result<()> {
-    // § y4zs3xgg4.c@ryaze
+    // § y4zs3xgg4.c@2vrzx
     let cwd = std::env::current_dir()?;
     if let Err(e) = crate::config::LadeFile::build(cwd) {
         crate::config::report_load_error(&e);

@@ -31,7 +31,7 @@ Both hubs stay off the data path: a hub serves one connection at a time with a 5
 
 | Source | Attached remote |
 |---|---|
-| Secret providers: `op`, `infisical`, `doppler`, `vault`, `passbolt`, `bw`, `awssm`, `azurekv`, `gcpsm`, `age` | Laptop, through the `Upstream` provider |
+| Secret providers: `op`, `0p`, `infisical`, `doppler`, `vault`, `passbolt`, `bw`, `awssm`, `azurekv`, `gcpsm`, `age` | Laptop, through the `Upstream` provider |
 | Tunnels: `kubectl`, `tsh`, `ssh` | The laptop runs the tunnel. The remote binds the port and carries each connection over the link |
 | `kubefwd` | Remote: it binds its own addresses on the machine where the command runs |
 | `file://`, `sops://` | Remote: they read a file of the remote |

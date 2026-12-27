@@ -150,6 +150,8 @@ impl Providers {
         by_scheme.insert("doppler", Box::new(doppler::Doppler::new()));
         by_scheme.insert("infisical", Box::new(infisical::Infisical::new()));
         by_scheme.insert("op", Box::new(onepassword::OnePassword::new()));
+        // § dtm8bv40t.a@ms27p
+        by_scheme.insert("0p", Box::new(onepassword::OnePassword::zeropassword()));
         by_scheme.insert("vault", Box::new(vault::Vault::new()));
         by_scheme.insert("passbolt", Box::new(passbolt::Passbolt::new()));
         by_scheme.insert("file", Box::new(file::File::new()));

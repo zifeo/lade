@@ -1,30 +1,72 @@
-use std::{collections::HashMap, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet, HashMap},
+    path::Path,
+};
 
 use anyhow::{Result, bail};
 use async_trait::async_trait;
 use futures::future::try_join_all;
 use itertools::Itertools;
 use log::{debug, warn};
-use rustc_hash::FxHashMap;
 use url::Url;
 
 use crate::Hydration;
 
-use super::{Provider, Warnings, add_host_url, run_cli, run_cli_stdin, search_cli_ok};
+use super::{Provider, Warnings, run_cli, run_cli_stdin, search_cli_ok};
+
+mod zeropassword;
 
 static SEP: &str = "'Km5Ge8AbNc+QSBauOIN0jg'";
 
 /// What `op inject` (2.39) prints when it cannot parse a reference.
 const INVALID_REFERENCE: &str = "invalid secret reference";
 
-#[derive(Default)]
+/// Whose CLI answers. ZeroPassword has the references and the `inject` of
+/// 1Password under its own scheme, and `zeropassword` holds what differs.
+#[derive(Clone, Copy)]
+enum Product {
+    OnePassword,
+    ZeroPassword,
+}
+
 pub struct OnePassword {
-    urls: FxHashMap<Url, String>,
+    product: Product,
+    /// One CLI call each. A `0p://` reference names no account, so they all
+    /// share the empty one.
+    by_account: BTreeMap<String, BTreeSet<String>>,
 }
 
 impl OnePassword {
     pub fn new() -> Self {
-        Default::default()
+        Self {
+            product: Product::OnePassword,
+            by_account: BTreeMap::new(),
+        }
+    }
+
+    pub fn zeropassword() -> Self {
+        Self {
+            product: Product::ZeroPassword,
+            by_account: BTreeMap::new(),
+        }
+    }
+}
+
+fn account_of(value: &str) -> Result<String> {
+    match Url::parse(value) {
+        Ok(url) if url.scheme() == "op" => {
+            if url.path().contains('+') {
+                bail!(
+                    "1Password secret references cannot contain '+' in any path segment. \
+                     Use the item or field UUID instead (found with: op item get 'NAME' --format json)."
+                );
+            }
+            match url.host() {
+                Some(host) => Ok(host.to_string()),
+                None => bail!("op URI has no host: {value}"),
+            }
+        }
+        _ => bail!("Not an op scheme"),
     }
 }
 
@@ -96,34 +138,43 @@ async fn read_one(
 #[async_trait]
 impl Provider for OnePassword {
     fn add(&mut self, value: String) -> Result<()> {
-        match Url::parse(&value) {
-            Ok(url) if url.scheme() == "op" => {
-                if url.path().contains('+') {
-                    bail!(
-                        "1Password secret references cannot contain '+' in any path segment. \
-                         Use the item or field UUID instead (found with: op item get 'NAME' --format json)."
-                    );
-                }
-                add_host_url(&mut self.urls, value, "op")
+        let account = match self.product {
+            Product::OnePassword => account_of(&value)?,
+            Product::ZeroPassword => {
+                zeropassword::check_ref(&value)?;
+                String::new()
             }
-            _ => bail!("Not an op scheme"),
+        };
+        self.by_account.entry(account).or_default().insert(value);
+        Ok(())
+    }
+
+    // § dtm8bv40t.d@7gcd0
+    fn timeout(&self) -> std::time::Duration {
+        // § j5kahfy4q.b@bmk0c
+        super::HUMAN_PROVIDER_TIMEOUT
+    }
+    // § end dtm8bv40t.d
+
+    fn name(&self) -> &'static str {
+        match self.product {
+            Product::OnePassword => "1Password",
+            Product::ZeroPassword => "ZeroPassword",
         }
     }
 
-    fn timeout(&self) -> std::time::Duration {
-        // § j5kahfy4q.b@9qqj2
-        super::HUMAN_PROVIDER_TIMEOUT
-    }
-
-    fn name(&self) -> &'static str {
-        "1Password"
-    }
-
     fn install_url(&self) -> &'static str {
-        "https://1password.com/downloads/command-line/"
+        match self.product {
+            Product::OnePassword => "https://1password.com/downloads/command-line/",
+            Product::ZeroPassword => "whoever runs your ZeroPassword",
+        }
     }
 
     fn search(&self, extra_env: &HashMap<String, String>) -> Result<Vec<String>> {
+        // `0p` would ask for its passphrase to list titles.
+        if let Product::ZeroPassword = self.product {
+            return Ok(Vec::new());
+        }
         let output = search_cli_ok(
             self,
             "op",
@@ -151,7 +202,7 @@ impl Provider for OnePassword {
     }
 
     fn has_work(&self) -> bool {
-        !self.urls.is_empty()
+        !self.by_account.is_empty()
     }
 
     async fn resolve(
@@ -163,31 +214,21 @@ impl Provider for OnePassword {
         let name = self.name();
         let install_url = self.install_url();
         let fetches = self
-            .urls
+            .by_account
             .iter()
-            .into_group_map_by(|(url, _)| url.host().expect("Missing host"))
-            .into_iter()
-            .map(|(host, group)| {
-                let vars = group
-                    .into_iter()
-                    .enumerate()
-                    .map(|(idx, (_, value))| (idx.to_string(), value.clone()))
-                    .collect::<HashMap<_, _>>();
-
-                let account = host.to_string();
+            .map(|(account, refs)| {
                 let warnings = warnings.clone();
                 async move {
-                    let refs = vars.into_values().collect::<Vec<_>>();
-                    if refs.is_empty() {
-                        return Ok::<Hydration, anyhow::Error>(Hydration::default());
+                    if let Product::ZeroPassword = self.product {
+                        return zeropassword::inject(refs, extra_env, name, install_url).await;
                     }
 
                     let input = refs
                         .iter()
-                        .map(|v| strip_account_host(v, &account))
+                        .map(|v| strip_account_host(v, account))
                         .collect::<Vec<_>>()
                         .join(SEP);
-                    let cmd = ["op", "inject", "--account", &account];
+                    let cmd = ["op", "inject", "--account", account];
                     debug!("Lade run: {}", cmd.join(" "));
                     debug!("stdin: {input:?}");
 
@@ -236,8 +277,8 @@ impl Provider for OnePassword {
                              Use UUIDs or rename the vault/item to avoid special characters."
                         ));
                         let mut hydration = Hydration::default();
-                        for secret_ref in &refs {
-                            let value = read_one(&account, secret_ref, extra_env).await?;
+                        for secret_ref in refs {
+                            let value = read_one(account,secret_ref, extra_env).await?;
                             hydration.insert(secret_ref.clone(), value);
                         }
                         hydration
@@ -260,7 +301,11 @@ impl Provider for OnePassword {
             .get("field")
             .map(String::as_str)
             .unwrap_or("password");
-        Some(format!("op://{picked}/{field}"))
+        let scheme = match self.product {
+            Product::OnePassword => "op",
+            Product::ZeroPassword => "0p",
+        };
+        Some(format!("{scheme}://{picked}/{field}"))
     }
 }
 

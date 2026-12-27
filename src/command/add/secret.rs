@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use super::ask;
 use super::cli::{locked_path_env, login_stop, pick_from_lines};
 pub fn secret_uri() -> Result<String> {
-    let scheme = ask("Scheme (op, vault, awssm, azurekv, gcpsm, raw, …): ")?;
+    let scheme = ask("Scheme (op, 0p, vault, awssm, azurekv, gcpsm, raw, …): ")?;
     if scheme.is_empty() {
         bail!("a scheme is required");
     }
@@ -26,6 +26,11 @@ fn pick_provider_secret(scheme: &str) -> Result<Option<String>> {
     let bin = lade_sdk::compat::spec_for(scheme)
         .map(|spec| spec.bin)
         .unwrap_or(scheme);
+    // A CLI Lade does not lock is not asked either: `0p` would want its
+    // passphrase to list titles.
+    if lade_sdk::compat::spec_for(scheme).is_some_and(|spec| spec.mise.is_none()) {
+        return Ok(None);
+    }
     let mut extra_env = locked_path_env(bin)?;
     let mut extras = HashMap::new();
     if let Some(field) = secret_search_scope(scheme) {

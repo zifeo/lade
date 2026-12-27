@@ -84,6 +84,30 @@ CI that reads 1Password has no person to unlock an app, so it uses a 1Password s
 
 - (b) Each secret uses the service account of its own rule, in a wrap, in pre-exec and in pre-tool alike.
 
+## ZeroPassword references
+
+ZeroPassword is close to 1Password in use, so a `0p://VAULT/ITEM/FIELD` value should behave as an `op://` one does: "injected for the command that needs it, masked in its output, never written in a log", and "`op://` keeps going to 1Password. Only `0p://` goes to ZeroPassword" (owner request, 2026-12-27). `0p` itself reads both spellings as its own, so the scheme decides in Lade. ZeroPassword is a variant of the 1Password provider, not a provider beside it, so what a person knows of one holds for the other except where `0p` answers differently. How `0p` is built, signed, shipped or unlocked stays on its side: Lade only runs it.
+
+`0p inject` takes a template and answers with every value or with none. It keeps each value as it is stored, and writes its report of a failure on stdout, checked against `0p` 20261227. So one call covers the references that resolve together, "the value reaches Lade exactly as stored: line breaks, spaces and non-ASCII letters included" (same request), and Lade repeats the message of the report alone, since anything else on stdout could be a value. The report on a malformed reference names none of the references of the call, so Lade refuses it first.
+
+`0p` asks for a passphrase at each call. "Lade must never store that passphrase, nor put it in an argument or an environment variable" (same request). `0p` could read it from a pipe, but Lade would then have to ask for it and hold it: it leaves the terminal to `0p` instead. On a job, `0p` opens with the `ZEROPASSWORD_SERVICE_ACCOUNT` it inherits and asks nothing. Without either, the command fails and says so.
+
+No registry publishes `0p`, so Lade locks none and uses the one on `PATH`, as it does `ssh`.
+
+**§ <a id="dtm8bv40t">dtm8bv40t</a> A `0p://` value is a ZeroPassword reference, and Lade resolves it with the `0p` CLI.**
+
+- (a) A `0p://` value goes to ZeroPassword alone, and an `op://` value to 1Password alone.
+
+- (b) `0p` asks for its passphrase on the terminal by itself, and Lade never reads, stores or passes it on.
+
+- (c) One call resolves the references that resolve together, each value exactly as stored. When one does not resolve, the hydrate fails with the message of `0p`, which names what is missing.
+
+- (d) ZeroPassword gets the 30 seconds of a provider that can wait for a person.
+
+- (e) A reference that is not a vault, an item, an optional section and a field fails before any call, with an error that shows it.
+
+- (f) `lade setup` warns when `lade.yaml` holds a `0p://` value and `0p` is not on `PATH`.
+
 ## How a provider reaches its product
 
 A provider either drives its product's CLI or resolves in-process (`README.md`, Commands: `lade status` reports `sdk` vs `cli` transport). An in-process provider needs no CLI to hydrate: Vault reads KV v2 over HTTP, and its CLI is pinned only for `vault login` (CHANGELOG, "Providers"; `README.md`, Vault row). Which CLI and version setup pins for a URI is decided with the packages. A CLI that is missing is the user's first problem, so the error says what to install.

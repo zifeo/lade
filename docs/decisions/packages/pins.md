@@ -57,3 +57,5 @@ The yaml always wins: a pin of the same key, or of the same package under anothe
 - (d) In a repo whose `mise.toml` lists that CLI at a version inside the implied range, setup and a wrap use that row as written, its options included, and `lade update` writes into it the version it resolves for the range.
 
 - (e) On a machine attached to a laptop, a URI that resolves through the link implies no pin, [a36hqp4ep](../remote.md#a36hqp4ep).
+
+- (f) `0p://` implies none and uses the `0p` on `PATH`, since no registry publishes it.

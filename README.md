@@ -181,6 +181,7 @@ A vault, a file, a shell snippet, or a raw string. In a wrap (`lade -- cmd`, pre
 | Provider | URI | Notes |
 | --- | --- | --- |
 | 1Password | `op://DOMAIN/VAULT/ITEM/FIELD` | Optional section. 1Password CLI. |
+| ZeroPassword | `0p://VAULT/ITEM/FIELD` | Same shape as `op://`, without a domain. Optional section. The `0p` on your `PATH`. |
 | Infisical | `infisical://DOMAIN/PROJECT_ID/ENV_NAME/SECRET_NAME` | Nested folders. Infisical CLI. |
 | Doppler | `doppler://DOMAIN/PROJECT_NAME/ENV_NAME/SECRET_NAME` | Doppler CLI. |
 | Vault | `vault://DOMAIN/MOUNT/KEY/FIELD` | KV v2. `VAULT_TOKEN` or `~/.vault-token`. Setup locks the Vault CLI. |
@@ -196,7 +197,7 @@ A vault, a file, a shell snippet, or a raw string. In a wrap (`lade -- cmd`, pre
 | vals | `ref+BACKEND://PATH#/KEY` | Any [vals](https://github.com/helmfile/vals) backend (`awsssm`, `tfstate`, `k8s`, …), written as vals writes it. vals CLI, on the remote itself when attached. Auth is the backend SDK's: env vars, profiles, token files. |
 | Raw | `"visible-in-the-yaml"` | Not a secret. An unknown scheme, like `https://`, is raw. `!` forces raw, `!!` keeps a leading `!`. |
 
-Every provider answers within **10 seconds**, or the command stops with an error naming it. A locked or logged-out vault fails fast. 1Password, age, and SOPS get **30 seconds**: they can wait on Touch ID or a hardware key touch. `lade status` lists each timeout. At a terminal, a provider CLI gets the keyboard while it runs, so it can ask (`bw unlock`, an MFA code, the 1Password account password, `sh://read`). A tunnel cannot: it runs in the hub, away from any terminal. Nor can an age plugin: the age library starts it, and an `age://?plugin=` identity that asks for a PIN fails with the plugin's error.
+Every provider answers within **10 seconds**, or the command stops with an error naming it. A locked or logged-out vault fails fast. 1Password, ZeroPassword, age, and SOPS get **30 seconds**: they can wait on Touch ID or a hardware key touch. `lade status` lists each timeout. At a terminal, a provider CLI gets the keyboard while it runs, so it can ask (`bw unlock`, an MFA code, the 1Password account password, `sh://read`). A tunnel cannot: it runs in the hub, away from any terminal. Nor can an age plugin: the age library starts it, and an `age://?plugin=` identity that asks for a PIN fails with the plugin's error.
 
 Every value a provider resolves (vault, 1Password, file, sops, age, cloud) stays in RAM for **5 minutes** after the first hydrate, so a Touch ID or key touch is not asked again in that time. Set `ttl:` on that rule's `.` to turn it off or raise it, up to **24 hours**. Shell URIs stay off unless that body sets `ttl:`. Raw and packages never cache. Tunnels have no default: see [Tunnel](#tunnel). `lade ttl set 2h` marks this cwd on the hub. Ancestors and children share it. `ttl: off` on the body still wins. `lade ttl unset` clears this cwd. `lade ttl` lists cached names and tunnels. `lade ttl forget` drops the RAM and stops the tunnels now.
 

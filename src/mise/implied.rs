@@ -7,7 +7,7 @@
 //! A miss refuses. Homebrew or another PATH binary is not used.
 //! Same for `vault://`, `awssm://`, `apm://`, `skills://`, and the
 //! other rows in this table. `ssh://` stays the OpenSSH binary on
-//! PATH: there is no implied mise pin.
+//! PATH, and `0p://` the `0p` there: neither has an implied mise pin.
 
 use std::sync::OnceLock;
 
@@ -17,7 +17,7 @@ use crate::config::Config;
 
 use super::spec::{self, Spec};
 
-/// A scheme that implies a locked product CLI. ssh stays the OS binary.
+/// A scheme that implies a locked product CLI. ssh and 0p stay the ones on PATH.
 pub struct Implied {
     pub scheme: &'static str,
     pub key: &'static str,

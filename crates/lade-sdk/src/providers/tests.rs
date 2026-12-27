@@ -58,6 +58,14 @@ fn test_dispatch_op() {
 }
 
 #[test]
+fn test_dispatch_0p_and_op_stay_apart() {
+    assert!(has_work_for("0p", "0p://Personal/Example/password"));
+    assert!(!has_work_for("op", "0p://Personal/Example/password"));
+    assert!(!fallback_has_work("0p://Personal/Example/password"));
+    assert!(!has_work_for("0p", "op://Personal/Example/password"));
+}
+
+#[test]
 fn test_dispatch_plain_value_to_fallback() {
     assert!(fallback_has_work("plainvalue"));
 }
@@ -254,7 +262,7 @@ async fn test_resolve_times_out_and_kills_the_cli_and_what_it_started() {
 #[test]
 fn test_providers_that_wait_on_a_human_get_more_time() {
     let p = Providers::new();
-    for scheme in ["op", "age", "sops"] {
+    for scheme in ["op", "0p", "age", "sops"] {
         assert_eq!(
             p.provider(scheme).unwrap().timeout(),
             HUMAN_PROVIDER_TIMEOUT,

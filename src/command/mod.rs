@@ -86,7 +86,7 @@ pub(crate) async fn run_standalone(
             Ok(None)
         }
         Command::Add(opts) => {
-            // § qp8tmdhae@hhp3d
+            // § qp8tmdhae@ezwtj
             add::run_add(opts, ctx)?;
             setup::run_setup(ctx, &[], crate::mise::PinMode::Locked).await?;
             Ok(None)

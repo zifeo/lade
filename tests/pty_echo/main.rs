@@ -233,6 +233,44 @@ fn a_stdin_fed_provider_can_ask_on_the_terminal() {
     assert!(contains(&captured, b"got 5"), "captured:\n{text}");
 }
 
+// `0p` asks for its passphrase itself. What is typed goes from the terminal to
+// `0p` alone: not on the screen, nor in an argument or a variable.
+#[test]
+fn zeropassword_asks_for_its_passphrase_on_the_terminal() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempdir().unwrap();
+    let project = dir.path();
+    let fake = project.join("0p");
+    std::fs::write(
+        &fake,
+        "#!/bin/sh\necho \"$*\" >\"$0.args\"\nenv >\"$0.env\"\ncat >/dev/null\nstty -echo </dev/tty\nprintf 'Password  ' >/dev/tty\nread -r x </dev/tty\nstty echo </dev/tty\n[ \"$x\" = typed-passphrase ] && printf 'found'\n",
+    )
+    .unwrap();
+    std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+    std::fs::write(
+        project.join("lade.yml"),
+        "\"^printf\":\n  ANSWER: 0p://Personal/Example/password\n",
+    )
+    .unwrap();
+    let path = std::path::PathBuf::from(format!("{}:/usr/bin:/bin", project.display()));
+    let harness = spawn_with_env(
+        &assert_cmd::cargo::cargo_bin("lade"),
+        project,
+        "printf 'got %s\\n' ${#ANSWER}",
+        true,
+        &[("PATH", &path)],
+    );
+    let (captured, status) = run_in(harness, Some((b"Password  ", b"typed-passphrase\n")));
+    let text = String::from_utf8_lossy(&captured);
+    assert!(status.success(), "{status:?} captured:\n{text}");
+    assert!(contains(&captured, b"got 5"), "captured:\n{text}");
+    assert!(!contains(&captured, b"typed-passphrase"), "{text}");
+    for left in ["0p.args", "0p.env"] {
+        let left = std::fs::read_to_string(project.join(left)).unwrap();
+        assert!(!left.contains("typed-passphrase"), "{left}");
+    }
+}
+
 // `lade add` lists a provider's secrets with its CLI, which can ask too:
 // `op item list` asks for the account password.
 #[test]
