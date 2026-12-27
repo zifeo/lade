@@ -148,7 +148,7 @@ fn run_share(opts: &LogCommand, agent: bool, output: Option<PathBuf>) -> Result<
     let kind = filter_opt(&opts.kind);
     let cwd = std::env::current_dir()?;
     let repo = repo_filter(opts.all || opts.global, opts.path.as_deref(), &cwd);
-    // § bqy4mdd5m.a@ct088
+    // § bqy4mdd5m.f@6p816
     super::ensure_chain(&[])?;
     match pack::share(
         since.as_ref(),
@@ -192,10 +192,10 @@ fn run_prune(opts: &LogCommand, keep: Option<&str>, hub: bool) -> Result<()> {
         };
         let cwd = std::env::current_dir()?;
         let repo = repo_filter(opts.all || opts.global, opts.path.as_deref(), &cwd);
-        // § bqy4mdd5m.a@0py9d
+        // § bqy4mdd5m.f@nmkas
         super::ensure_chain(&[])?;
-        let n = match event::prune_before(&ts, repo.as_deref()) {
-            Ok(n) => n,
+        let pruned = match event::prune_before(&ts, repo.as_deref()) {
+            Ok(pruned) => pruned,
             Err(e) => {
                 message_box::MessageBox::new()
                     .error()
@@ -204,10 +204,19 @@ fn run_prune(opts: &LogCommand, keep: Option<&str>, hub: bool) -> Result<()> {
                 std::process::exit(crate::exit_codes::FAILURE);
             }
         };
-        report = report.line(format!("deleted {n} rows older than {keep}"));
+        if let Err(e) = pruned.shrunk {
+            message_box::MessageBox::new()
+                .warning()
+                .line(format!(
+                    "The rows are deleted, but the diary keeps its size: {e}."
+                ))
+                .line("Run the same prune again to shrink it.")
+                .print_stderr();
+        }
+        report = report.line(format!("deleted {} rows older than {keep}", pruned.deleted));
     }
     if hub {
-        // § wszszmyqk.a@z5ef3
+        // § wszszmyqk.a@w883z
         report = report.line(match crate::hub::stop() {
             crate::hub::HubStop::Stopped => "hub: stopped".to_string(),
             crate::hub::HubStop::Down => "hub: down".to_string(),

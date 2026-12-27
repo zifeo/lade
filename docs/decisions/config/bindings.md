@@ -40,6 +40,8 @@ Shell providers keep their script text: section 5 says direct dependencies are i
 
 The README "Hierarchy" section and `docs/architecture.md` section 5: `.NAME` is intermediate, used to build another value and not exported. It never reaches the child environment, a temporary file, or an MCP header (CHANGELOG 0.17.0). This is how a raw token becomes `Bearer ${TOKEN}` without the raw token sitting in the process environment, where any child could read it (`test_collect_hydrate_interpolates_private_binding_without_emitting_it`). A public binding and `.NAME` cannot coexist, or the overlay would decide by accident whether a secret is exported (`test_collect_hydrate_rejects_public_private_collision`). That holds whatever the family of the public one: a public tunnel `NAME` beside a `.NAME` secret would export a port under the name the reference reads as a secret.
 
+The hub is Lade's own memory too, so a `.NAME` is cached there like the secret it is (owner answer, 2026-12-27): fetching it again on each command would make a body's `ttl:` mean nothing for the one value that costs a vault round trip. The command still never receives it.
+
 Only a secret can feed a reference. A `.NAME` that holds a tunnel or a package builds nothing and was dropped without a word, so it fails instead.
 
 **§ <a id="dyat01nyj">dyat01nyj</a> A `.NAME` binding resolves for the bindings that reference it alone, and Lade keeps its value in its own memory.**
@@ -47,6 +49,8 @@ Only a secret can feed a reference. A `.NAME` that holds a tunnel or a package b
 - (a) A public `NAME` and a `.NAME` that apply to the same invocation fail the command.
 
 - (b) A `.NAME` is a valid environment variable name and holds a secret. One that holds a tunnel or a package fails the command.
+
+- (c) The hub caches a `.NAME` secret as it caches any other secret of the same body.
 
 ## Binding names
 

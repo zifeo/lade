@@ -48,13 +48,24 @@ fn print_remote(out: &Printer, remote: &super::RemoteStatus) {
     out.pairs(&rows);
 }
 
+/// A tag the last check could not confirm is never called up to date.
+pub(super) fn tag_label(latest: &str, current: &str, update: bool, failed: bool) -> String {
+    // § rbzjhj8tk.f@kfham
+    let note = match (update, failed) {
+        (true, _) => "update available. run `lade upgrade`",
+        (false, true) => "last known",
+        (false, false) if latest != current => "older than this build",
+        (false, false) => "up to date",
+    };
+    format!("{latest} ({note})")
+}
+
 fn print_lade(out: &Printer, report: &StatusReport) {
     let v = &report.version;
     out.heading(&format!("Lade {}", v.current));
-    // § rbzjhj8tk.d@cr6mr
+    // § rbzjhj8tk.d@grqw8
     let latest = match (&v.latest, v.update_available) {
-        (Some(latest), true) => format!("{latest} (update available. run `lade upgrade`)"),
-        (Some(latest), false) => format!("{latest} (up to date)"),
+        (Some(latest), update) => tag_label(latest, &v.current, update, v.check_error.is_some()),
         (None, _) => match (v.last_check, report.hub.info.state) {
             (Some(at), _) => format!("({})", format_tried_at(at, Local::now())),
             (None, HubState::Up) => "(not checked yet)".to_string(),
@@ -91,9 +102,10 @@ fn print_lade(out: &Printer, report: &StatusReport) {
     rows.push((
         "log",
         format!(
-            "{} ({} events, {})",
+            "{} ({} events here, {} in all, {})",
             path_for_display(&report.log.path),
             report.log.events,
+            report.log.total_events,
             format_bytes(report.log.bytes)
         ),
     ));

@@ -113,7 +113,7 @@ pub(crate) async fn acquire(
     };
     let patterned = config.collect_for_with_pattern(command, ctx.audience)?;
     let tunnel_cwd = cwd.to_path_buf();
-    // § g6sqmp8tb.c@8cd5a
+    // § g6sqmp8tb.c@fcvjp
     let acquired = acquire_secrets_and_network(
         ctx,
         SecretHydrate {

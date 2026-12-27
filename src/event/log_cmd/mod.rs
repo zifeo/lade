@@ -23,7 +23,7 @@ fn chain_reports(sources: &[String]) -> Result<Vec<(PathBuf, event::ChainStatus)
 }
 
 fn ensure_chain(sources: &[String]) -> Result<()> {
-    // § bqy4mdd5m.a@knf9a
+    // § bqy4mdd5m.f@38hrw
     let reports = match chain_reports(sources) {
         Ok(reports) => reports,
         Err(e) => {
@@ -59,10 +59,21 @@ fn fetch_events(
     kind: Option<&str>,
     repo: Option<&str>,
 ) -> Result<Vec<event::Event>> {
-    ensure_chain(sources)?;
     let result = if sources.is_empty() {
-        event::query(since, until, limit, audience, kind, repo).map_err(Into::into)
+        match event::query(since, until, limit, audience, kind, repo) {
+            Ok(checked) => {
+                // The whole walk names the bad row and counts what verifies
+                // around it. A sound read never pays for it.
+                // § bqy4mdd5m.e@gc0ad
+                if !checked.intact {
+                    ensure_chain(sources)?;
+                }
+                Ok(checked.rows)
+            }
+            Err(e) => Err(e.into()),
+        }
     } else {
+        ensure_chain(sources)?;
         pack::query_sources(sources, since, until, limit, audience, kind, repo)
     };
     match result {
@@ -246,7 +257,9 @@ mod tests {
                     json!({"tool_use_id": "toolu_9", "launch": "engram"}),
                 ),
             );
-            let rows = event::query(None, None, None, None, None, None).unwrap();
+            let rows = event::query(None, None, None, None, None, None)
+                .unwrap()
+                .rows;
             assert_eq!(rows.len(), 3, "the diary stays append-only");
             let rows = one_row_per_call(rows);
             assert_eq!(rows.len(), 2);

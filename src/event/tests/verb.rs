@@ -34,7 +34,7 @@ fn before_mcp_then_pretool_is_one_filled_row() {
                 }),
             ),
         );
-        let rows = query(None, None, None, None, None, None).unwrap();
+        let rows = query(None, None, None, None, None, None).unwrap().rows;
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].command, "engram.mem_stats");
         assert_eq!(rows[0].argv, Some(json!({"project": "lade"})));
@@ -74,7 +74,7 @@ fn pretool_then_before_mcp_patches_launch() {
                 }),
             ),
         );
-        let rows = query(None, None, None, None, None, None).unwrap();
+        let rows = query(None, None, None, None, None, None).unwrap().rows;
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].argv, Some(json!({"project": "lade"})));
         assert_eq!(rows[0].agent.as_ref().unwrap()["launch"], "engram");
@@ -100,7 +100,7 @@ fn launch_only_before_mcp_writes_a_row() {
                 }),
             ),
         );
-        let rows = query(None, None, None, None, None, None).unwrap();
+        let rows = query(None, None, None, None, None, None).unwrap().rows;
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].command, "");
         assert_eq!(rows[0].via.as_deref(), Some("mcp"));
@@ -131,6 +131,12 @@ fn an_old_row_with_the_same_tool_use_id_is_not_merged() {
             .execute("UPDATE events SET ts = '2020-01-01T00:00:00.000Z'", [])
             .unwrap();
         hook("beforeMCPExecution");
-        assert_eq!(query(None, None, None, None, None, None).unwrap().len(), 2);
+        assert_eq!(
+            query(None, None, None, None, None, None)
+                .unwrap()
+                .rows
+                .len(),
+            2
+        );
     });
 }

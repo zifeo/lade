@@ -86,7 +86,7 @@ pub fn emit_verb(log: bool, hook: Option<&str>, tool_use_id: Option<&str>, e: Em
     if !log {
         return;
     }
-    // § mzce8bpjn.c@5s8sw
+    // § mzce8bpjn.c@vjxfc
     if let Err(err) = emit_verb_inner(hook, tool_use_id, e) {
         log::debug!("lade event write failed: {err}");
     }
@@ -273,7 +273,7 @@ fn emit_inner(e: Emit) -> rusqlite::Result<()> {
 }
 
 fn insert(conn: &mut rusqlite::Connection, event: &Event) -> rusqlite::Result<()> {
-    // § eqyjmph9x.b@46jm1
+    // § eqyjmph9x.b@zhr6a
     let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     chain::insert_sealed(&tx, event)?;
     tx.commit()

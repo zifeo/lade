@@ -251,7 +251,8 @@ async fn prepare_secrets(
 
     if let Some(cache) = cache.as_ref() {
         let started = std::time::Instant::now();
-        let mut flat = std::collections::HashMap::new();
+        // § dyat01nyj.c@z0851
+        let mut flat = private.clone();
         for values in vars.values() {
             flat.extend(values.clone());
         }

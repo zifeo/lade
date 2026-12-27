@@ -102,7 +102,7 @@ pub async fn run_inject(
         );
     }
 
-    // § betd87z6r.d@c6kwn
+    // § betd87z6r.d@en0v6
     if let Err(e) = prompt::resolve_disclaimers(ctx, &work.disclaimers, &command).await {
         if e.downcast_ref::<prompt::DisclaimerWithheld>().is_some() {
             // § bvttr6qk1.b@a23f6

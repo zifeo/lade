@@ -20,7 +20,7 @@ The period is an hour (`AGENTS.md`, "hourly"). The sources give a reason for a s
 
 ## The release check
 
-"The hub runs the GitHub check (at most daily, started by a human shell command that uses the hub) and keeps the tag in RAM, one ledger per Lade binary ... Status reads the ledger without starting a hub. A failed fetch keeps the last known tag" (`AGENTS.md`, House rules, `lade status` latest; CHANGELOG 0.20.0: "`lade status`, `setup`, and `update` read the hub's last result and never call GitHub themselves"). One place asks, so a terminal full of shells makes one request per period, and no command waits on GitHub. The period is a day ("at most daily"), a value no source argues for, so the law names a fixed period. The attempt is stamped before the fetch, so concurrent shells start one (`src/hub/release.rs`). The fetch runs with a timeout off the hub's request loop: "a hub stuck on GitHub would never exit" (`src/command/upgrade/mod.rs`), and "No user waits on this fetch" (`src/hub/release.rs`). The timeout is 10 s in the code, a value no source gives a reason for, so the law names a fixed timeout. A ledger on disk would be shared by two installed versions racing on one stamp, so it stays in the hub's RAM (`src/command/upgrade/mod.rs`, `VersionStatus`), and a new hub checks again ([cbz2he75h.d](lifecycle.md#cbz2he75h)). `lade upgrade` itself asks GitHub for the latest release and downloads it; only its release line reads the ledger.
+"The hub runs the GitHub check (at most daily, started by a human shell command that uses the hub) and keeps the tag in RAM, one ledger per Lade binary ... Status reads the ledger without starting a hub. A failed fetch keeps the last known tag" (`AGENTS.md`, House rules, `lade status` latest; CHANGELOG 0.20.0: "`lade status`, `setup`, and `update` read the hub's last result and never call GitHub themselves"). One place asks, so a terminal full of shells makes one request per period, and no command waits on GitHub. The period is a day ("at most daily"), a value no source argues for, so the law names a fixed period. The attempt is stamped before the fetch, so concurrent shells start one (`src/hub/release.rs`). The fetch runs with a timeout off the hub's request loop: "a hub stuck on GitHub would never exit" (`src/command/upgrade/mod.rs`), and "No user waits on this fetch" (`src/hub/release.rs`). GitHub counts its anonymous quota by the hour, and one refusal should not hide a release for a day (owner answer, 2026-12-27), so a failed attempt is tried again after an hour. The timeout is 10 s in the code, a value no source gives a reason for, so the law names a fixed timeout. A ledger on disk would be shared by two installed versions racing on one stamp, so it stays in the hub's RAM (`src/command/upgrade/mod.rs`, `VersionStatus`), and a new hub checks again ([cbz2he75h.d](lifecycle.md#cbz2he75h)). `lade upgrade` itself asks GitHub for the latest release and downloads it; only its release line reads the ledger.
 
 **§ <a id="d1d316x4b">d1d316x4b</a> Only the hub checks GitHub for a release notice, at most once per fixed period, and it keeps the answer in RAM.**
 
@@ -31,6 +31,8 @@ The period is an hour (`AGENTS.md`, "hourly"). The sources give a reason for a s
 - (c) A failed fetch keeps the last known tag and records its error.
 
 - (d) `lade status`, `setup` and `update` read the release from the hub's ledger.
+
+- (e) After a failed fetch, the next one waits a shorter fixed period.
 
 ## What `lade status` shows
 
@@ -49,3 +51,5 @@ The operator's questions are whether the hub is up and whether it may cache at a
 - (d) With no known tag, the latest line says when the hub last tried, and a failed check shows its error and when it was tried.
 
 - (e) `version` in `--json` carries `latest`, `last_check`, `update_available` and `check_error`.
+
+- (f) A known tag is called up to date only when the last check succeeded and the tag is this build's version.

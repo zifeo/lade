@@ -6,6 +6,8 @@ use super::wire::{Rep, VersionLedger};
 
 const CHECK_SLOT: Duration = Duration::from_secs(3600);
 const VERSION_EVERY_MS: i64 = 24 * 3600 * 1000;
+// GitHub's anonymous quota, the usual refusal, is counted by the hour.
+const VERSION_RETRY_MS: i64 = 3600 * 1000;
 // No user waits on this fetch, unlike the 1s one `lade upgrade` used to block on.
 const VERSION_FETCH_TIMEOUT: Duration = Duration::from_secs(10);
 
@@ -32,11 +34,18 @@ impl ReleaseCheck {
     pub(super) fn notice(&mut self) -> Rep {
         let now_ms = chrono::Utc::now().timestamp_millis();
         let version = {
-            // § d1d316x4b.a@0167v
+            // § d1d316x4b.a@c7vcb
             let mut ledger = lock(&self.version);
+            // § d1d316x4b.e@wbedy
+            let every = if ledger.error.is_some() {
+                VERSION_RETRY_MS
+            } else {
+                VERSION_EVERY_MS
+            };
+            // § end d1d316x4b.e
             if ledger
                 .tried_at_ms
-                .is_none_or(|tried| now_ms - tried >= VERSION_EVERY_MS)
+                .is_none_or(|tried| now_ms - tried >= every)
             {
                 // Stamp before the fetch so concurrent shells start one.
                 ledger.tried_at_ms = Some(now_ms);
@@ -44,7 +53,7 @@ impl ReleaseCheck {
             }
             ledger.clone()
         };
-        // § jpm1fzdj4.c@ps75a
+        // § jpm1fzdj4.c@3z9jj
         let check = self
             .last_check_slot
             .is_none_or(|at| since(at) >= CHECK_SLOT);

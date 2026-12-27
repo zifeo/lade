@@ -2,13 +2,13 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use chrono::{DateTime, SecondsFormat, Utc};
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, params};
 use rusqlite_migration::{M, Migrations};
 use serde_json::{Value, json};
 
 use super::{
     BUSY_MS, EVENTS_AGENT_DDL, EVENTS_ARGV_DDL, EVENTS_DDL, Event, LogInfo, OPEN_ATTEMPTS,
-    OPEN_RETRY_MS, chain, db_path,
+    OPEN_RETRY_MS, SHRINK_BUSY_MS, chain, db_path,
 };
 
 fn migrations() -> Migrations<'static> {
@@ -82,6 +82,12 @@ pub fn open() -> rusqlite::Result<Connection> {
     unreachable!("OPEN_ATTEMPTS is not zero")
 }
 
+/// The rows of a query, and whether each verifies in a chain with no hole.
+pub struct Checked {
+    pub rows: Vec<Event>,
+    pub intact: bool,
+}
+
 pub fn query(
     since: Option<&DateTime<Utc>>,
     until: Option<&DateTime<Utc>>,
@@ -89,10 +95,17 @@ pub fn query(
     audience: Option<&str>,
     kind: Option<&str>,
     repo: Option<&str>,
-) -> rusqlite::Result<Vec<Event>> {
-    // § ck86fwnt7.b@vezwq
+) -> rusqlite::Result<Checked> {
+    // § ck86fwnt7.b@31eev
     let conn = open()?;
-    let mut sql = format!("SELECT {} FROM events WHERE 1=1", super::EVENT_COLS);
+    // One snapshot for the rows and the chain's ends, as in `chain::verify`.
+    let conn = conn.unchecked_transaction()?;
+    let mut sql = format!(
+        "SELECT {}, seq, prev_hash, row_hash, seal_ver,
+                (SELECT p.row_hash FROM events p WHERE p.seq = events.seq - 1)
+         FROM events WHERE 1=1",
+        super::EVENT_COLS
+    );
     if since.is_some() {
         sql.push_str(" AND ts >= ?");
     }
@@ -140,10 +153,15 @@ pub fn query(
     let rows = stmt.raw_query();
     let mut out = Vec::new();
     let mut rows = rows;
+    // § bqy4mdd5m.e@asmeb
+    let mut intact = chain::is_whole(&conn)?;
     while let Some(row) = rows.next()? {
-        out.push(event_from_row(row)?);
+        let event = event_from_row(row)?;
+        intact = intact && chain::row_verifies(row, &event)?;
+        out.push(event);
     }
-    Ok(out)
+    // § end bqy4mdd5m.e
+    Ok(Checked { rows: out, intact })
 }
 
 pub(crate) fn event_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Event> {
@@ -177,10 +195,36 @@ fn json_col(row: &rusqlite::Row<'_>, idx: usize) -> Option<Value> {
         .filter(|value: &Value| !value.is_null())
 }
 
-pub fn prune_before(ts: &DateTime<Utc>, repo: Option<&str>) -> rusqlite::Result<usize> {
+pub struct Pruned {
+    pub deleted: usize,
+    /// Whether the file gave the freed space back to the disk.
+    pub shrunk: rusqlite::Result<()>,
+}
+
+pub fn prune_before(ts: &DateTime<Utc>, repo: Option<&str>) -> rusqlite::Result<Pruned> {
     let mut conn = open()?;
     let cutoff = ts.to_rfc3339_opts(SecondsFormat::Millis, true);
-    chain::prune_and_reseal(&mut conn, &cutoff, repo)
+    let deleted = chain::prune_and_reseal(&mut conn, &cutoff, repo)?;
+    Ok(Pruned {
+        deleted,
+        shrunk: shrink(&conn),
+    })
+}
+
+/// SQLite keeps freed pages in the file, and in WAL mode the rewritten file
+/// reaches the disk at a checkpoint alone.
+fn shrink(conn: &Connection) -> rusqlite::Result<()> {
+    // § eqyjmph9x.g@6kbpz
+    conn.busy_timeout(Duration::from_millis(SHRINK_BUSY_MS))?;
+    conn.execute_batch("VACUUM")?;
+    let busy: i64 = conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |row| row.get(0))?;
+    if busy != 0 {
+        return Err(rusqlite::Error::SqliteFailure(
+            rusqlite::ffi::Error::new(rusqlite::ffi::SQLITE_BUSY),
+            Some("another lade is reading the diary".into()),
+        ));
+    }
+    Ok(())
 }
 
 pub fn verify_live() -> rusqlite::Result<super::ChainStatus> {
@@ -193,28 +237,24 @@ pub fn info_for_repo(repo: Option<&str>) -> LogInfo {
         return LogInfo {
             path,
             events: 0,
+            total_events: 0,
             bytes: 0,
         };
     }
-    let events = open()
-        .ok()
-        .and_then(|c| match repo {
-            Some(repo) => c
-                .query_row(
+    let (events, total_events) = open()
+        .and_then(|conn| {
+            let total: i64 = conn.query_row("SELECT COUNT(*) FROM events", [], |row| row.get(0))?;
+            let here = match repo {
+                Some(repo) => conn.query_row(
                     "SELECT COUNT(*) FROM events WHERE repo = ?1",
                     params![repo],
-                    |r| r.get(0),
-                )
-                .optional()
-                .ok()
-                .flatten(),
-            None => c
-                .query_row("SELECT COUNT(*) FROM events", [], |r| r.get(0))
-                .optional()
-                .ok()
-                .flatten(),
+                    |row| row.get(0),
+                )?,
+                None => total,
+            };
+            Ok((here, total))
         })
-        .unwrap_or(0);
+        .unwrap_or((0, 0));
     let mut bytes = 0u64;
     for suffix in ["", "-wal", "-shm"] {
         let p = PathBuf::from(format!("{}{suffix}", path.display()));
@@ -225,6 +265,7 @@ pub fn info_for_repo(repo: Option<&str>) -> LogInfo {
     LogInfo {
         path,
         events,
+        total_events,
         bytes,
     }
 }

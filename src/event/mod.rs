@@ -28,6 +28,8 @@ pub(crate) const EVENT_COLS: &str = "id, ts, kind, via, audience, actor, repo, g
                 json(argv)";
 
 const BUSY_MS: u64 = 250;
+// A prune is run by hand and can wait for the commands writing their rows.
+const SHRINK_BUSY_MS: u64 = 10_000;
 const OPEN_ATTEMPTS: u32 = 20;
 const OPEN_RETRY_MS: u64 = 25;
 
@@ -104,7 +106,10 @@ pub struct Event {
 #[derive(Debug, Serialize)]
 pub struct LogInfo {
     pub path: PathBuf,
+    /// Rows of this repo.
     pub events: i64,
+    /// Rows of every repo, which `bytes` measures.
+    pub total_events: i64,
     pub bytes: u64,
 }
 

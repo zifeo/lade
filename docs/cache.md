@@ -76,7 +76,8 @@ A plain `set` (no secret, tunnel, disclaimer, or pinned tool)
 never connects. For a human at a terminal, the first `PutT` of any
 other `set` carries `notice`, and that `PutT` may spawn the hub, so
 a repo that only pins packages still gets checks. `notice` starts
-the GitHub release check when the last attempt is a day old (10s
+the GitHub release check when the last attempt is a day old, or an
+hour old when it failed (10s
 timeout, on the hub's blocking pool), and hands out the hourly
 slot. The slot owner refreshes hook files, then shows at most one
 box: a new release, and hooks that need the user. The ledger (last

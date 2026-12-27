@@ -188,7 +188,7 @@ pub async fn run(opts: StatusCommand) -> Result<()> {
     } else {
         print::print_human(&report);
     }
-    // § vk7cw8j73.b@ms8ks
+    // § vk7cw8j73.b@hwvs9
     if report.ok {
         return Ok(());
     }

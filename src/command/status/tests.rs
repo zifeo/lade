@@ -1,7 +1,7 @@
 use chrono::{DateTime, Local, NaiveTime};
 
 use super::format::{format_bytes, format_tried_at, table_lines};
-use super::print::{committed_flag, pretool_flag};
+use super::print::{committed_flag, pretool_flag, tag_label};
 use crate::command::ttl::{format_duration_ms, window_with_cap};
 
 #[test]
@@ -35,6 +35,24 @@ fn local_at(now: DateTime<Local>, days_ago: u64, hour: u32, minute: u32) -> Date
         .and_local_timezone(Local)
         .earliest()
         .unwrap()
+}
+
+#[test]
+fn a_tag_is_up_to_date_only_when_checked_and_equal() {
+    let label = |latest, update, failed| tag_label(latest, "0.20.3-beta.1", update, failed);
+    assert_eq!(
+        label("0.20.4", true, false),
+        "0.20.4 (update available. run `lade upgrade`)"
+    );
+    assert_eq!(label("0.20.2", false, true), "0.20.2 (last known)");
+    assert_eq!(
+        label("0.20.2", false, false),
+        "0.20.2 (older than this build)"
+    );
+    assert_eq!(
+        label("0.20.3-beta.1", false, false),
+        "0.20.3-beta.1 (up to date)"
+    );
 }
 
 #[test]

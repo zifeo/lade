@@ -16,8 +16,15 @@ Release notes are also published on [GitHub Releases](https://github.com/zifeo/l
 
 - **Beta pre-releases**: a version such as `0.20.3-beta.1` ships as a GitHub pre-release with every binary, and never becomes the latest release or the image's `latest` tag. Install one by naming it: `VERSION=0.20.3-beta.1` for the installer, `version: 0.20.3-beta.1` for the Action, or `lade upgrade --version 0.20.3-beta.1`.
 
+- **`lade usage --ttl 30m` and `lade usage --missed`**: the first lists, per rule, the fetches a cache `ttl:` of that duration would have served and the time they took. The second lists the `^` rules of this directory whose tool ran later in a line no rule matched, as in `timeout 60 tofu plan`. Both only report.
+
 ### Changed
 
+- **Private bindings are cached**: a `.NAME` secret stays in the hub for its body's `ttl:` like any other secret, instead of being fetched on every command. The command still never receives it.
+- **`lade log` and `lade usage` on a large diary**: they check the rows they return, and that no row of the diary is missing, instead of walking every repo's rows first. An edit to a row outside the answer is for `lade log verify`.
+- **`lade log prune --keep` shrinks the file**: the space of the deleted rows goes back to the disk, instead of staying in `events.db`.
+- **`lade status`**: the log line gives the rows of this repo and of every repo, beside the size of the whole file (`total_events` in `--json`). A latest release the last check could not confirm reads `last known`, and one older than a beta you run reads `older than this build`.
+- **Release check**: a check GitHub refused is tried again after an hour instead of a day.
 - **A rewrite says what it is**: the pre-tool rewrite that starts a wrap now answers Claude Code and Codex with a `permissionDecisionReason` and an `additionalContext` naming the Lade wrap, so the harness's reviewer and model see that `lade` wraps the command they asked for instead of an unknown binary. Cursor and OpenCode answers are unchanged.
 - **`mise` in a Lade repo**: in a repo with `lade.lock`, a `mise` command reads the repo's pins at their locked versions above your own global and project mise configs, `mise.local.toml` and `conf.d` included, instead of a config that hid every other one. `mise use -g` writes your global config again. `mise use`, `mise unuse` (`rm`, `remove`) and `mise lock` without `-g`, and `mise upgrade --bump`, are refused there and name `lade add package` and `lade update`. In a repo with `mise.toml` or `mise.lock`, or one with no `lade.lock` yet, `mise` runs as it is.
 - **Release age**: `lade setup` and `lade update` resolve a version only among the releases your mise `minimum_release_age` admits in the repo, `minimum_release_age_excludes` included, and a value you export applies as it is. A mise that cannot report its settings there, or reports them in another shape, fails the resolve.

@@ -405,3 +405,40 @@ fn raw_only_rule_never_starts_the_hub() {
         .success()
         .stdout(predicates::str::contains("hub: down"));
 }
+
+/// One fetch per ttl, for a value the command never receives by its own name.
+#[test]
+#[cfg(unix)]
+fn a_private_binding_is_served_from_the_hub() {
+    let dir = tempdir().unwrap();
+    let home = tempdir().unwrap();
+    let calls = dir.path().join("calls");
+    fs::write(
+        dir.path().join("lade.yml"),
+        format!(
+            "\"echo\":\n  \".\":\n    ttl: 5m\n  .TOKEN: \"sh://echo x >> {}; printf private-value\"\n  AUTH: \"Bearer ${{TOKEN}}\"\n",
+            calls.display()
+        ),
+    )
+    .unwrap();
+    for _ in 0..2 {
+        let out = common::lade(home.path())
+            .current_dir(dir.path())
+            .args(["set", "echo hi"])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        let out = String::from_utf8_lossy(&out);
+        assert!(out.contains("Bearer private-value"), "{out}");
+        assert!(!out.contains("export TOKEN"), "{out}");
+        assert!(!out.contains("'TOKEN'"), "{out}");
+    }
+    common::lade(home.path())
+        .current_dir(dir.path())
+        .args(["ttl", "forget"])
+        .assert()
+        .success();
+    assert_eq!(fs::read_to_string(&calls).unwrap().lines().count(), 1);
+}

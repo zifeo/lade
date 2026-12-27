@@ -88,6 +88,8 @@ pub const USAGE_AFTER_HELP: &str = "\
 Examples:
   lade usage
   lade usage --since 7d --json
+  lade usage --ttl 30m
+  lade usage --missed
 ";
 
 /// This git repo: install locked packages, first-time pre-exec, repo
@@ -404,6 +406,13 @@ pub struct UsageCommand {
     /// Pack file, directory of packs, or `local` for the live diary.
     #[clap(long, action = clap::ArgAction::Append)]
     pub source: Vec<String>,
+    /// List what a cache `ttl:` of this duration, such as `30m`, would have saved per rule.
+    #[clap(long, conflicts_with = "missed")]
+    pub ttl: Option<String>,
+    /// List the commands an anchored rule of this directory (`^tofu`) missed
+    /// because its tool came later in the line, as in `timeout 60 tofu plan`.
+    #[clap(long, conflicts_with_all = ["all", "global", "path", "source"])]
+    pub missed: bool,
 }
 
 /// Link a remote machine to this laptop's providers.

@@ -82,7 +82,7 @@ has no `age-plugin-pq`.
   not agent. CLI: `--harness`. JSON diary field `agent` is hook metadata.
   Spoken **pre-exec** / **pre-tool** map to JSON `preexec` / `pretool`.
 - **`lade status` latest**: the hub runs the GitHub check (at most daily,
-  started by a human shell command that uses the hub) and keeps the tag in
+  hourly after a failure, started by a human shell command that uses the hub) and keeps the tag in
   RAM, one ledger per Lade
   binary. `config.json` holds only `user` and `max_cache` (kept raw, so a
   bad value never stops `user` from loading), and unknown keys are written

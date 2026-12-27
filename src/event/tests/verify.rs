@@ -15,7 +15,7 @@ fn concurrent_first_open_keeps_every_row() {
         for writer in writers {
             writer.join().unwrap();
         }
-        let rows = query(None, None, None, None, None, None).unwrap();
+        let rows = query(None, None, None, None, None, None).unwrap().rows;
         assert_eq!(rows.len(), 8);
         let status = verify_live().unwrap();
         assert!(status.ok, "{status:?}");
@@ -242,5 +242,64 @@ fn an_unsealed_row_in_a_chained_diary_is_a_break() {
                 .any(|b| b.command.as_deref() == Some("ls")),
             "{status:?}"
         );
+    });
+}
+
+/// A read answers for the rows it returns and for the shape of the chain,
+/// without walking the rows it leaves out.
+#[test]
+fn a_query_checks_the_rows_it_returns_and_every_hole() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("events.db");
+    temp_env::with_var("LADE_EVENTS_PATH", Some(path.to_str().unwrap()), || {
+        for command in ["echo", "ls", "pwd", "id"] {
+            emit(seen_emit(command));
+        }
+        let last = || query(None, None, Some(1), None, None, None).unwrap().intact;
+        let all = || query(None, None, None, None, None, None).unwrap().intact;
+        assert!(last() && all());
+
+        let conn = rusqlite::Connection::open(db_path()).unwrap();
+        let edit = |sql: &str| conn.execute(sql, []).unwrap();
+        edit("UPDATE events SET command = 'rm' WHERE seq = 1");
+        assert!(last(), "the edited row is not in the answer");
+        assert!(!all());
+        edit("UPDATE events SET command = 'echo' WHERE seq = 1");
+        assert!(all());
+
+        edit("UPDATE events SET seq = 9 WHERE seq = 2");
+        assert!(!last());
+        edit("UPDATE events SET seq = 2 WHERE seq = 9");
+        assert!(last());
+
+        edit("DROP TRIGGER events_no_delete");
+        edit("DELETE FROM events WHERE seq = 2");
+        assert!(!last(), "a removed row is seen from any read");
+    });
+}
+
+#[test]
+fn a_prune_gives_the_space_back_to_the_disk() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("events.db");
+    temp_env::with_var("LADE_EVENTS_PATH", Some(path.to_str().unwrap()), || {
+        for i in 0..300 {
+            let mut row = seen_emit("echo");
+            row.argv = Some(json!([format!("{i} {}", "word ".repeat(150))]));
+            emit(row);
+        }
+        let conn = open().unwrap();
+        conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))
+            .unwrap();
+        drop(conn);
+        let before = std::fs::metadata(&path).unwrap().len();
+        let pruned = prune_before(&chrono::Utc::now(), None).unwrap();
+        assert_eq!(pruned.deleted, 300);
+        pruned.shrunk.unwrap();
+        let after = std::fs::metadata(&path).unwrap().len();
+        assert!(after < before / 2, "{before} then {after}");
+        assert!(verify_live().unwrap().ok);
+        emit(seen_emit("ls"));
+        assert!(verify_live().unwrap().ok);
     });
 }
