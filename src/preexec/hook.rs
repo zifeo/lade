@@ -41,7 +41,7 @@ pub fn preexec_installed(shell: &Shell) -> (PathBuf, bool) {
 /// Whether the profile holds Lade's line. A missing profile holds none; one
 /// Lade cannot read gives no answer, so setup writes no second hook.
 fn profile_hooked(path: &std::path::Path) -> Result<bool> {
-    // § h528pmcm2.a@tq7bn
+    // § h528pmcm2.a@njkv0
     match std::fs::read_to_string(path) {
         Ok(content) => Ok(content.contains(MARKER)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
@@ -54,7 +54,7 @@ fn profile_hooked(path: &std::path::Path) -> Result<bool> {
 
 impl Shell {
     pub fn on(&self) -> Result<String> {
-        // § mqnfssecp.a@n2w8p
+        // § mqnfssecp.a@trv22
         let body = match self {
             Shell::Bash => format!(
                 "{}\n{}",

@@ -68,7 +68,7 @@ pub(super) async fn pin_command(
         ]));
     }
     ensure::require_for_inject().await?;
-    // § rtcp7pj7e.a@rbt6r
+    // § rtcp7pj7e.a@enf3f
     let installed_version = if let (true, Some((path, slot))) = (lock_ok, found.as_ref()) {
         let locked_spec = spec::at_version(&spec, &slot.version);
         if lock::is_generated(path) {

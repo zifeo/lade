@@ -290,7 +290,7 @@ where
     let status = child.child.wait();
     // Helpers it left in its group (a ProxyCommand) would hold the log
     // pipes open, and the readers would never let it restart.
-    // § one bkmpmswkm.c@2t0jg
+    // § one bkmpmswkm.c@6jmdq
     let _ = killpg(Pid::from_raw(child.child.id() as i32), Signal::SIGKILL);
     set_endpoint(&shared.endpoint, None);
     shared.child_pid.store(0, Ordering::Release);

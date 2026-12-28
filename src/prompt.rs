@@ -108,7 +108,7 @@ pub async fn resolve_disclaimers(
 }
 
 pub async fn confirm_disclaimers(disclaimers: &[String]) -> Result<()> {
-    // § betd87z6r.a@qwgqw
+    // § betd87z6r.a@bhxvh
     if disclaimers.is_empty() {
         return Ok(());
     }

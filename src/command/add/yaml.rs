@@ -77,7 +77,7 @@ pub fn upsert_binding(path: &Path, rule: &str, key: &str, uri: &str) -> Result<(
         .with_context(|| cannot_edit(path))?;
     let text = doc.render();
     check_edit(path, &text, &file)?;
-    // § qp8tmdhae.c@fpt83
+    // § qp8tmdhae.c@1d8n2
     LadeFile::from_text(&text, path)?.check_patterns()?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
@@ -181,7 +181,7 @@ fn load_file(path: &Path) -> Result<YamlFile> {
     let raw = fs::read_to_string(path)?;
     let (req, mapping) = crate::config::parse_lade_yaml(&raw)?;
     if let Some(req_str) = req.as_deref() {
-        // § bvr6wk206.b@jhgkf
+        // § bvr6wk206.b@at43w
         // silcrow:follow
         crate::config::require_lade_version(req_str, path)?;
     }
@@ -204,9 +204,9 @@ fn cannot_edit(path: &Path) -> String {
 
 /// `text` must read back as the file `file` now models, the version pin included.
 fn check_edit(path: &Path, text: &str, file: &YamlFile) -> Result<()> {
-    // § qp8tmdhae.f@7g8f0
+    // § qp8tmdhae.f@de5mc
     let (req, root) = crate::config::parse_lade_yaml(text).with_context(|| cannot_edit(path))?;
-    // § one qp8tmdhae.b@2tp3a
+    // § one qp8tmdhae.b@ykyrn
     if req != file.req {
         bail!(
             "{} The line edit would change the version pin.",

@@ -86,7 +86,7 @@ pub fn emit_verb(log: bool, hook: Option<&str>, tool_use_id: Option<&str>, e: Em
     if !log {
         return;
     }
-    // § mzce8bpjn.c@vjxfc
+    // § mzce8bpjn.c@gcq7v
     if let Err(err) = emit_verb_inner(hook, tool_use_id, e) {
         log::debug!("lade event write failed: {err}");
     }
@@ -98,7 +98,7 @@ fn emit_verb_inner(hook: Option<&str>, tool_use_id: Option<&str>, e: Emit) -> ru
         return Ok(());
     };
     let mut conn = super::open()?;
-    // § one eqyjmph9x.b@9y3rn
+    // § one eqyjmph9x.b@s96p1
     let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     // Both hooks of one MCP call land seconds apart. Bounded by `ts`, the
     // lookup reads a few recent rows through `events_ts`, not the whole
@@ -273,7 +273,7 @@ fn emit_inner(e: Emit) -> rusqlite::Result<()> {
 }
 
 fn insert(conn: &mut rusqlite::Connection, event: &Event) -> rusqlite::Result<()> {
-    // § eqyjmph9x.b@zhr6a
+    // § eqyjmph9x.b@qm2dd
     let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     chain::insert_sealed(&tx, event)?;
     tx.commit()

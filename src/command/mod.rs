@@ -86,13 +86,13 @@ pub(crate) async fn run_standalone(
             Ok(None)
         }
         Command::Add(opts) => {
-            // § qp8tmdhae@kmecv
+            // § qp8tmdhae@hhp3d
             add::run_add(opts, ctx)?;
             setup::run_setup(ctx, &[], crate::mise::PinMode::Locked).await?;
             Ok(None)
         }
         Command::Remove(opts) => {
-            // § qp8tmdhae@rqhe1
+            // § qp8tmdhae@avvb2
             add::run_remove(opts, ctx)?;
             Ok(None)
         }
@@ -210,7 +210,7 @@ pub(crate) async fn run_standalone(
                 use tokio::signal::unix::{SignalKind, signal};
                 // Killed outright, the hub would leave its tunnels'
                 // providers running.
-                // § vdbmtzqtb.d@v3e28
+                // § vdbmtzqtb.d@5c7g1
                 let mut term = signal(SignalKind::terminate())?;
                 let mut interrupt = signal(SignalKind::interrupt())?;
                 crate::hub::serve(async move {

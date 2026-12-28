@@ -18,7 +18,7 @@ pub async fn run_lifecycle_commands(verb: &str) -> Result<()> {
     let mut ran = Vec::new();
     for (key, value) in config.pins(&saved) {
         // § vwj3wvrzs.c@a8e1y
-        // § one vwj3wvrzs.e@mnvc8
+        // § one vwj3wvrzs.e@ak6ab
         let spec = spec::parse(&value).map_err(|e| anyhow::anyhow!(e))?;
         let Some(command) = spec.options.get(verb) else {
             continue;

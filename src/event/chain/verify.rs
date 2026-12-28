@@ -60,7 +60,7 @@ fn count_label(n: usize, noun: &str) -> String {
 pub(crate) const UNSEALED_PROBE: &str = "SELECT EXISTS(SELECT 1 FROM events WHERE seq IS NULL)";
 
 pub fn backfill(conn: &mut Connection) -> rusqlite::Result<()> {
-    // § eqyjmph9x.e@87nj6
+    // § eqyjmph9x.e@njwkm
     let needs_seal: bool = conn.query_row(UNSEALED_PROBE, [], |row| row.get(0))?;
     if needs_seal {
         let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
@@ -120,13 +120,13 @@ pub fn prune_and_reseal(
     cutoff: &str,
     repo: Option<&str>,
 ) -> rusqlite::Result<usize> {
-    // § eqyjmph9x.c@6997v
+    // § eqyjmph9x.c@h3nkk
     let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     let prev_epoch = read_head(&tx)?.map(|h| h.epoch).unwrap_or(1);
     tx.execute("DROP TRIGGER IF EXISTS events_no_delete", [])?;
-    // § eqyjmph9x.d@nbm6g
+    // § eqyjmph9x.d@7tzkx
     let kept = match repo {
-        // § one ck86fwnt7.b@ept1g
+        // § one ck86fwnt7.b@daz02
         // `IS`, not `=`: `NOT (... AND NULL)` is NULL, which drops a row of no repo.
         Some(repo) => load_events(
             &tx,

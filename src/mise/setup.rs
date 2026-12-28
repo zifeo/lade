@@ -115,7 +115,7 @@ pub async fn setup_pins(mode: PinMode) -> anyhow::Result<PinReport> {
             // § byd2nhybz.a@rpp38
             spec::at_version(spec, &slot.version)
         } else if spec.is_range() {
-            // § byd2nhybz.b@n3w68
+            // § byd2nhybz.b@ngjca
             let label = named_version(&key, &spec.version);
             crate::live_progress::running(&key, &label);
             let version = match super::resolve::concrete_version(spec, &cwd) {
@@ -297,7 +297,7 @@ fn lock_matches_pins(lock_path: &Path, pins: &[(String, Spec)]) -> bool {
 }
 
 fn resolve_for_update(key: &str, spec: &Spec, current: &str, cwd: &Path) -> Result<Spec, Error> {
-    // § byd2nhybz.d@kzybn
+    // § byd2nhybz.d@gmaza
     let implied = implied::by_key(key).is_some();
     if !implied && !spec.is_range() {
         return Ok(spec.clone());

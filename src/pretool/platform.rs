@@ -47,7 +47,7 @@ pub(super) fn resolve_platform(harness: Option<&str>, input: &Value) -> Option<P
 }
 
 pub(super) fn collect_agent(platform: Option<Platform>, input: &Value) -> Value {
-    // § j1mbwadzc.e@7azpk
+    // § j1mbwadzc.e@jvxvp
     let mut obj = serde_json::Map::new();
     if let Some(platform) = platform {
         obj.insert("harness".to_string(), serde_json::json!(platform.slug()));

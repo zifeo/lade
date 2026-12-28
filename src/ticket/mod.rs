@@ -195,7 +195,7 @@ pub const PRETOOL_UNREAD: std::time::Duration = std::time::Duration::from_secs(3
 /// still runs: it reads the yaml instead. Pre-exec tickets stay, since
 /// `lade unset` needs theirs when a long command ends.
 pub fn sweep_pretool(age: std::time::Duration) {
-    // § gy20cgb72.d@kf54s
+    // § gy20cgb72.d@6t400
     let Ok(entries) = fs::read_dir(dir()) else {
         return;
     };

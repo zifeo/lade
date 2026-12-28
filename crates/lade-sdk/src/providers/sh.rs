@@ -116,7 +116,7 @@ impl Provider for Shell {
                 // Never `require_cli_ok`: it falls back to stdout, and here stdout is
                 // the secret.
                 if !output.status.success() {
-                    // § d5fjsqxna.c@5zcbe
+                    // § d5fjsqxna.c@bmmgf
                     bail!(
                         "{name} command failed ({}): {}",
                         output.status,

@@ -138,7 +138,7 @@ pub fn match_tree_from(
     rules: &[(std::path::PathBuf, String, LadeRule)],
     saved_user: &Option<String>,
 ) -> Value {
-    // § j1mbwadzc.c@dyw9v
+    // § j1mbwadzc.c@hacs1
     let mut winners = indexmap::IndexMap::<String, (PathBuf, String, String)>::new();
     for (file, pattern, rule) in rules {
         for (key, uri) in Config::public_bindings(rule, saved_user) {
@@ -148,13 +148,13 @@ pub fn match_tree_from(
     let mut grouped: indexmap::IndexMap<(PathBuf, String), Vec<Value>> = indexmap::IndexMap::new();
     for (key, (file, pattern, uri)) in winners {
         let family = crate::family::Family::of_uri(&uri);
-        // § one ezvgtge5j.a@7nhre
+        // § one ezvgtge5j.a@htx10
         let mut binding = json!({
             "key": key,
             "uri": uri,
             "family": family.token()
         });
-        // § j1mbwadzc.d@e5r1e
+        // § j1mbwadzc.d@hvkzp
         let implied = crate::mise::implied_package(&uri);
         let package = implied.or_else(|| {
             if family == crate::family::Family::Package && crate::mise::looks_like_spec(&uri) {

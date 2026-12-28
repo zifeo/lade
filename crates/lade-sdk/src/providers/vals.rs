@@ -86,7 +86,7 @@ impl Provider for Vals {
             .map(|(i, value)| (i.to_string(), Value::String(value.to_string())))
             .collect::<Map<String, Value>>();
         // § end sc03j9yqw.a
-        // § sc03j9yqw.c@5thqm
+        // § sc03j9yqw.c@0dzqk
         let cmd = [
             "vals",
             "eval",
@@ -114,15 +114,15 @@ impl Provider for Vals {
             .into_iter()
             .enumerate()
             .map(|(i, value)| {
-                // § d5fjsqxna.b@e3bta
+                // § d5fjsqxna.b@yg1vs
                 let resolved = loaded
                     .remove(&i.to_string())
                     .ok_or_else(|| anyhow!("vals returned no value for {value}"))?;
                 // § end d5fjsqxna.b
-                // § sc03j9yqw.d@fy7mw
+                // § sc03j9yqw.d@nzjn2
                 let text = match resolved {
                     Value::String(text) => text,
-                    // § one sc03j9yqw.e@z4x5n
+                    // § one sc03j9yqw.e@1p2f5
                     Value::Null => bail!("vals resolved {value} to null"),
                     other => other.to_string(),
                 };

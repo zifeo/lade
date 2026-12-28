@@ -72,7 +72,7 @@ impl Doc {
         key: &str,
         uri: &str,
     ) -> Result<()> {
-        // § qp8tmdhae.e@1b1a3
+        // § qp8tmdhae.e@j36sy
         let pair = format!("{}: {}", token(key)?, token(uri)?);
         let Some(existing) = existing else {
             let top = self.level(0, self.lines.len())?;
@@ -115,7 +115,7 @@ impl Doc {
 
     /// Drops `key` from `rule`, and the rule's key line when `drop_rule`.
     pub(super) fn drop(&mut self, rule: &str, key: &str, drop_rule: bool) -> Result<()> {
-        // § qp8tmdhae.e@j23am
+        // § qp8tmdhae.e@8t614
         let (rule_entry, child) = self.binding(rule, key)?;
         self.lines.drain(child.start..=child.last);
         if drop_rule {
@@ -126,7 +126,7 @@ impl Doc {
 
     /// Sets the value of `key` in `rule`, which holds it.
     pub(super) fn set(&mut self, rule: &str, key: &str, uri: &str) -> Result<()> {
-        // § qp8tmdhae.e@kfbxb
+        // § qp8tmdhae.e@yvkwb
         let (_, child) = self.binding(rule, key)?;
         self.set_value(&child, key, uri)
     }

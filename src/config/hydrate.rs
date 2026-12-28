@@ -89,7 +89,7 @@ async fn bindings_from_ticket(
     let mut op_tokens = HashMap::<(PathBuf, String), String>::new();
     let mut bindings = HashMap::<String, Binding>::new();
     for secret in secrets {
-        // § one zk7sjvann.b@7ndnk, zk7sjvann.a@rs9x9
+        // § one zk7sjvann.b@eck9r, zk7sjvann.a@5yer6
         let extra_env = if seed.contains_key(&secret.key) {
             HashMap::new()
         } else if let Some(uri) = secret.op_sa.as_deref() {
@@ -108,7 +108,7 @@ async fn bindings_from_ticket(
         if let Some(existing) = bindings.get(&secret.key)
             && existing.private != secret.private
         {
-            // § dyat01nyj.a@adhfw
+            // § dyat01nyj.a@hyb6v
             bail!(
                 "binding '{}' is declared both public and private",
                 secret.key

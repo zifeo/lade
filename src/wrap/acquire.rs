@@ -42,7 +42,7 @@ pub(super) async fn acquire_secrets_and_network<N: Send + 'static>(
     // A shell hook cannot keep the shell from running the command, so a
     // cancelled pre-exec command gets a PATH with nothing to run.
     let cancel_command = |code: i32| -> ! {
-        // § gvtm9gyed.a@ajfjq
+        // § gvtm9gyed.a@p1h8n
         if let Some(shell) = preexec {
             println!("{}", shell.block_command());
         }
@@ -85,7 +85,7 @@ pub(super) async fn acquire_secrets_and_network<N: Send + 'static>(
         }
     };
     let Some(acquisition) = acquisition else {
-        // § s6j22qtcr.a@gwk1v
+        // § s6j22qtcr.a@7gh4g
         drop(keys);
         // Stop the workers, so the hub releases their tunnels before exit.
         cancel.stop();
@@ -101,7 +101,7 @@ pub(super) async fn acquire_secrets_and_network<N: Send + 'static>(
     let error = match acquisition {
         // Written once nothing can interrupt the acquisition any more, so a
         // Ctrl-C while tunnels start leaves no file behind.
-        // § fz8r6d2ka.d@w4fkq
+        // § fz8r6d2ka.d@3kbtk
         Acquisition::Ready(secret_result, network_result) => match write_files(&secret_result.1) {
             Ok(_) => return Some((secret_result, network_result)),
             Err(error) => {
@@ -116,7 +116,7 @@ pub(super) async fn acquire_secrets_and_network<N: Send + 'static>(
             error
         }
     };
-    // § t7kcndtra.a@hcywy
+    // § t7kcndtra.a@wcgdp
     let choice = handle_provider_failure(ctx, &error, keys).await;
     unlink_ticket_before_exit(secrets.ticket_unlink);
     match choice {
@@ -251,7 +251,7 @@ async fn prepare_secrets(
 
     if let Some(cache) = cache.as_ref() {
         let started = std::time::Instant::now();
-        // § dyat01nyj.c@z0851
+        // § dyat01nyj.c@3v9ta
         let mut flat = private.clone();
         for values in vars.values() {
             flat.extend(values.clone());

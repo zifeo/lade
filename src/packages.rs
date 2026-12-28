@@ -8,7 +8,7 @@ use crate::mise;
 
 pub async fn run(verb: &str) -> Result<()> {
     let cwd = std::env::current_dir()?;
-    // § vwj3wvrzs.d@g9cqt
+    // § vwj3wvrzs.d@fh9xv
     let Some(git) = crate::catalog::git_root(&cwd) else {
         return Ok(());
     };
@@ -83,7 +83,7 @@ fn teardown_args(cli: &str, reference: &str) -> Vec<String> {
 }
 
 async fn run_package_cli(repo: &Path, cli: &str, args: &[String]) -> Result<()> {
-    // § vwj3wvrzs.e@m0z5c
+    // § vwj3wvrzs.e@qz62h
     if args.is_empty() {
         return Ok(());
     }

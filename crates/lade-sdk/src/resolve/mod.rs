@@ -202,7 +202,7 @@ impl Dag {
     }
 
     fn validate_acyclic(&self) -> Result<()> {
-        // § v3rjmav3z.b@pn5q6
+        // § v3rjmav3z.b@q7pgk
         let mut indegrees = self.indegrees();
         let mut ready = self.initial_ready().into_iter().collect::<VecDeque<_>>();
         let mut visited = 0;

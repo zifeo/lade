@@ -68,7 +68,7 @@ pub fn scheme_of(value: &str) -> Option<&str> {
 }
 
 pub(crate) fn provider_timeout_error(name: &str, limit: std::time::Duration) -> anyhow::Error {
-    // § j5kahfy4q.c@np50p
+    // § j5kahfy4q.c@aqrj6
     anyhow::anyhow!(
         "{name} did not answer within {}s. Check that it is unlocked and logged in.",
         limit.as_secs()
@@ -243,9 +243,9 @@ impl Providers {
             .filter(|p| p.has_work())
             .collect();
 
-        // § d5fjsqxna.a@1v7qs
+        // § d5fjsqxna.a@bttjz
         let results = try_join_all(active.iter().map(|p| async move {
-            // § j5kahfy4q.c@hcer7
+            // § j5kahfy4q.c@x7kwa
             let started = std::time::Instant::now();
             let hydration =
                 tokio::time::timeout(p.timeout(), p.resolve(cwd, extra_env, warnings)).await;
@@ -266,7 +266,7 @@ impl Providers {
         let mut maskable_sources = FxHashSet::default();
 
         for (masks, hydration) in results {
-            // § qq076qjq2.a@pk9zt
+            // § qq076qjq2.a@drzmq
             if masks {
                 maskable_sources.extend(hydration.keys().cloned());
             }

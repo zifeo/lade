@@ -164,7 +164,7 @@ pub(crate) fn short_walk(walk_hex: &str) -> &str {
 /// On an attached machine, every secret provider resolves through the link
 /// from here on, and never falls back to a session of its own.
 pub(crate) fn install(audience: Audience) {
-    // § a36hqp4ep@bas4f
+    // § a36hqp4ep@aaej5
     let _ = AUDIENCE.set(audience);
     let (laptop, connect, broken) = match read_marker() {
         MarkerState::None => return,

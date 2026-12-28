@@ -34,9 +34,9 @@ pub async fn resolve_uri(
             "lade eval resolves a secret URI, and {uri} names a tunnel or a package. Bind it in a lade.yaml rule and run the command with lade --."
         );
     }
-    // § gb0y44ydb.b@zsxs0
+    // § gb0y44ydb.b@09nef
     if let Some(value) = cache.as_ref().and_then(EvalCache::lookup) {
-        // § hadg0brg4.a@bn9fg
+        // § hadg0brg4.a@ac62s
         emit_fetch(command, &uri, cwd, via, audience, started, true, &user);
         return Ok(value);
     }
@@ -60,7 +60,7 @@ fn emit_fetch(
     cached: bool,
     user: &Option<String>,
 ) {
-    // § one cj4kjwcp7.b@kp2q2, ezvgtge5j.a@8z4tz
+    // § one cj4kjwcp7.b@mvcmc, ezvgtge5j.a@6j7g0
     let binding = if cached {
         json!({ "uri": uri, "cached": true })
     } else {

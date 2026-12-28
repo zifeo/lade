@@ -170,7 +170,7 @@ fn upsert_cursor_matcher(
         }
     };
     entry["command"] = json!(command);
-    // § one ck03z9rny.a@z9vy9
+    // § one ck03z9rny.a@m5zvz
     if let Some(fail_closed) = fail_closed {
         entry[FAIL_CLOSED] = fail_closed.clone();
     }

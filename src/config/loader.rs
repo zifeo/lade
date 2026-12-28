@@ -87,7 +87,7 @@ impl LadeFile {
     pub(crate) fn from_text(raw: &str, path: &Path) -> Result<LadeFile> {
         let (req, mut config) = parse_lade_yaml(raw)?;
         if let Some(req) = req.as_deref() {
-            // § bvr6wk206.b@777c7
+            // § bvr6wk206.b@y9ah9
             require_lade_version(req, path)?;
         }
         config.apply_merge()?;
@@ -117,7 +117,7 @@ impl LadeFile {
         crate::remote::set_walk(walk_hash);
         let mut configs: Vec<(PathBuf, LadeFile)> = Vec::default();
         for file in &files {
-            // § y4zs3xgg4.c@r0fnb
+            // § y4zs3xgg4.c@p6j55
             let dir = file
                 .parent()
                 .map(Path::to_path_buf)
@@ -169,7 +169,7 @@ pub(crate) fn config_in_dir(dir: &Path) -> Result<Option<PathBuf>> {
     let yml = dir.join("lade.yml");
     match (yaml.is_file(), yml.is_file()) {
         (true, true) => {
-            // § y4zs3xgg4.b@d2ff7
+            // § y4zs3xgg4.b@37gh4
             bail!(
                 "both lade.yaml and lade.yml exist in {}. Keep lade.yaml and remove lade.yml.",
                 dir.display()
@@ -182,7 +182,7 @@ pub(crate) fn config_in_dir(dir: &Path) -> Result<Option<PathBuf>> {
 }
 
 pub(crate) fn yaml_files_on_walk(start: &Path) -> Result<Vec<PathBuf>> {
-    // § y4zs3xgg4.a@n0ker
+    // § y4zs3xgg4.a@5y9hp
     let home = canonical_home();
     let mut path = start.to_path_buf();
     let mut out = Vec::new();
@@ -315,7 +315,7 @@ fn current_lade_version() -> Version {
 }
 
 pub(crate) fn require_lade_version(req: &str, path: &Path) -> Result<()> {
-    // § bvr6wk206.a@ac5rz
+    // § bvr6wk206.a@26sxm
     let parsed = VersionReq::parse(req).with_context(|| {
         format!(
             "{} version `{req}` is not a semver range. Example: `: >=0.18.0`",

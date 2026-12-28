@@ -23,7 +23,7 @@ pub fn share(
     repo: Option<&str>,
     output: Option<&Path>,
 ) -> Result<()> {
-    // § abp3kwm4w.a@30cd8
+    // § abp3kwm4w.a@j44qg
     let rows = query_live(since, until, limit, audience, kind, repo)?.rows;
     let home = home_dir();
     let redacted: Vec<Event> = rows
