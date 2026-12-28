@@ -113,7 +113,7 @@ pub(crate) async fn acquire(
     };
     let patterned = config.collect_for_with_pattern(command, ctx.audience)?;
     let tunnel_cwd = cwd.to_path_buf();
-    // § g6sqmp8tb.c@8cd5a
+    // § g6sqmp8tb.c@a0tcv
     let acquired = acquire_secrets_and_network(
         ctx,
         SecretHydrate {
@@ -156,7 +156,7 @@ pub(crate) async fn acquire(
     // Each MCP door watches the stop signals from here on, so one that
     // arrives before the bridge or the server starts still drops the access.
     crate::child_signals::ChildWatch::new();
-    // § t7kcndtra.a@q667b
+    // § t7kcndtra.a@pjdcy
     if let Err(error) = merge_env_with_conflicts(&mut env, network.env.clone()) {
         drop(attached(HashMap::new(), network));
         return Err(error);

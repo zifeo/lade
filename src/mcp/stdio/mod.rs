@@ -85,7 +85,7 @@ where
     R: AsyncRead + Unpin,
     W: AsyncWrite + Unpin,
 {
-    // § hkqw5dexk.a@f1ga6
+    // § hkqw5dexk.a@zr5pb
     let mut session = Session::new(input, startup);
     loop {
         if session.watch.stop_requested() {
@@ -203,7 +203,7 @@ where
         return Ok(Some(exit_code(status)));
     }
     if session.forwarded_initialize {
-        // § hkqw5dexk.b@jjxzq
+        // § hkqw5dexk.b@ey7gw
         write_in_flight_exits(output, in_flight).await?;
         MessageBox::new()
             .error()
@@ -215,7 +215,7 @@ where
     if client_eof {
         return Ok(Some(exit_code(status)));
     }
-    // § tk1e8j9nf.b@z1m7t
+    // § tk1e8j9nf.b@pgept
     if Instant::now() >= session.startup_deadline {
         // § hkqw5dexk.a@9vb89
         MessageBox::new()

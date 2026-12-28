@@ -94,7 +94,7 @@ async fn answer_transport_failure<W>(
 where
     W: AsyncWrite + Unpin,
 {
-    // § hkqw5dexk.c@v08fb
+    // § hkqw5dexk.c@0jyb3
     match request_id {
         Some(id) => write_transport_error(output, id).await,
         None => {
@@ -252,7 +252,7 @@ where
             let response = match request.send().await {
                 Ok(response) => response,
                 Err(error) => {
-                    // § hkqw5dexk.c@vev42
+                    // § hkqw5dexk.c@ad0qm
                     answer_transport_failure(&mut output, request_id, &error).await?;
                     continue;
                 }

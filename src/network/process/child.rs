@@ -107,7 +107,7 @@ pub(super) fn wait_forward_ready(
     }
     loop {
         if let Some(status) = child.child.try_wait()? {
-            // § v29epeav2.c@xatma
+            // § v29epeav2.c@2av51
             // Read its log to the end first: the readers may lag behind.
             stop_child(&mut child.child);
             child.join_readers();
@@ -119,7 +119,7 @@ pub(super) fn wait_forward_ready(
         if let Some(endpoint) = child.endpoint(inner)
             && endpoint.connect(Duration::from_millis(200)).is_ok()
         {
-            // § v29epeav2.a@dmenc
+            // § v29epeav2.a@nnrbr
             return Ok(endpoint);
         }
         if Instant::now() >= deadline {
@@ -147,7 +147,7 @@ fn wait_direct_ready(
             // kubefwd exits at once when it cannot bind: a retry would
             // only fail the same way while the tunnel still reads as ready.
             if port_listen(direct.port, child.child.id()) == PortListen::Stranger {
-                // § v29epeav2.b@p3c5x
+                // § v29epeav2.b@ew7s9
                 bail!("{STRANGER_LISTEN} on {}:{}", direct.host, direct.port);
             }
             bail!(
@@ -158,7 +158,7 @@ fn wait_direct_ready(
         match port_listen(direct.port, child.child.id()) {
             PortListen::Ours => return Ok(direct.endpoint()),
             PortListen::Stranger => {
-                // § v29epeav2.b@hn1hp
+                // § v29epeav2.b@a7t41
                 bail!("{STRANGER_LISTEN} on {}:{}", direct.host, direct.port);
             }
             PortListen::Vacant => {}

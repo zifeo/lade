@@ -81,7 +81,7 @@ pub(crate) async fn run(laptop: String, transport: String, resume: bool) -> Resu
             _ => {}
         }
     }
-    // § jzxqp2f1m@9hqwm
+    // § jzxqp2f1m@m4faa
     if let MarkerState::Attached(marker) = super::read_marker()
         && marker.laptop != laptop
     {
@@ -110,7 +110,7 @@ pub(crate) async fn run(laptop: String, transport: String, resume: bool) -> Resu
         // The same laptop connects again: its old link gives way. A resumed
         // link never displaces one, or two transports to this machine would
         // end each other in turn.
-        // § dzex6kwmq.b@b9q0q
+        // § dzex6kwmq.b@zaag9
         if !resume
             && !replaced
             && let MarkerState::Attached(marker) = super::read_marker()
@@ -169,7 +169,7 @@ pub(crate) async fn run(laptop: String, transport: String, resume: bool) -> Resu
         let streams = streams.clone();
         tokio::spawn(async move {
             while let Ok((stream, _)) = listener.accept().await {
-                // § g1qjsg8hr@defwr
+                // § g1qjsg8hr@h00g5
                 if crate::hub::peer_uid(&stream) != Some(crate::hub::current_uid()) {
                     continue;
                 }

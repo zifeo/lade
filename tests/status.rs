@@ -22,7 +22,7 @@ fn test_status_reports_version_and_project() {
         .stdout(predicates::str::is_match(r"config +ok \(\d+ rules\)").unwrap())
         .stdout(predicates::str::is_match(r"inject wrap +skips startup files").unwrap())
         .stdout(predicates::str::is_match(r"log +").unwrap())
-        .stdout(predicates::str::contains("0 events, 0 B"))
+        .stdout(predicates::str::contains("0 events here, 0 in all, 0 B"))
         .stdout(predicates::str::is_match(r"\nHub\n +state +down").unwrap());
 }
 

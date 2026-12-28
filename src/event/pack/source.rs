@@ -32,7 +32,7 @@ struct ExpandedSources {
 }
 
 fn expand_sources(sources: &[String], cwd: &Path) -> Result<ExpandedSources> {
-    // § c370d77w5.a@xztgb
+    // § c370d77w5.a@yj00p
     let mut paths = Vec::new();
     let mut temp_dirs = Vec::new();
     for source in sources {
@@ -187,7 +187,7 @@ pub(super) fn query_attached(
     if paths.is_empty() {
         return Ok(Vec::new());
     }
-    // § one c370d77w5.b@y865k
+    // § one c370d77w5.b@6y7sx
     let conn = attach_read_only(paths)?;
     let union = paths
         .iter()

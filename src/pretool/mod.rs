@@ -76,7 +76,7 @@ pub fn handle(
         return Ok(allow_verb(platform));
     }
     if is_verb(&parsed) {
-        // § hk9h1sqyt.e@syr47
+        // § hk9h1sqyt.e@z6vje
         return handle_verb(config, &parsed, platform, audience);
     }
     let agent = collect_agent(platform, &parsed);
@@ -257,22 +257,22 @@ pub fn handle(
 /// The hook's own directory has a walk that does not load.
 pub fn handle_unloaded(error: &anyhow::Error, input: &str, harness: Option<&str>) -> String {
     let Ok(parsed) = serde_json::from_str::<Value>(input) else {
-        // § f7eb9ymg0.a@7nw5d
+        // § f7eb9ymg0.a@6w3bt
         warn_unread("hook stdin is not JSON");
         return allow(resolve_platform(harness, &json!({})));
     };
     let platform = resolve_platform(harness, &parsed);
-    // § one hk9h1sqyt.e@77ckx
+    // § one hk9h1sqyt.e@52f42
     if is_post_event(&parsed) {
         return allow_verb(platform);
     }
     if is_verb(&parsed) {
-        // § hk9h1sqyt.e@cmtz5
+        // § hk9h1sqyt.e@sxg0b
         warn_unplanned(error);
         return allow_verb(platform);
     }
     let Some(raw) = extract_command(&parsed) else {
-        // § f7eb9ymg0.a@3dt32
+        // § f7eb9ymg0.a@32xf1
         if expects_shell_command(&parsed) {
             warn_unread("hook payload has no command to wrap");
         }

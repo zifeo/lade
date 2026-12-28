@@ -73,7 +73,7 @@ impl OpenCodeApi {
 }
 
 fn detect() -> Result<OpenCodeApi> {
-    // § heg7hfveq.a@cf4bw
+    // § heg7hfveq.a@zkxfs
     let output = std::process::Command::new("opencode")
         .arg("--version")
         .output()

@@ -120,7 +120,7 @@ pub(crate) fn start_tunnel(
         let (inner, outer) = match listen_kind(&parsed.spec) {
             ListenKind::Printed => (Inner::Printed, Some(outer)),
             ListenKind::Unix => {
-                // § jfg5ews57.b@bwshh
+                // § jfg5ews57.b@rr7m6
                 let file = SocketFile::create()?;
                 let endpoint = Endpoint::Unix(file.0.clone());
                 socket = Some(file);

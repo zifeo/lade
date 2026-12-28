@@ -179,7 +179,7 @@ async fn run_http(raw_url: String, headers: HashMap<String, String>) -> Result<O
     // A stop signal ends the bridge here, so the caller still drops the
     // access and its `.file` outputs. The exit code also keeps the runtime
     // from waiting on the stdin read.
-    // § fz8r6d2ka.d@gsdd7
+    // § fz8r6d2ka.d@qrs0r
     tokio::select! {
         result = bridge => {
             result?;

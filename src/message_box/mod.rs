@@ -110,7 +110,7 @@ impl MessageBox {
         // (agents, pipes) the box does not fit and just adds noise, so fall back
         // to bare lines.
         if terse() {
-            // § kgqztjzym.d@hfnzh
+            // § kgqztjzym.d@krz8p
             eprintln!("{}", self.terse_line());
             return;
         }

@@ -307,7 +307,7 @@ pub enum InReq {
 }
 
 pub fn decode_in_req(frame: &[u8]) -> Option<InReq> {
-    // § dd89rj943.b@6b9az
+    // § dd89rj943.b@wp1zp
     let body = archive_body(frame)?;
     let env = rkyv::from_bytes::<WireReq, rkyv::rancor::Error>(body).ok()?;
     if env.ver != BIN_VER {
@@ -318,7 +318,7 @@ pub fn decode_in_req(frame: &[u8]) -> Option<InReq> {
 }
 
 pub fn decode_rep(frame: &[u8]) -> Option<Rep> {
-    // § dd89rj943.b@9f9we
+    // § dd89rj943.b@b3cff
     let body = archive_body(frame)?;
     let env = rkyv::from_bytes::<WireRep, rkyv::rancor::Error>(body).ok()?;
     if env.ver != BIN_VER {

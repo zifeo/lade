@@ -198,7 +198,7 @@ mod tests {
     fn every_provider_resolves_to_a_concrete_install() {
         for cli in lade_sdk::compat::CLI_SPECS {
             let Some(row) = super::super::implied::by_scheme(cli.scheme) else {
-                assert_eq!(cli.scheme, "ssh");
+                assert!(matches!(cli.scheme, "ssh" | "0p"), "{}", cli.scheme);
                 assert!(cli.mise.is_none(), "{}", cli.scheme);
                 continue;
             };

@@ -24,7 +24,7 @@ pub struct GlobalConfig {
 
 impl GlobalConfig {
     pub fn path() -> PathBuf {
-        // § pq5ebbcs0.c@e9zvt
+        // § pq5ebbcs0.c@k1t8r
         // Allow tests to override the config path without relying on OS-specific
         // path resolution (e.g. SHGetKnownFolderPath on Windows ignores env vars).
         if let Ok(p) = std::env::var("LADE_CONFIG_PATH") {

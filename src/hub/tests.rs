@@ -591,6 +591,23 @@ fn slot_returns_hourly_and_version_fetch_daily() {
 }
 
 #[test]
+fn a_failed_version_fetch_is_tried_again_after_an_hour() {
+    let mut tables = empty_tables();
+    tick(&mut tables);
+    let ledger = tables.release.take_version_fetch().unwrap();
+    super::release::record_fetch(
+        &mut ledger.lock().unwrap(),
+        Err(anyhow::anyhow!("rate limited")),
+    );
+    age_ledger_for_test(&mut tables, std::time::Duration::from_secs(1800));
+    tick(&mut tables);
+    assert!(!take_version_fetch_for_test(&mut tables));
+    age_ledger_for_test(&mut tables, std::time::Duration::from_secs(1801));
+    tick(&mut tables);
+    assert!(take_version_fetch_for_test(&mut tables));
+}
+
+#[test]
 fn version_read_starts_nothing() {
     let mut tables = empty_tables();
     assert_eq!(

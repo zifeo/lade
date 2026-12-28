@@ -53,7 +53,7 @@ impl Agent {
     /// OpenCode keeps the API of `existing`. Writing a new plugin goes
     /// through `write_hook`, which asks `opencode --version`.
     pub(super) fn merge(self, scope: Scope, existing: &str, command: &str) -> Result<String> {
-        // § e3ntx7tnt.a@pe468
+        // § e3ntx7tnt.a@9xz42
         if matches!(self, Agent::OpenCode) {
             // § heg7hfveq.b@36kas
             let api = OpenCodeApi::of(existing).context("not a Lade OpenCode plugin")?;

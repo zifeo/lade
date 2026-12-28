@@ -7,10 +7,10 @@ use super::hook::{MARKER, profile_config_file};
 
 pub(super) fn configure_auto_launch(shell: &Shell, install: bool) -> Result<PathBuf> {
     if matches!(shell, Shell::Sh) {
-        // § mqnfssecp.a@serss
+        // § mqnfssecp.a@haqhz
         bail!("Unsupported behavior on shell {}", shell.bin());
     }
-    // § aq4rxhrqa.a@rc1e3
+    // § aq4rxhrqa.a@xfmw5
     let command = super::wrap_reload_command(*shell, "lade");
     let config_file = profile_config_file(shell);
 
@@ -31,7 +31,7 @@ pub(crate) fn path_for_display(path: &Path) -> String {
 
 fn edit_config<P: AsRef<Path>>(config_file: P, line: String, install: bool) -> Result<()> {
     let config_file = config_file.as_ref();
-    // § aq4rxhrqa.c@xerg5
+    // § aq4rxhrqa.c@ah7vm
     let old_config = match std::fs::read_to_string(config_file) {
         Ok(content) => content,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
@@ -41,7 +41,7 @@ fn edit_config<P: AsRef<Path>>(config_file: P, line: String, install: bool) -> R
         ),
     };
     // § end aq4rxhrqa.c
-    // § aq4rxhrqa.b@ptk71
+    // § aq4rxhrqa.b@xbv6n
     let mut new_config = old_config
         .lines()
         .filter(|l| !l.contains(MARKER))

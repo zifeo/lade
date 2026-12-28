@@ -125,8 +125,8 @@ async fn run_mise_cmd(
     live: bool,
     extra_env: &[(String, String)],
 ) -> Result<Output, Error> {
-    // § fvghrwpwb.b@cakh7
-    // § one cp6eyqnnj.a@3f2sh
+    // § fvghrwpwb.b@a5bjq
+    // § one cp6eyqnnj.a@6z295
     let shims = crate::cache::mise_shims();
     std::fs::create_dir_all(&shims).map_err(|e| Error::install(e.to_string()))?;
     let mut cmd = tokio::process::Command::new(super::ensure::mise_program()?);

@@ -70,7 +70,7 @@ pub fn pin_exact(uri: &str) -> anyhow::Result<String> {
         return Ok(uri.to_string());
     }
     let spec = spec::parse(uri).map_err(Error::invalid_spec)?;
-    // § h01jcjwrv.c@4kh2w
+    // § h01jcjwrv.c@wk19y
     if !spec::version_is_floating(&spec.version) {
         return Ok(uri.to_string());
     }

@@ -107,7 +107,7 @@ impl Config {
         for (_, rule) in rules {
             let silent = rule.config.as_ref().is_some_and(|config| config.silent);
             for entry in body_entries(rule, saved_user) {
-                // § sn2x1h4v9.c@8e10p
+                // § sn2x1h4v9.c@47tv1
                 match entry {
                     ResolvedEntry::Secret { key, value } => {
                         let replaced_other = not_secrets.remove(&key);

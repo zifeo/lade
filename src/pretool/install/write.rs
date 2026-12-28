@@ -58,12 +58,12 @@ pub(crate) fn write_scoped(
     let agent =
         Agent::from_slug(harness).with_context(|| format!("unknown harness '{harness}'"))?;
     let dest = match (scope, project_dest(home, cwd)) {
-        // § rkpfgpx72.a@vx7tn
+        // § rkpfgpx72.a@beq6f
         (Scope::Project, None) => bail!("not a git repo, pre-tool skipped"),
         (_, Some(dest)) => dest,
         (Scope::User, None) => cwd.to_path_buf(),
     };
-    // § rkpfgpx72.c@aw0fr
+    // § rkpfgpx72.c@gnzvh
     let path = hook_path(agent, scope, home, &dest);
     if !install {
         return remove_hook(agent, &path, home, scope, &dest);

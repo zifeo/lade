@@ -216,7 +216,7 @@ enum FileFormat {
 }
 
 fn file_format(path: &Path) -> Result<FileFormat> {
-    // § fz8r6d2ka.a@z51y3
+    // § fz8r6d2ka.a@et2nj
     match path.extension().and_then(OsStr::to_str) {
         Some("json") => Ok(FileFormat::Json),
         Some("yaml" | "yml") => Ok(FileFormat::Yaml),
@@ -252,7 +252,7 @@ pub fn write_files(hydration: &HashMap<PathBuf, HashMap<String, String>>) -> Res
 
     let mut written = Vec::new();
     for (path, content) in files {
-        // § fz8r6d2ka.c@1m88r
+        // § fz8r6d2ka.c@mxr1z
         if let Some(parent) = path
             .parent()
             .filter(|parent| !parent.as_os_str().is_empty())
@@ -264,7 +264,7 @@ pub fn write_files(hydration: &HashMap<PathBuf, HashMap<String, String>>) -> Res
                 path.display()
             ));
         }
-        // § fz8r6d2ka.b@ryxyd
+        // § fz8r6d2ka.b@wn93q
         let mut file = match fs::OpenOptions::new()
             .write(true)
             .create_new(true)

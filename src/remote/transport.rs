@@ -82,7 +82,7 @@ impl Transport {
                 })
             }
             [] => bail!("lade connect needs a transport after `--`: {ACCEPTED}."),
-            // § bhj0hmdfv.b@dycax
+            // § bhj0hmdfv.b@bze4q
             [program, ..] => bail!(
                 "lade connect runs over {ACCEPTED}, not `{program}`: they authenticate the host before the link carries anything."
             ),

@@ -112,35 +112,32 @@ fn seal(prev_hash: &str, event: &Event, seal_ver: &str) -> String {
 }
 
 fn read_head(conn: &Connection) -> rusqlite::Result<Option<Head>> {
-    conn.query_row(
-        "SELECT head_seq, head_hash, epoch FROM chain_head WHERE id = 1",
-        [],
-        |row| {
+    conn.prepare_cached("SELECT head_seq, head_hash, epoch FROM chain_head WHERE id = 1")?
+        .query_row([], |row| {
             Ok(Head {
                 seq: row.get(0)?,
                 hash: row.get(1)?,
                 epoch: row.get(2)?,
             })
-        },
-    )
-    .optional()
+        })
+        .optional()
 }
 
 fn write_head(tx: &Transaction<'_>, head: &Head) -> rusqlite::Result<()> {
-    tx.execute(
+    tx.prepare_cached(
         "INSERT INTO chain_head (id, head_seq, head_hash, epoch)
          VALUES (1, ?1, ?2, ?3)
          ON CONFLICT(id) DO UPDATE SET
            head_seq = excluded.head_seq,
            head_hash = excluded.head_hash,
            epoch = excluded.epoch",
-        params![head.seq, head.hash, head.epoch],
-    )?;
+    )?
+    .execute(params![head.seq, head.hash, head.epoch])?;
     Ok(())
 }
 
 fn next_seal(tx: &Transaction<'_>, event: &Event) -> rusqlite::Result<(i64, String, String, i64)> {
-    // § eqyjmph9x.b@1mqxt
+    // § eqyjmph9x.b@d4nmb
     let head = read_head(tx)?;
     let prev_hash = head
         .as_ref()
@@ -171,34 +168,34 @@ pub fn insert_sealed(tx: &Transaction<'_>, event: &Event) -> rusqlite::Result<()
     let matches = json_text(&event.matches);
     let agent = json_opt(&event.agent);
     let argv = json_opt(&event.argv);
-    tx.execute(
+    tx.prepare_cached(
         "INSERT INTO events (
             id, ts, kind, via, audience, actor, repo, git_commit,
             command, command_truncated, hydrate_ms, matches, agent, argv,
             seq, prev_hash, row_hash, seal_ver
         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, jsonb(?12), jsonb(?13), jsonb(?14),
                   ?15, ?16, ?17, ?18)",
-        params![
-            event.id,
-            event.ts,
-            event.kind,
-            event.via,
-            event.audience,
-            event.actor,
-            event.repo,
-            event.git_commit,
-            event.command,
-            event.command_truncated as i64,
-            event.hydrate_ms,
-            matches,
-            agent,
-            argv,
-            seq,
-            prev_hash,
-            row_hash,
-            SEAL_VER,
-        ],
-    )?;
+    )?
+    .execute(params![
+        event.id,
+        event.ts,
+        event.kind,
+        event.via,
+        event.audience,
+        event.actor,
+        event.repo,
+        event.git_commit,
+        event.command,
+        event.command_truncated as i64,
+        event.hydrate_ms,
+        matches,
+        agent,
+        argv,
+        seq,
+        prev_hash,
+        row_hash,
+        SEAL_VER,
+    ])?;
     write_head(
         tx,
         &Head {

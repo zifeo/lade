@@ -264,6 +264,8 @@ lade log prune --hub
 lade log share
 lade log verify
 lade usage
+lade usage --ttl 30m
+lade usage --missed
 ```
 
 ### `lade -- <cmd>` / `lade mcp` / `lade eval`

@@ -60,7 +60,7 @@ fn count_label(n: usize, noun: &str) -> String {
 pub(crate) const UNSEALED_PROBE: &str = "SELECT EXISTS(SELECT 1 FROM events WHERE seq IS NULL)";
 
 pub fn backfill(conn: &mut Connection) -> rusqlite::Result<()> {
-    // § eqyjmph9x.e@vz75e
+    // § eqyjmph9x.e@njwkm
     let needs_seal: bool = conn.query_row(UNSEALED_PROBE, [], |row| row.get(0))?;
     if needs_seal {
         let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
@@ -120,13 +120,13 @@ pub fn prune_and_reseal(
     cutoff: &str,
     repo: Option<&str>,
 ) -> rusqlite::Result<usize> {
-    // § eqyjmph9x.c@6997v
+    // § eqyjmph9x.c@h3nkk
     let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     let prev_epoch = read_head(&tx)?.map(|h| h.epoch).unwrap_or(1);
     tx.execute("DROP TRIGGER IF EXISTS events_no_delete", [])?;
-    // § eqyjmph9x.d@a602e
+    // § eqyjmph9x.d@7tzkx
     let kept = match repo {
-        // § one ck86fwnt7.b@ept1g
+        // § one ck86fwnt7.b@daz02
         // `IS`, not `=`: `NOT (... AND NULL)` is NULL, which drops a row of no repo.
         Some(repo) => load_events(
             &tx,
@@ -165,6 +165,46 @@ pub fn prune_and_reseal(
     )?;
     tx.commit()?;
     Ok((before as usize).saturating_sub(kept.len()))
+}
+
+/// No row is missing, unsealed or cut from the end: index reads alone, so a
+/// reader can ask it of a diary of any size.
+pub fn is_whole(conn: &Connection) -> rusqlite::Result<bool> {
+    let rows: i64 = conn.query_row("SELECT COUNT(*) FROM events", [], |row| row.get(0))?;
+    let last: Option<(i64, Option<String>)> = conn
+        .query_row(
+            "SELECT seq, row_hash FROM events WHERE seq IS NOT NULL ORDER BY seq DESC LIMIT 1",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    Ok(match (read_head(conn)?, last) {
+        (Some(head), Some((seq, hash))) => {
+            seq == rows && head.seq == seq && hash.as_deref() == Some(head.hash.as_str())
+        }
+        (None, None) => rows == 0,
+        (Some(head), None) => rows == 0 && head.seq == 0,
+        (None, Some(_)) => false,
+    })
+}
+
+/// `row` ends with its `seq`, `prev_hash`, `row_hash`, `seal_ver`, and the
+/// `row_hash` of the row before it.
+pub fn row_verifies(row: &rusqlite::Row<'_>, event: &Event) -> rusqlite::Result<bool> {
+    let (Some(seq), Some(prev), Some(hash), Some(seal_ver)) = (
+        row.get::<_, Option<i64>>(14)?,
+        row.get::<_, Option<String>>(15)?,
+        row.get::<_, Option<String>>(16)?,
+        row.get::<_, Option<String>>(17)?,
+    ) else {
+        return Ok(false);
+    };
+    let before = if seq == 1 {
+        Some(GENESIS.to_string())
+    } else {
+        row.get(18)?
+    };
+    Ok(before.as_deref() == Some(prev.as_str()) && seal(&prev, event, &seal_ver) == hash)
 }
 
 pub fn verify(conn: &Connection) -> rusqlite::Result<ChainStatus> {

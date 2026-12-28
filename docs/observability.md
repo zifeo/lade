@@ -140,11 +140,13 @@ Outside a git root, `lade log`, `lade usage`, `lade log share` and
 
 | Command | Meaning |
 |---|---|
-| `lade log` | Newest first. Prints `command` plus `argv`. Warns if the chain is broken |
+| `lade log` | Newest first. Prints `command` plus `argv`. Warns if a row it prints was edited, or if any row is missing |
 | `lade log --group command` | Frequency by argv0 |
 | `lade log --kind` / `--audience` | Filters |
-| `lade usage` | Matched `lade.yaml` rules in this tree, most frequent first. Warns if the chain is broken |
-| `lade log prune --keep` | The only diary delete. Starts a new chain epoch over what remains. Warns if the chain is broken |
+| `lade usage` | Matched `lade.yaml` rules in this tree, most frequent first. Same warning, for the rows it counts |
+| `lade usage --ttl 30m` | Per rule, the fetches a cache of that duration would have served, and their time. Changes no `ttl:` |
+| `lade usage --missed` | `^` rules of this directory whose tool ran later in a line no rule matched, as in `timeout 60 tofu plan`. Reads words, not shell syntax, so check the example it prints |
+| `lade log prune --keep` | The only diary delete. Starts a new chain epoch over what remains, then shrinks the file. Warns if the chain is broken. A command that runs meanwhile can lose its row, so prune when little runs |
 | `lade log prune --hub` | Alias of `lade ttl forget`. Next hydrate refetches. Does not spawn. Combinable with `--keep` |
 | `lade log share` | Gzipped snapshot (`lade-$FROM-$TO.tar.gz`) with its own chain. Holds no user name and no absolute path of your machine ([Share](#share)). Warns if the chain is broken. Not in a harness session |
 | `lade log verify` | Walk the hash chain. `--source` checks a pack |

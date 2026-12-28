@@ -1,4 +1,4 @@
-<silcrow notes="docs/decisions/**/*.md" default-branch="main" code="**/*" docs="" tests="conventions" test-markers="error" note-words="error:3000" scheme="26 md=25 html=25 css=25 hcl=25 bash=25 helm=27 cedar=25 dockerfile=25 prisma=25 jsonc=25 fallback=25">
+<silcrow notes="docs/decisions/**/*.md" default-branch="main" code="**/*" docs="" tests="conventions" test-markers="error" note-words="error:3000" scheme="26 md=25 rust=27 js=27 python=27 html=25 css=25 hcl=25 helm=28 cedar=25 dockerfile=25 prisma=25 jsonc=25 sql=29 fallback=25">
 This repo follows [Silcrow](https://github.com/zifeo/silcrow).
 Decisions: the notes the `notes` list matches, `docs/decisions/**/*.md` by default. Before any change, run `silcrow agent` and follow its output.
 Engineering principles:
@@ -82,7 +82,7 @@ has no `age-plugin-pq`.
   not agent. CLI: `--harness`. JSON diary field `agent` is hook metadata.
   Spoken **pre-exec** / **pre-tool** map to JSON `preexec` / `pretool`.
 - **`lade status` latest**: the hub runs the GitHub check (at most daily,
-  started by a human shell command that uses the hub) and keeps the tag in
+  hourly after a failure, started by a human shell command that uses the hub) and keeps the tag in
   RAM, one ledger per Lade
   binary. `config.json` holds only `user` and `max_cache` (kept raw, so a
   bad value never stops `user` from loading), and unknown keys are written

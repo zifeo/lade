@@ -62,7 +62,7 @@ impl Committed {
     /// `existing` with its Lade hooks replaced by the committed ones. Other
     /// hooks and keys stay.
     pub(super) fn copy_into(&self, existing: &str) -> Result<String> {
-        // § dpgrarwms.b@873ad
+        // § dpgrarwms.b@qhgk5
         let mut root = parse_root(existing, Agent::Claude)?;
         let arr = root
             .as_object_mut()

@@ -39,6 +39,17 @@ pub static CLI_SPECS: &[CliSpec] = &[
         docs: Some("https://developer.1password.com/docs/cli/get-started/"),
     },
     CliSpec {
+        scheme: "0p",
+        bin: "0p",
+        // Its builds are numbered by date, and no pin compares this one.
+        min_version: "0.1.0",
+        max_version: None,
+        // § one ba4zs2twj.f@d0b52
+        mise: None,
+        tunnel: false,
+        docs: None,
+    },
+    CliSpec {
         scheme: "doppler",
         bin: "doppler",
         min_version: "3.76.0",

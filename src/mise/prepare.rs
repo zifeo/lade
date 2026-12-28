@@ -37,7 +37,7 @@ pub async fn prepare(
     let pins = pins_from(config, command, saved_user, audience)?;
     let mut out = Outcome::default();
     for (key, spec) in &pins {
-        // § rtcp7pj7e.b@b3ar6
+        // § rtcp7pj7e.b@prv84
         if spec::is_user_shell(key) && key != argv0 {
             // § aq3qybz6p.b@8t2n5
             continue;
@@ -59,7 +59,7 @@ pub async fn prepare(
         .map_err(match_error)?;
     for (key, spec) in implied::pins_for(&sources, &pins) {
         let (key, spec) = yaml_pin_of(config, saved_user, &key, &spec)?.unwrap_or((key, spec));
-        // § rtcp7pj7e.b@daed9
+        // § rtcp7pj7e.b@1z0kf
         let extra = super::pin::pin_command(cwd, &key, spec, false, false).await?;
         merge_outcome(&mut out, extra);
     }

@@ -94,7 +94,7 @@ fn configure_github(
     version: Option<&str>,
     install_path: Option<&std::path::Path>,
 ) -> Result<Update> {
-    // § tp05szjjy.a@4kaxg
+    // § tp05szjjy.a@7a1s5
     let mut update = Update::configure();
     update
         .repo_owner("zifeo")
@@ -203,7 +203,7 @@ fn check_release_archive(
             Ok(None)
         }
         None => {
-            // § tp05szjjy.e@jhk07
+            // § tp05szjjy.e@cktf7
             Ok(Some(format!(
                 "No checksum published ({asset}.sha256 is missing). Installing {asset} unverified."
             )))
@@ -228,7 +228,7 @@ fn should_install_plugin(lade_updated: bool, lade_exe: &std::path::Path) -> bool
 
 /// The plugin update writes beside `lade_exe`, from the release `lade_version` names.
 fn configure_plugin(lade_exe: &std::path::Path, yes: bool, lade_version: &str) -> Result<Update> {
-    // § tzctg3bsv.a@exp40
+    // § tzctg3bsv.a@fthek
     // self_update installs over the running executable when no path is set, and with no
     // tag it compares the plugin against Lade's own version, so a current Lade finds
     // nothing newer and a missing plugin would stay missing.
@@ -251,7 +251,7 @@ fn install_plugin_binary(lade_exe: &std::path::Path, yes: bool, lade_version: &s
 }
 
 pub async fn perform(opts: UpgradeCommand) -> Result<()> {
-    // § tzctg3bsv@0xf4c
+    // § tzctg3bsv@a1ab7
     let yes = opts.yes;
     let version = opts.version.clone();
     if version.is_none()

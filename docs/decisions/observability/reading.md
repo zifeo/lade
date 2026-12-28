@@ -55,3 +55,9 @@ The repo is the nearer place, so a path under a repo inside the home is named fr
 - (a) Each listed rule is one yaml directory and rule, counted once per row that names it, most frequent first.
 
 - (b) Usage lists every rule some row names except a catch-all rule, one that matches every command, such as `.`.
+
+Two questions remain once a rule fires: would a longer `ttl:` spare its fetches, and which commands did it miss? The diary holds both answers, and Lade only gives them: a longer ttl keeps a value longer, and `^tofu` anchors because its author wrote it so ([jkvdvpp5s](../config/matching.md#jkvdvpp5s)). The owner asked for both after reading what the diary showed (owner answer, 2026-12-27).
+
+- (c) `lade usage --ttl` lists, for each rule, the fetches that a cache of that duration would have served, and changes no ttl.
+
+- (d) `lade usage --missed` lists the anchored rules of this directory whose tool ran later in a line no rule matched, and changes no match.

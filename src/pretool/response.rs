@@ -43,12 +43,12 @@ pub(super) fn format_modify(
     new_command: &str,
     wrapped: bool,
 ) -> String {
-    // § j0my6hfhx.c@mdnnr
+    // § j0my6hfhx.c@m81mj
     let mut updated = tool_input.clone();
     updated["command"] = json!(new_command);
 
     match platform {
-        // § one j0my6hfhx.e@28xky
+        // § one j0my6hfhx.e@27jjn
         Platform::ClaudeCode | Platform::Codex if wrapped => hook_specific(json!({
             "permissionDecision": "allow",
             "updatedInput": updated,
@@ -113,7 +113,7 @@ pub(super) fn deny(
     failing: &str,
     reason: &str,
 ) -> String {
-    // § j0my6hfhx.d@qvb38
+    // § j0my6hfhx.d@bb5gt
     match platform.unwrap_or(Platform::ClaudeCode) {
         Platform::ClaudeCode | Platform::Codex => hook_specific(json!({
             "permissionDecision": "deny",

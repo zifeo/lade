@@ -75,7 +75,7 @@ pub(super) fn acquire_binding(
     };
     show(pending.clone());
     let ttl_ms = tunnel_ttl_ms(binding.ttl.as_ref(), session.as_ref());
-    // § r14dqggh2@a6amt
+    // § r14dqggh2@gd3fb
     let outcome = via_hub(
         &binding, &parsed, port, &pending, ttl_ms, &lease, stop, &show, PORT_WAIT,
     )
@@ -201,7 +201,7 @@ fn via_hub(
 /// Its key is its own and `local=` is dropped, so it never takes a port or
 /// a tunnel of the laptop's own commands. Returns the laptop port.
 pub(crate) fn open_for_remote(host: &str, uri: &str, lease: Lease) -> Result<u16> {
-    // § aswq5qe7f.c@5n1nc
+    // § aswq5qe7f.c@3hfmk
     use sha2::Digest;
     let mut url = url::Url::parse(uri)?;
     let query = url
@@ -303,7 +303,7 @@ fn settle(
             }
             TunnelRep::Failed { error } => bail!("{error}"),
             TunnelRep::Conflict { port, holder } => {
-                // § ewd09vh5j.c@6j3t3
+                // § ewd09vh5j.c@hywp3
                 return Err(port_held(
                     port,
                     pending,

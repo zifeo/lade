@@ -30,7 +30,7 @@ the same pattern: the second refetches. It does not fail.
 
 | Binding on that body | Default | Opt-in |
 |---|---|---|
-| Vault / `op` / cloud / file / sops / age / vals (`ref+`) | 5m | `ttl: off` disables. `ttl: 1h` … `ttl: 24h` (max) |
+| Vault / `op` / `0p` / cloud / file / sops / age / vals (`ref+`) | 5m | `ttl: off` disables. `ttl: 1h` … `ttl: 24h` (max) |
 | `sh` / `bash` / `zsh` / `fish` | off | that body writes `ttl:` (same max) |
 | This cwd (hub window) | yaml / 5m | `lade ttl set 2h` marks this cwd. Ancestors and children share it. `ttl: off` on the body still wins. Shell URIs opt in. `lade ttl unset` clears this cwd. |
 | Tunnel | off | `ttl:` on the body or a `lade ttl set` window. Counts from the last command that used it |
@@ -76,7 +76,8 @@ A plain `set` (no secret, tunnel, disclaimer, or pinned tool)
 never connects. For a human at a terminal, the first `PutT` of any
 other `set` carries `notice`, and that `PutT` may spawn the hub, so
 a repo that only pins packages still gets checks. `notice` starts
-the GitHub release check when the last attempt is a day old (10s
+the GitHub release check when the last attempt is a day old, or an
+hour old when it failed (10s
 timeout, on the hub's blocking pool), and hands out the hourly
 slot. The slot owner refreshes hook files, then shows at most one
 box: a new release, and hooks that need the user. The ledger (last
