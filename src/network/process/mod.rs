@@ -1,5 +1,4 @@
 mod child;
-#[cfg(target_os = "macos")]
 mod cloexec;
 mod direct;
 mod forward;
@@ -9,6 +8,7 @@ mod policy;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use cloexec::close_fds_on_exec;
 pub(crate) use direct::Direct;
 pub(crate) use forward::{EndpointSlot, RunningForward, Stop};
 pub(crate) use policy::LINKED_STARTUP_TIMEOUT;
@@ -29,14 +29,12 @@ const READINESS_POLL_INTERVAL: Duration = Duration::from_millis(30);
 pub(crate) fn configure_child_process(command: &mut Command) {
     #[cfg(target_family = "unix")]
     {
-        // § n6qm5smv5.d@3d08d
+        // § n6qm5smv5.d@m4nwv
         use std::os::unix::process::CommandExt;
-        #[cfg(target_os = "macos")]
         let mut fds = cloexec::OpenFds::new();
         unsafe {
             command.pre_exec(move || {
                 nix::unistd::setsid().map_err(|e| std::io::Error::other(e.to_string()))?;
-                #[cfg(target_os = "macos")]
                 fds.close_on_exec()?;
                 Ok(())
             });

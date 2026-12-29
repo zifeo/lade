@@ -3,6 +3,10 @@
 use crate::preexec::Shell;
 use crate::redact::Redactor;
 use anyhow::Result;
+use nix::sys::{
+    signal::{SigSet, Signal},
+    termios::{LocalFlags, SetArg, SpecialCharacterIndices, Termios, tcgetattr, tcsetattr},
+};
 use std::{
     fs::File,
     os::fd::{AsFd, AsRawFd, OwnedFd},
@@ -27,14 +31,12 @@ pub fn run(
     use nix::pty::{OpenptyResult, openpty};
 
     let size = pty_winsize();
-    let OpenptyResult { master, slave } = openpty(&size, None)?;
-
-    // Putting the real stdin TTY in raw mode before spawn means neither the
-    // kernel line discipline on lade's end nor the child (which inherits
-    // stdin) sees cooked-mode echo of terminal query responses arriving on
-    // stdin. Interactive prompts keep working because programs like tofu
-    // manage their own termios for reading a line.
-    let _raw_guard = RawStdinGuard::enter();
+    let stdin_modes = StdinModes::save()?;
+    // The child reads the user's terminal and writes to this one. Both start
+    // with the same modes, so a prompt reads a line as without masking.
+    // § one fe8gp3s51.c@64pkd
+    let OpenptyResult { master, slave } = openpty(&size, Some(&stdin_modes.original))?;
+    let modes = tcgetattr(&master)?;
 
     let watch = crate::child_signals::ChildWatch::new();
     let spawned = super::spawn_child(shell, command, env, cwd, |cmd| {
@@ -45,7 +47,7 @@ pub fn run(
             .stderr(Stdio::from(slave_err));
         Ok(())
     });
-    // § mzce8bpjn.a@9tna7
+    // § mzce8bpjn.a@4xrq6
     let mut child = match spawned {
         Ok(child) => child,
         Err(error) => {
@@ -66,10 +68,16 @@ pub fn run(
     let mut master_reader = MasterReader {
         file: File::from(master_for_read),
         child_done: Arc::clone(&child_done),
+        start: modes.clone(),
+        modes,
+        before: None,
     };
     // The pump starts before the diary write, so a slow diary never holds
     // the output back.
     let pump = std::thread::spawn(move || {
+        // An interactive shell as the child takes the foreground: setting the
+        // terminal's modes from behind it would stop Lade.
+        let _ = SigSet::from(Signal::SIGTTOU).thread_block();
         let _ = redactor.stream(&mut master_reader, &mut std::io::stdout().lock());
     });
     after_spawn();
@@ -81,7 +89,7 @@ pub fn run(
     watch.clear_pid();
     drop(_resize);
     drop(master);
-    // § one tk1e8j9nf.b@6d0rq
+    // § one tk1e8j9nf.b@qvcbd
     Ok(super::exit_code(status))
 }
 
@@ -95,17 +103,69 @@ pub fn run(
 struct MasterReader {
     file: File,
     child_done: Arc<AtomicBool>,
+    /// The child side's modes, as they started and as last seen.
+    start: Termios,
+    modes: Termios,
+    /// The modes of the user's terminal before Lade copied others there.
+    before: Option<Termios>,
+}
+
+impl MasterReader {
+    /// A program that sets its output terminal's modes, a full-screen one or
+    /// one that turns echo off to query the terminal, means the terminal it
+    /// reads too: that one is the user's.
+    fn follow_modes(&mut self) {
+        let Ok(modes) = tcgetattr(&self.file) else {
+            return;
+        };
+        if same_modes(&modes, &self.modes) {
+            return;
+        }
+        let last = std::mem::replace(&mut self.modes, modes);
+        let Ok(current) = tcgetattr(std::io::stdin()) else {
+            return;
+        };
+        // § fe8gp3s51.c@yhmkb
+        if !same_modes(&self.modes, &self.start) {
+            self.before.get_or_insert(current);
+            let _ = tcsetattr(std::io::stdin(), SetArg::TCSANOW, &self.modes);
+        } else if let Some(before) = self.before.take()
+            // Else the command set the user's terminal itself since.
+            && same_modes(&current, &last)
+        {
+            // Not the start modes: an earlier `stty -echo` still hides input.
+            let _ = tcsetattr(std::io::stdin(), SetArg::TCSANOW, &before);
+        }
+        // § end fe8gp3s51.c
+    }
+}
+
+/// `Termios` equality also reads bytes musl's `tcgetattr` leaves unset, and
+/// PENDIN, which macOS sets by itself.
+fn same_modes(a: &Termios, b: &Termios) -> bool {
+    let key = |t: &Termios| {
+        (
+            t.input_flags,
+            t.output_flags,
+            t.control_flags,
+            t.local_flags - LocalFlags::PENDIN,
+            t.control_chars[SpecialCharacterIndices::VMIN as usize],
+            t.control_chars[SpecialCharacterIndices::VTIME as usize],
+        )
+    };
+    key(a) == key(b)
 }
 
 /// How long a master stays quiet, once the child is gone, before it ends.
 const QUIET_AFTER_CHILD_MS: u16 = 50;
 /// How often a read waiting on a quiet master looks whether the child is
-/// gone. A master whose child side closes wakes it at once.
+/// gone or changed its terminal's modes. A master whose child side closes
+/// wakes it at once.
 const CHILD_CHECK_MS: u16 = 200;
 
 impl std::io::Read for MasterReader {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-        // § bjcpdnsd2.d@e12yr
+        // § bjcpdnsd2.d@h21yq
         loop {
             let done = self.child_done.load(Ordering::Acquire);
             let timeout = nix::poll::PollTimeout::from(if done {
@@ -119,11 +179,17 @@ impl std::io::Read for MasterReader {
             )];
             match nix::poll::poll(&mut fds, timeout) {
                 Ok(0) if done => return Ok(0),
-                Ok(0) | Err(nix::errno::Errno::EINTR) => continue,
+                Ok(0) | Err(nix::errno::Errno::EINTR) => {
+                    self.follow_modes();
+                    continue;
+                }
                 Ok(_) => {}
                 Err(error) => return Err(error.into()),
             }
-            return match self.file.read(buf) {
+            let read = self.file.read(buf);
+            // Before the output is written: a query's reply must not echo.
+            self.follow_modes();
+            return match read {
                 Err(error) if error.raw_os_error() == Some(nix::libc::EIO) => Ok(0),
                 read => read,
             };
@@ -155,7 +221,7 @@ fn pty_winsize() -> nix::pty::Winsize {
 
 #[cfg(unix)]
 fn setup_sigwinch_resize(master: &OwnedFd) -> ResizeWatch {
-    use nix::sys::signal::{SigHandler, Signal};
+    use nix::sys::signal::SigHandler;
 
     static SIGWINCH_PENDING: AtomicBool = AtomicBool::new(false);
 
@@ -201,42 +267,21 @@ impl Drop for ResizeWatch {
     }
 }
 
-#[cfg(unix)]
-struct RawStdinGuard {
-    original: Option<nix::sys::termios::Termios>,
+/// The modes of the user's terminal, set back once the command ends.
+struct StdinModes {
+    original: Termios,
 }
 
-#[cfg(unix)]
-impl RawStdinGuard {
-    fn enter() -> Self {
-        use nix::sys::termios::{LocalFlags, SetArg, cfmakeraw, tcgetattr, tcsetattr};
-        let stdin = std::io::stdin();
-        let Ok(original) = tcgetattr(&stdin) else {
-            return Self { original: None };
-        };
-        let mut raw = original.clone();
-        cfmakeraw(&mut raw);
-        // cfmakeraw clears ISIG. Keep Ctrl-C as SIGINT so ChildWatch stops the child.
-        // § one fe8gp3s51.c@pmhxw
-        raw.local_flags |= LocalFlags::ISIG;
-        if tcsetattr(stdin, SetArg::TCSANOW, &raw).is_err() {
-            return Self { original: None };
-        }
-        Self {
-            original: Some(original),
-        }
+impl StdinModes {
+    fn save() -> Result<Self> {
+        Ok(Self {
+            original: tcgetattr(std::io::stdin())?,
+        })
     }
 }
 
-#[cfg(unix)]
-impl Drop for RawStdinGuard {
+impl Drop for StdinModes {
     fn drop(&mut self) {
-        if let Some(original) = &self.original {
-            let _ = nix::sys::termios::tcsetattr(
-                std::io::stdin(),
-                nix::sys::termios::SetArg::TCSANOW,
-                original,
-            );
-        }
+        let _ = tcsetattr(std::io::stdin(), SetArg::TCSANOW, &self.original);
     }
 }

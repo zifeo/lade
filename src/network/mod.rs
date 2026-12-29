@@ -18,7 +18,9 @@ pub(crate) use lease::{lease_for, process_started};
 #[cfg(test)]
 pub(crate) use outer::free_fixed_port;
 pub(crate) use outer::{ClaimError, Outer};
-pub(crate) use process::{LINKED_STARTUP_TIMEOUT, Stop, configure_child_process};
+pub(crate) use process::{
+    LINKED_STARTUP_TIMEOUT, Stop, close_fds_on_exec, configure_child_process,
+};
 pub use progress::{ProviderProgressEvent, ProviderProgressKind, format_elapsed_ms, format_timing};
 pub(crate) use tunnel::{Tunnel, TunnelRequest, start_tunnel};
 pub use types::AcquiredNetwork;

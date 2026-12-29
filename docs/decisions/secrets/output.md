@@ -14,7 +14,7 @@ The command's output reaches a terminal, a CI log, or an agent's context. A valu
 
 - (c) `--no-mask` turns masking off for that wrap.
 
-The default mask is a shell expansion, `${NAME:-REDACTED}`, so a masked line pasted back into a shell expands to the real value and still runs (CHANGELOG, #135). Output arrives in reads of any size, and a secret cut across two reads is still a secret. Holding back the tail of a read is what lets masking see it whole, but holding more would freeze a prompt such as `Enter a value: ` that has no newline. On Linux the terminal answers `EIO` once the command exits, and treating it as an error dropped the held tail (CHANGELOG 0.20.0, "Lost end of output on Linux").
+The default mask is a shell expansion, `${NAME:-REDACTED}`, so a masked line pasted back into a shell expands to the real value and still runs (CHANGELOG, #135). Output arrives in reads of any size, and a secret cut across two reads is still a secret. Holding back the tail of a read is what lets masking see it whole, but holding more would freeze a prompt such as `Enter a value: ` that has no newline, so masking holds only a tail that may be the start of a masked value. On Linux the terminal answers `EIO` once the command exits, and treating it as an error dropped the held tail (CHANGELOG 0.20.0, "Lost end of output on Linux").
 
 **§ <a id="bjcpdnsd2">bjcpdnsd2</a> Masking replaces each masked value in the output by its binding's name, however the output is split.**
 

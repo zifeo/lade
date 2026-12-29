@@ -164,7 +164,8 @@ fn spawn(lade_bin: &Path, project: &Path) -> Harness {
     spawn_with(
         lade_bin,
         project,
-        &format!("printf '{CHILD_READY}\\n'; sleep 0.3"),
+        // As a program that queries the terminal: echo off on its output.
+        &format!("printf '\\n'; stty -echo <&1; printf '{CHILD_READY}\\n'; sleep 0.3"),
     )
 }
 

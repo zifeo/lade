@@ -36,7 +36,7 @@ pub(super) fn rpc_within(req: Req, spawn: bool, budget: Duration) -> Option<Rep>
     let mut stream = connect(deadline, false, spawn)?;
     let (rep, after_write) = write_read(&mut stream, &req, deadline);
     if spawn && is_stale(&rep, after_write) {
-        // § cex82a6ad.b@20mvz
+        // § cex82a6ad.b@3kbt3
         if let Some(sock) = socket_path() {
             let _ = std::fs::remove_file(sock);
         }
@@ -71,7 +71,7 @@ fn answers_ping() -> bool {
 
 fn connect(deadline: Instant, force_spawn: bool, allow_spawn: bool) -> Option<UnixStream> {
     remaining(deadline)?;
-    // § hxw00jp6v.a@8f33x
+    // § hxw00jp6v.a@pvndd
     let sock = socket_path()?;
     if !force_spawn && let Ok(stream) = UnixStream::connect(&sock) {
         apply_timeouts(&stream, deadline);
@@ -84,7 +84,7 @@ fn connect(deadline: Instant, force_spawn: bool, allow_spawn: bool) -> Option<Un
             .map(|e| e.kind()),
         Some(std::io::ErrorKind::ConnectionRefused)
     ) {
-        // § cex82a6ad@1nbey
+        // § cex82a6ad@bwf87
         let _ = std::fs::remove_file(&sock);
     }
     if !force_spawn
@@ -118,22 +118,16 @@ fn spawn_hub(deadline: Instant) -> Option<()> {
         return Some(());
     }
     // § end hxw00jp6v.c
-    // § hxw00jp6v.b@ay5vq
+    // § hxw00jp6v.b@zsvd2
     let mut cmd = std::process::Command::new(exe);
-    cmd.arg("__hub")
-        .stdin(Stdio::null())
+    cmd.arg("__hub");
+    // § hxw00jp6v.e@1hgcp
+    cmd.stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        unsafe {
-            cmd.pre_exec(|| {
-                libc::setsid();
-                Ok(())
-            });
-        }
-    }
+    // silcrow:follow
+    crate::network::configure_child_process(&mut cmd);
+    // § end hxw00jp6v.e
     cmd.spawn().ok()?;
     // § end hxw00jp6v.b
     drop(flock);
@@ -147,7 +141,7 @@ fn lock_within(
     deadline: Instant,
 ) -> Option<nix::fcntl::Flock<std::fs::File>> {
     use nix::fcntl::{Flock, FlockArg};
-    // § e9ee1e4md.a@10d73
+    // § e9ee1e4md.a@v58dt
     loop {
         match Flock::lock(file, FlockArg::LockExclusiveNonblock) {
             Ok(flock) => return Some(flock),
