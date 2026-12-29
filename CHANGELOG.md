@@ -65,6 +65,11 @@ Release notes are also published on [GitHub Releases](https://github.com/zifeo/l
 
 ### Fixed
 
+- **A prompt in a masked command**: at a terminal, a command run through `lade --` with secrets reads a line again: Enter ends it and what is typed shows, so `tofu apply` and `terragrunt force-unlock` take their `yes`. Lade kept the terminal in raw mode, where Enter never ended the line.
+- **A prompt under a long secret**: masking holds back only output that may be the start of a secret, instead of as many bytes as the longest one, which hid the end of `Enter a value: ` until it was answered.
+- **A pipe at a bash prompt**: a line such as `printenv X | tr a-z A-Z` gives the prompt back once it ends. The hub it started, or a daemon its provider left behind, kept the line's pipe open, and `tr` waited for its end. A provider the pre-exec hook runs no longer gets the other files the shell had open, such as an `exec 3<key`.
+- **`lade on` twice in one bash**: a second load, from a profile that holds the line twice or from the reload `lade upgrade` prints, keeps the hook and runs the rest of the profile. It removed the hook, installed none, and ended the `.bashrc` there. The hook now embeds bash-preexec 0.7.0.
+- **`PROMPT_COMMAND` set after `lade on`**: in bash, the secrets of the next lines no longer stay in the shell.
 - **A tunnel's port on macOS** ([#253](https://github.com/zifeo/lade/pull/253)): a provider forked while a tunnel opened its listener kept that listener across its exec and held the port after the tunnel was released. A provider now closes every inherited descriptor above stdio at exec.
 - **`mise prune` and Lade's installs**: Lade keeps one mise config per lock that names each tool of the lock at its locked version, written by `lade setup` and `lade update` and loaded again by the hub when it checks for a release, so `mise prune` and mise's prune after `mise upgrade` keep them. A config whose lock is gone is deleted.
 - **A ranged pin and `mise`**: a `mise` command in a Lade repo got the yaml range, which mise 2026.12 refuses ("forbidden character '>'"). It now gets the locked version, and fails and names `lade setup` when the lock holds none.

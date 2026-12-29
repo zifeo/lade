@@ -54,10 +54,13 @@ fn profile_hooked(path: &std::path::Path) -> Result<bool> {
 
 impl Shell {
     pub fn on(&self) -> Result<String> {
-        // § mqnfssecp.a@trv22
+        // § mqnfssecp.a@20m4j
         let body = match self {
+            // bash-preexec returns when it is already loaded, which would end
+            // what evaluates this code before Lade's own hook. Same test as its.
+            // § one vqrcg1d6p.c@wtsf6
             Shell::Bash => format!(
-                "{}\n{}",
+                "if [[ -z \"${{bash_preexec_imported:-}}${{__bp_imported:-}}\" ]]; then\n{}\nfi\n{}",
                 import!("../../scripts/bash-preexec.sh"),
                 import!("../../scripts/on.bash")
             ),

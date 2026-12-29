@@ -20,6 +20,8 @@
 
 mod harness;
 
+const LONG_SECRET: &str = "sk-0123456789abcdef0123456789abcdef01234";
+
 use harness::{
     CPR_MARKER, Harness, OSC_MARKER, contains, drive, run_answering, run_in, run_until_exit,
     spawn_in, spawn_lade, spawn_with, spawn_with_env, write_redactor_yml,
@@ -31,10 +33,8 @@ use tempfile::tempdir;
 fn stdin_escape_responses_do_not_echo_through_pty_path() {
     let dir = tempdir().unwrap();
     let project = dir.path();
-    // 1-byte secret so the redactor's carry buffer (`max_pattern_len - 1`)
-    // is zero — child output flushes immediately and the harness doesn't
-    // need to wait for EOF to observe markers.
-    write_redactor_yml(project, "x");
+    // A long secret must not hold a query back until echo is on again.
+    write_redactor_yml(project, LONG_SECRET);
 
     let lade_bin = assert_cmd::cargo::cargo_bin("lade");
     let output = drive(&lade_bin, project);
@@ -50,10 +50,10 @@ fn stdin_escape_responses_do_not_echo_through_pty_path() {
     );
 }
 
-// `RawStdinGuard` flips the real TTY into raw mode for the duration of
-// `run_pty`. On drop it must restore the original termios; otherwise the
-// user's shell is left with ECHO/ICANON off after lade exits — equivalent
-// to running `stty raw`, which is a hard-to-diagnose regression.
+// Lade copies to the real TTY the modes the command sets on its output
+// terminal. Once it exits, the original termios must be back; otherwise the
+// user's shell is left with ECHO/ICANON off, equivalent to `stty raw`, which
+// is a hard-to-diagnose regression.
 #[test]
 fn termios_is_restored_after_lade_exits() {
     let dir = tempdir().unwrap();
@@ -65,7 +65,11 @@ fn termios_is_restored_after_lade_exits() {
         master,
         slave,
         mut child,
-    } = spawn_with(lade_bin.as_path(), project, "true");
+    } = spawn_with(
+        lade_bin.as_path(),
+        project,
+        "printf x; stty raw -echo <&1; printf y",
+    );
     let before = nix::sys::termios::tcgetattr(slave.as_fd()).unwrap();
 
     let status = child.wait().unwrap();
@@ -75,10 +79,13 @@ fn termios_is_restored_after_lade_exits() {
     drop(master);
     drop(slave);
 
+    // macOS sets PENDIN itself on any return to line input, until the next
+    // read.
+    let pending = nix::sys::termios::LocalFlags::PENDIN;
     assert_eq!(
-        before.local_flags, after.local_flags,
-        "local_flags changed: before={:?} after={:?}",
-        before.local_flags, after.local_flags
+        before.local_flags - pending,
+        after.local_flags - pending,
+        "local_flags changed"
     );
     assert_eq!(before.input_flags, after.input_flags, "input_flags changed");
     assert_eq!(
@@ -91,24 +98,21 @@ fn termios_is_restored_after_lade_exits() {
     );
 }
 
-// The PTY path puts stdin in raw mode; programs like bash's `read` and
-// tofu's confirmation prompt reinstate canonical mode themselves while
-// reading a line. This test pins the contract that a bash `read -p` round-
-// trips a line written from the terminal side — if a future change
-// broadened raw mode past program-managed termios restoration, `read`
-// would block forever and this test would hit the deadline.
+// A keyboard's Enter is `\r`, which the terminal turns into the `\n` a
+// line read waits for: tofu's "Enter a value" reads until it comes. What is
+// typed shows, as without masking.
 #[test]
 fn interactive_line_read_round_trips_through_pty_path() {
     let dir = tempdir().unwrap();
     let project = dir.path();
-    write_redactor_yml(project, "x");
+    write_redactor_yml(project, LONG_SECRET);
 
     let lade_bin = assert_cmd::cargo::cargo_bin("lade");
     let (captured, status) = run_until_exit(
         &lade_bin,
         project,
         "printf '> '; read -r v; printf 'got=%s\\n' \"$v\"",
-        Some((b"> ", b"world\n")),
+        Some((b"> ", b"world\r")),
     );
     let text = String::from_utf8_lossy(&captured);
 
@@ -120,6 +124,57 @@ fn interactive_line_read_round_trips_through_pty_path() {
         contains(&captured, b"got=world"),
         "expected `got=world` in captured output; got (lossy):\n{text}"
     );
+    assert!(
+        contains(&captured, b"> world"),
+        "what is typed must show; captured (lossy):\n{text}"
+    );
+}
+
+// A password prompt turns echo off on stdin. A program that then sets the
+// modes of its output, and puts them back, must not turn it on again.
+#[test]
+fn hidden_input_stays_hidden_after_a_program_restores_its_output() {
+    let dir = tempdir().unwrap();
+    let project = dir.path();
+    write_redactor_yml(project, "x");
+
+    let lade_bin = assert_cmd::cargo::cargo_bin("lade");
+    let (captured, status) = run_until_exit(
+        &lade_bin,
+        project,
+        "printf 'a'; stty -echo; m=$(stty -g <&2); stty raw -echo <&1; sleep 0.5; stty $m <&1; sleep 0.5; printf 'pass? '; read -r v; printf 'got=%s\\n' ${#v}",
+        Some((b"pass? ", b"typed\r")),
+    );
+    let text = String::from_utf8_lossy(&captured);
+    assert!(
+        status.success(),
+        "lade exit status={status:?} captured:\n{text}"
+    );
+    assert!(contains(&captured, b"got=5"), "captured:\n{text}");
+    assert!(!contains(&captured, b"typed"), "captured:\n{text}");
+}
+
+// ncurses sets the modes of its output terminal alone, and reads keys from
+// stdin: a key must reach it without Enter.
+#[test]
+fn a_full_screen_program_reads_a_key_without_enter() {
+    let dir = tempdir().unwrap();
+    let project = dir.path();
+    write_redactor_yml(project, "x");
+
+    let lade_bin = assert_cmd::cargo::cargo_bin("lade");
+    let (captured, status) = run_until_exit(
+        &lade_bin,
+        project,
+        "printf '> '; stty -icanon -echo <&1; printf 'key? '; k=$(dd bs=1 count=1 2>/dev/null); printf 'got=%s\\n' \"$k\"",
+        Some((b"key? ", b"q")),
+    );
+    let text = String::from_utf8_lossy(&captured);
+    assert!(
+        status.success(),
+        "lade exit status={status:?} captured:\n{text}"
+    );
+    assert!(contains(&captured, b"got=q"), "captured:\n{text}");
 }
 
 // Defence in depth: verify the Aho-Corasick redactor is actually spliced
@@ -364,9 +419,9 @@ fn secret_as_the_last_bytes_is_masked_and_written() {
     );
 }
 
-// Lade puts the terminal the child reads in raw mode while it masks. Without
-// ISIG kept on it, Ctrl-C reaches the child as a byte on stdin, and a command
-// that reads nothing never stops.
+// The terminal the child reads keeps ISIG while Lade masks. Without it, Ctrl-C
+// reaches the child as a byte on stdin, and a command that reads nothing never
+// stops.
 /// A job the shell leaves behind holds the command's terminal open: the
 /// command still ends with its shell.
 #[test]

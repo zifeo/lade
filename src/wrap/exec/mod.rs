@@ -37,7 +37,7 @@ pub fn run(
     redactor: Option<Redactor>,
     after_spawn: impl FnOnce(),
 ) -> Result<i32> {
-    // § nv6nfbbs2.c@fvb8d
+    // § nv6nfbbs2.c@ac0xe
     for key in crate::preexec::CHILD_UNSET {
         env.remove(key);
     }

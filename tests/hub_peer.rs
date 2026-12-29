@@ -159,6 +159,34 @@ fn a_binary_not_named_lade_starts_no_hub() {
     assert_eq!(hub_sockets(home.path()), Vec::<PathBuf>::new());
 }
 
+/// The hub outlives the command that starts it: a descriptor it kept would
+/// hold the other end of a pipe open.
+#[test]
+fn a_hub_keeps_no_descriptor_of_the_command_that_started_it() {
+    let home = tempfile::tempdir().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let lade = lade_exe();
+    let (reader, writer) = std::io::pipe().unwrap();
+    // The pipe is descriptor 3 of Lade, as in `exec 3>...`.
+    let mut bash = std::process::Command::new("bash");
+    bash.args(["-c", "\"$0\" ttl set 1h 3>&1 >/dev/null 2>&1"])
+        .arg(&lade);
+    let status = common::with_lade_env(bash, home.path())
+        .current_dir(dir.path())
+        .stdout(writer)
+        .status()
+        .unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || tx.send(std::io::read_to_string(reader)));
+    let closed = rx.recv_timeout(Duration::from_secs(5));
+    let up = hub_json(&lade, home.path(), dir.path());
+    stop_hub(&lade, home.path(), dir.path());
+
+    assert!(status.success());
+    assert_eq!(up["state"], "up", "{up}");
+    assert!(closed.is_ok(), "the hub holds the pipe open");
+}
+
 #[test]
 fn concurrent_starts_leave_one_hub() {
     let home = tempfile::tempdir().unwrap();

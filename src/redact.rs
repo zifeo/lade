@@ -9,10 +9,8 @@ const CHUNK: usize = 64 * 1024;
 
 pub struct Redactor {
     ac: AhoCorasick,
+    patterns: Vec<Vec<u8>>,
     replacements: Vec<Vec<u8>>,
-    // carry_len = max_pattern_len - 1: how many trailing bytes to defer to the
-    // next chunk so a secret that spans a read boundary is never missed.
-    carry_len: usize,
 }
 
 impl Redactor {
@@ -35,22 +33,15 @@ impl Redactor {
             return None;
         }
 
-        // § bjcpdnsd2.a@pedar
+        // § bjcpdnsd2.a@d95e5
         // Longer patterns first so LeftmostLongest picks the longer one when
         // a shorter secret is a prefix of a longer one.
         let mut pairs: Vec<(&str, &str)> = by_value.into_iter().collect();
         pairs.sort_unstable_by(|(a, _), (b, _)| b.len().cmp(&a.len()).then(a.cmp(b)));
 
-        let carry_len = pairs
-            .iter()
-            .map(|(v, _)| v.len())
-            .max()
-            .unwrap_or(0)
-            .saturating_sub(1);
-
         let mut patterns: Vec<Vec<u8>> = Vec::with_capacity(pairs.len());
         let mut replacements: Vec<Vec<u8>> = Vec::with_capacity(pairs.len());
-        // § one bjcpdnsd2.b@t7r5s
+        // § one bjcpdnsd2.b@yp34x
         for (value, name) in pairs {
             patterns.push(value.as_bytes().to_vec());
             replacements.push(format.replace("{}", name).into_bytes());
@@ -64,13 +55,28 @@ impl Redactor {
 
         Some(Self {
             ac,
+            patterns,
             replacements,
-            carry_len,
         })
     }
 
+    /// Where the tail that may be the start of a secret begins: the next read
+    /// may complete it. Holding more would hide a prompt that has no newline.
+    fn held_from(&self, buf: &[u8]) -> usize {
+        // The longest pattern comes first.
+        let longest = self.patterns[0].len();
+        (buf.len().saturating_sub(longest - 1)..buf.len())
+            .find(|&at| {
+                let tail = &buf[at..];
+                self.patterns
+                    .iter()
+                    .any(|pattern| pattern.len() > tail.len() && pattern.starts_with(tail))
+            })
+            .unwrap_or(buf.len())
+    }
+
     pub fn stream<R: Read, W: Write>(&self, mut reader: R, mut writer: W) -> io::Result<()> {
-        // § bjcpdnsd2.d@4t29p
+        // § bjcpdnsd2.d@txkn1
         let mut buf: Vec<u8> = Vec::new();
         let mut chunk = vec![0u8; CHUNK];
 
@@ -86,10 +92,10 @@ impl Redactor {
 
             // Only commit bytes before safe_end; a match spanning the boundary
             // is still processed in full, with the tail kept as carry.
-            let safe_end = buf.len().saturating_sub(self.carry_len);
+            let safe_end = self.held_from(&buf);
             let mut pos = 0usize;
 
-            // § bjcpdnsd2.e@gkf4g
+            // § bjcpdnsd2.e@ps5qg
             for mat in self.ac.find_iter(&buf) {
                 if mat.start() >= safe_end {
                     break;
@@ -222,6 +228,57 @@ mod tests {
         )
         .unwrap();
         assert_eq!(out, b"x${TOKEN:-REDACTED}x");
+    }
+
+    /// Reads `data` in pieces of the given sizes, over and over.
+    struct Pieces<'a> {
+        data: &'a [u8],
+        sizes: std::iter::Cycle<std::slice::Iter<'a, usize>>,
+    }
+    impl Read for Pieces<'_> {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            let n = (*self.sizes.next().unwrap()).min(self.data.len());
+            buf[..n].copy_from_slice(&self.data[..n]);
+            self.data = &self.data[n..];
+            Ok(n)
+        }
+    }
+
+    #[test]
+    fn any_split_masks_as_one_read_does() {
+        // Values that start, end or hold one another.
+        let map: HashMap<String, String> = ["aab", "aabaac", "baa", "ca", "abcabd"]
+            .iter()
+            .map(|v| (v.to_uppercase(), v.to_string()))
+            .collect();
+        let r = Redactor::new(&map, DEFAULT_FMT).unwrap();
+        let mut seed = 7u32;
+        let data: Vec<u8> = (0..4000)
+            .map(|_| {
+                seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12345);
+                b"aaabcd"[(seed >> 16) as usize % 6]
+            })
+            .collect();
+        let mut whole = Vec::new();
+        r.replace_into(&data, &mut whole).unwrap();
+        for sizes in [&[1][..], &[2], &[3, 1], &[5, 2, 7], &[64, 1]] {
+            let mut out = Vec::new();
+            let pieces = Pieces {
+                data: &data,
+                sizes: sizes.iter().cycle(),
+            };
+            r.stream(pieces, &mut out).unwrap();
+            assert_eq!(out, whole, "{sizes:?}");
+        }
+    }
+
+    #[test]
+    fn only_what_may_start_a_secret_is_held() {
+        let secret = "s3cr3t-of-forty-characters-or-about-that".to_string();
+        let map = HashMap::from([("K".to_string(), secret)]);
+        let r = Redactor::new(&map, DEFAULT_FMT).unwrap();
+        assert_eq!(r.held_from(b"Enter a value: "), 15);
+        assert_eq!(r.held_from(b"token s3cr3"), 6);
     }
 
     #[test]

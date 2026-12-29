@@ -67,15 +67,21 @@ jobs:
     needs:
       - check-bump
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ runner.os }}
+      # crates.io trusts this workflow by its file name, release.yml.
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
       - uses: katyo/publish-crates@v2
         with:
-          registry-token: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          registry-token: ${{ steps.auth.outputs.token }}
           ignore-unpublished-changes: true
 
   binaries:
