@@ -67,6 +67,7 @@ jobs:
     needs:
       - check-bump
     runs-on: ubuntu-24.04
+    environment: release
     permissions:
       contents: read
       id-token: write
@@ -76,7 +77,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ runner.os }}
-      # crates.io trusts this workflow by its file name, release.yml.
+      # crates.io trusts this workflow by its file name, release.yml, and its
+      # environment.
       - uses: rust-lang/crates-io-auth-action@v1
         id: auth
       - uses: katyo/publish-crates@v2
