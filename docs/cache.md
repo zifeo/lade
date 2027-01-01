@@ -368,6 +368,7 @@ Extra, like `agent`. See [cli.md](cli.md).
 | Inode or crate version mismatch | Unlink this image's socket, spawn once |
 | Other image (`cargo run` vs install) | Other socket. Both hubs may stay up |
 | Socket > 20 ms | Miss, hydrate, one `Put`. The client pings for up to 1 s and replaces the hub only when that fails too |
+| Hub slow to answer `lade status`, `lade ttl` or `lade ttl forget` | They wait up to 2 s for it before they call it down |
 | Hub cannot make itself not dumpable, or turn off its core file | No secret cached, tickets and tunnels still served |
 | Image cannot read its own file | No hub: lookups miss, tunnels fail |
 | Table at cap, all TTLs live | Evict oldest insert |

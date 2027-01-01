@@ -65,6 +65,7 @@ Release notes are also published on [GitHub Releases](https://github.com/zifeo/l
 
 ### Fixed
 
+- **A busy hub is no longer called down**: `lade status`, `lade ttl`, `lade ttl forget` and `lade log prune --hub` wait up to 2 s for the hub, instead of 20 ms. On a loaded machine, `lade ttl forget` printed `hub: down` and left the cached secrets in the hub.
 - **A prompt in a masked command**: at a terminal, a command run through `lade --` with secrets reads a line again: Enter ends it and what is typed shows, so `tofu apply` and `terragrunt force-unlock` take their `yes`. Lade kept the terminal in raw mode, where Enter never ended the line.
 - **A prompt under a long secret**: masking holds back only output that may be the start of a secret, instead of as many bytes as the longest one, which hid the end of `Enter a value: ` until it was answered.
 - **A pipe at a bash prompt**: a line such as `printenv X | tr a-z A-Z` gives the prompt back once it ends. The hub it started, or a daemon its provider left behind, kept the line's pipe open, and `tr` waited for its end. A provider the pre-exec hook runs no longer gets the other files the shell had open, such as an `exec 3<key`.
