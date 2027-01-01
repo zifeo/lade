@@ -62,7 +62,7 @@ aho-corasick = "1.1.5"
 rustc-hash = "2"
 base64 = "0.23"
 sha2 = "0.10"
-hmac = "0.12"
+hmac = "0.13"
 url = "2.5"
 rusqlite = { version = "0.40.2", features = ["bundled"] }
 rusqlite_migration = "2.6.0"
