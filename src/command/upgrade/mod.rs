@@ -141,12 +141,9 @@ fn expected_checksum(sums: &str, asset: &str) -> Result<String> {
 }
 
 fn verify_sha256(archive: &std::path::Path, expected: &str) -> Result<()> {
-    // § tp05szjjy.b@e66zs
+    // § tp05szjjy.b@1rytw
     use sha2::{Digest, Sha256};
-    let mut file = std::fs::File::open(archive)?;
-    let mut hasher = Sha256::new();
-    std::io::copy(&mut file, &mut hasher)?;
-    let actual = format!("{:x}", hasher.finalize());
+    let actual = crate::remote::hex(&Sha256::digest(std::fs::read(archive)?));
     if actual != expected {
         anyhow::bail!("checksum mismatch: expected {expected}, got {actual}");
     }
