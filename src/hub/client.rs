@@ -58,8 +58,8 @@ impl HubInfo {
 }
 
 pub fn probe() -> HubInfo {
-    // § f18xcggkd.c@ve8mt
-    match rpc_existing(Req::Ping) {
+    // § f18xcggkd.c@7p2fq
+    match rpc_within(Req::Ping, false, COMMAND_DEADLINE) {
         Some(Rep::Stat {
             pid,
             secrets,
@@ -130,8 +130,8 @@ impl CacheListing {
 }
 
 pub fn listing() -> CacheListing {
-    // § f18xcggkd.c@7yqfr
-    match rpc_existing(Req::List) {
+    // § f18xcggkd.c@vcfwq
+    match rpc_within(Req::List, false, COMMAND_DEADLINE) {
         Some(Rep::Listing {
             pid,
             tickets,
@@ -204,8 +204,8 @@ pub fn forget_names(names: &[String]) -> Option<()> {
 }
 
 pub fn stop() -> HubStop {
-    // § f18xcggkd.c@a0apm
-    let result = match rpc_existing(Req::Quit) {
+    // § f18xcggkd.c@8qtrv
+    let result = match rpc_within(Req::Quit, false, COMMAND_DEADLINE) {
         Some(Rep::Ok) => HubStop::Stopped,
         Some(Rep::Err(code)) if code == ERR_DENIED => HubStop::Stale,
         _ => HubStop::Down,

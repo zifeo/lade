@@ -1011,18 +1011,29 @@ fn fake_hub(sock: &std::path::Path, delay: Option<std::time::Duration>) {
             let Some(n) = wire::header_len(&header) else {
                 continue;
             };
-            let mut body = vec![0u8; n as usize];
-            let _ = stream.read_exact(&mut body);
+            let mut frame = header.to_vec();
+            frame.resize(8 + n as usize, 0);
+            let _ = stream.read_exact(&mut frame[8..]);
             let Some(delay) = delay else {
                 held.push(stream);
                 continue;
             };
             std::thread::sleep(delay);
-            let rep = Rep::Stat {
-                pid: 1,
-                secrets: 0,
-                tickets: 0,
-                unguarded: None,
+            let rep = match wire::decode_in_req(&frame) {
+                Some(InReq::Body(body)) if matches!(*body, Req::List) => Rep::Listing {
+                    pid: 1,
+                    tickets: 0,
+                    rows: Vec::new(),
+                    tunnels: Vec::new(),
+                    max_cache_ms: None,
+                },
+                Some(InReq::Body(body)) if matches!(*body, Req::Quit) => Rep::Ok,
+                _ => Rep::Stat {
+                    pid: 1,
+                    secrets: 0,
+                    tickets: 0,
+                    unguarded: None,
+                },
             };
             let _ = stream.write_all(&wire::encode_rep(&rep).unwrap());
         }
@@ -1699,6 +1710,21 @@ fn a_hub_closes_a_bad_frame_with_no_reply() {
         finished
             .recv_timeout(std::time::Duration::from_secs(5))
             .expect("hub quits");
+    });
+}
+
+#[test]
+fn a_slow_hub_is_not_down_for_a_command_about_it() {
+    let root = tempfile::tempdir().unwrap();
+    let cache = root.path().to_string_lossy().into_owned();
+    temp_env::with_vars([("LADE_CACHE_DIR", Some(cache.as_str()))], || {
+        fake_hub(
+            &super::server::socket_path().unwrap(),
+            Some(std::time::Duration::from_millis(100)),
+        );
+        assert_eq!(crate::hub::probe().state, crate::hub::HubState::Up);
+        assert_eq!(crate::hub::listing().state, crate::hub::HubState::Up);
+        assert_eq!(crate::hub::stop(), crate::hub::HubStop::Stopped);
     });
 }
 
