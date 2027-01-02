@@ -191,6 +191,7 @@ Release notes are also published on [GitHub Releases](https://github.com/zifeo/l
 - **A nested shell whose `lade set` failed**: `lade unset` restores only the snapshot its own line took, so a shell started inside a pre-exec command keeps the outer command's secrets, pinned `PATH` and mise config when its own line's `lade set` fails before it prints, instead of taking the outer command's previous environment.
 - **A `log`-only pre-tool match and a broken `config.json`**: a line whose matched rules bind nothing and ask no disclaimer runs unchanged with a warning, and its row is lost, as an unmatched line does, instead of going to the wrap that fails it.
 - **An empty `PreToolUse` entry of the user**: removing Lade's Claude Code or Codex hook keeps an entry the user left with no hook, and drops only the entries that removing Lade's hooks emptied.
+- **Docker image release**: a release asset GitHub answers with a 404 just after its upload is fetched again for a minute, instead of failing the image build.
 
 ## [0.20.2] - 2026-11-09
 
